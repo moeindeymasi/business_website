@@ -1,0 +1,30 @@
+# django
+django==5.2.1
+djangorestframework==3.15.2
+
+# env
+python-decouple==3.8
+
+# database
+# fro postgreSQL
+# psycopg2-binary==2.9.9
+# for mySQL
+mysqlclient==2.2.7
+
+# auth
+django-allauth==0.61.1
+dj-rest-auth[with-social]==6.0.0
+djangorestframework-simplejwt==5.3.1
+
+# api utils
+django-filter==24.3
+
+# docs
+drf-spectacular
+drf-spectacular-sidecar
+
+# image
+pillow==11.0.0
+
+# urls
+drf-nested-routers==0.95.0
