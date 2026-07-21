@@ -1,0 +1,430 @@
+from django.contrib import admin
+from .models import ContactMessage, Ticket, TicketReply, TicketStatus
+from django.urls import reverse
+from django.utils.html import format_html
+from django.http import HttpResponseRedirect
+from django.urls import path
+from django.shortcuts import get_object_or_404
+from django.contrib import messages
+
+
+@admin.register(ContactMessage)
+class ContactMessageAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        'user',
+        'subject',
+        'is_read',
+        'created_date',
+    )
+    search_fields = (
+        'user',
+        'subject',
+        'content',
+    )
+    list_filter = (
+        'is_read',
+    )
+    ordering = (
+        '-created_date',
+    )
+    actions = (
+        'mark_as_read',
+        'mark_as_unread',
+    )
+
+    # چون has_change_permission => False
+    # readonly_fields = (
+    #     'user',
+    #     'subject',
+    #     'content',
+    #     'is_read',
+    #     'created_date',
+    # )
+
+    fieldsets = (
+        ('اطلاعات', {
+            'fields': (
+                'user',
+                'is_read',
+            )
+        }),
+        ('موضوع و متن', {
+            'fields': (
+                'subject',
+                'content',
+            )
+        }),
+        ('تاریخ ها', {
+            'fields': (
+                'created_date',
+            )
+        }),
+    )
+
+    @admin.action(description="علامت‌گذاری به عنوان خوانده شده")
+    def mark_as_read(modeladmin, request, queryset):
+        queryset.update(is_read=True)
+
+    @admin.action(description="علامت‌گذاری به عنوان خوانده نشده")
+    def mark_as_unread(modeladmin, request, queryset):
+        queryset.update(is_read=False)
+
+    def change_view(self, request, object_id, form_url='', extra_context=None):
+        obj = self.get_object(request, object_id)
+
+        if obj and not obj.is_read:
+            obj.is_read = True
+            obj.save(update_fields=['is_read'])
+
+        return super().change_view(
+            request,
+            object_id,
+            form_url,
+            extra_context
+        )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=...):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+
+class TicketReplyInline(admin.TabularInline):
+    model = TicketReply
+    extra = 0
+    can_delete = False
+    show_change_link = True
+
+    fields = (
+        "sender",
+        "content",
+        "attachment",
+        'created_date',
+    )
+
+    readonly_fields = (
+        "sender",
+        "ticket",
+        'created_date',
+    )
+
+    # چون has_change_permission => False
+    # readonly_fields = (
+    #     "sender",
+    #     "content",
+    #     "attachment",
+    # )
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(Ticket)
+class TicketAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "user",
+        "subject",
+        "status",
+        "created_date",
+        # "reply_button",
+    )
+    search_fields = (
+        "subject", "content",
+    )
+    list_filter = (
+        "status",
+    )
+    ordering = (
+        "-created_date",
+    )
+    actions = (
+        'reopen',
+        'close',
+    )
+    inlines = (
+        TicketReplyInline,
+    )
+
+    # چون has_change_permission => False
+    # readonly_fields = (
+    #     "user",
+    #     "subject",
+    #     "content",
+    #     "attachment",
+    #     "created_date",
+    #     "reply_button",
+    #     "ticket_actions",
+    #     "status",
+    # )
+
+    fieldsets = (
+        ("اطلاعات", {
+            "fields": (
+                "user",
+                "status",
+            )
+        }),
+        ("موضوع و متن و پیوست", {
+            "fields": (
+                "subject",
+                "content",
+                "attachment",
+            )
+        }),
+        ("تاریخ ها", {
+            "fields": (
+                "created_date",
+            )
+        }),
+        ("لینک ها", {
+            "fields": (
+                "reply_button",
+                "ticket_actions",
+            )
+        }),
+    )
+
+    @admin.action(description="دوباره باز کردن")
+    def reopen(modeladmin, request, queryset):
+        queryset.update(status=TicketStatus.OPEN)
+
+    @admin.action(description="بستن")
+    def close(modeladmin, request, queryset):
+        queryset.update(status=TicketStatus.CLOSED)
+
+    @admin.display(description="لینک ایجاد کردن تیکت پاسخ")
+    def reply_button(self, obj):
+        if not obj.pk:
+            return "-"
+
+        url = (
+            reverse("admin:communication_ticketreply_add")
+            + f"?ticket={obj.pk}"
+        )
+
+        return format_html(
+            '<a class="button" href="{}">اضافه کردن تیکت پاسخ</a>',
+            url
+        )
+
+    def get_urls(self):
+        urls = super().get_urls()
+
+        custom_urls = [
+            path(
+                "<int:pk>/close/",
+                self.admin_site.admin_view(self.close_ticket),
+                name="communication_ticket_close",
+            ),
+            path(
+                "<int:ticket_id>/reopen/",
+                self.admin_site.admin_view(self.reopen_ticket),
+                name="communication_ticket_reopen",
+            ),
+        ]
+
+        return custom_urls + urls
+
+    def close_ticket(self, request, pk):
+        ticket = get_object_or_404(Ticket, pk=pk)
+
+        ticket.close()
+
+        messages.success(
+            request,
+            "تیکت با موفقیت بسته شد."
+        )
+
+        return HttpResponseRedirect(
+            reverse(
+                "admin:communication_ticket_change",
+                args=[ticket.pk]
+            )
+        )
+
+    def reopen_ticket(self, request, ticket_id):
+        ticket = get_object_or_404(Ticket, pk=ticket_id)
+
+        ticket.reopen()
+
+        messages.success(
+            request,
+            "تیکت دوباره باز شد."
+        )
+
+        return HttpResponseRedirect(
+            reverse(
+                "admin:communication_ticket_change",
+                args=[ticket.pk]
+            )
+        )
+
+    @admin.display(description="مدیریت تیکت")
+    def ticket_actions(self, obj):
+        if obj.status == TicketStatus.CLOSED:
+            url = reverse(
+                "admin:communication_ticket_reopen",
+                args=[obj.pk],
+            )
+
+            return format_html(
+                '<a class="button" href="{}">باز کردن تیکت</a>',
+                url,
+            )
+
+        url = reverse(
+            "admin:communication_ticket_close",
+            args=[obj.pk],
+        )
+
+        return format_html(
+            '<a class="button" href="{}">بستن تیکت</a>',
+            url,
+        )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+        # return False
+
+
+@admin.register(TicketReply)
+class TicketReplyAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "ticket",
+        "sender",
+        'created_date',
+    )
+    search_fields = (
+        "content",
+    )
+    ordering = (
+        "-created_date",
+    )
+
+    # چون has_change_permission => False
+    # readonly_fields = (
+    #     'sender',
+    #     'created_date',
+    #     "back_to_ticket",
+    # )
+
+    fieldsets = (
+        ('اطلاعات', {
+            'fields': (
+                'sender', 'ticket',
+            )
+        }),
+        ('متن و پیوست', {
+            'fields': (
+                'content', 'attachment',
+            )
+        }),
+        ('تاریخ ها', {
+            'fields': (
+                'created_date',
+            )
+        }),
+        ("لینک ها", {
+            "fields": (
+                "back_to_ticket",
+            )
+        }),
+    )
+
+    @admin.display(description="لینک تیکت")
+    def back_to_ticket(self, obj):
+        if obj is None:
+            return "-"
+
+        url = reverse(
+            "admin:communication_ticket_change",
+            args=[obj.ticket.pk],
+        )
+
+        return format_html(
+            '<a class="button" href="{}">→ رفتن به تیکت</a>',
+            url,
+        )
+
+    # فیلد ها موقع add
+    def get_fieldsets(self, request, obj=None):
+        if obj is None:  # صفحه Add
+            return (
+                ('اطلاعات', {
+                    'fields': (
+                        'ticket',
+                    )
+                }),
+                ('متن و پیوست', {
+                    'fields': (
+                        'content',
+                        'attachment',
+                    )
+                }),
+            )
+
+        return super().get_fieldsets(request, obj)
+
+    def get_changeform_initial_data(self, request):
+        initial = super().get_changeform_initial_data(request)
+
+        ticket = request.GET.get("ticket")
+
+        if ticket:
+            initial["ticket"] = ticket
+
+        return initial
+
+    # def save_model(self, request, obj, form, change):
+    #     if not change:
+    #         obj.sender = request.user
+    #         if obj.ticket.status == TicketStatus.CLOSED:
+    #             raise ValidationError("این تیکت بسته شده است.")
+
+    #         if obj.ticket.status != TicketStatus.CLOSED:
+    #             obj.ticket.status = TicketStatus.ANSWERED
+    #             obj.ticket.save(update_fields=["status"])
+
+    #     super().save_model(request, obj, form, change)
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.sender = request.user
+
+            super().save_model(request, obj, form, change)
+
+            obj.ticket.answer()
+
+    def response_add(self, request, obj, post_url_continue=None):
+        return HttpResponseRedirect(
+            reverse(
+                "admin:communication_ticket_change",
+                args=[obj.ticket.pk]
+            )
+        )
+
+    def has_delete_permission(self, request, obj=None):
+        # return request.user.is_superuser
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_module_permission(self, request):
+        return False

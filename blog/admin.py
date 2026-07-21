@@ -1,0 +1,369 @@
+from django.contrib import admin
+from .models import PostCategory, Post, Comment, CommentStatus
+from django.urls import reverse
+from django.utils.html import format_html
+from django.http import HttpResponseRedirect
+from django.urls import path
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect
+
+
+@admin.register(PostCategory)
+class PostCategoryAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        'name',
+        'slug'
+    )
+    search_fields = (
+        'name',
+        'slug'
+    )
+    ordering = (
+        'name',
+    )
+
+    readonly_fields = (
+        'slug',
+        'created_date',
+        'updated_date',
+    )
+
+    fieldsets = (
+        ('اطلاعات', {
+            'fields': (
+                'name',
+                'slug',
+            )
+        }),
+        ('تاریخ ها', {
+            'fields': (
+                'created_date',
+                'updated_date',
+            )
+        }),
+    )
+
+    # فیلد ها موقع add
+    def get_fieldsets(self, request, obj=None):
+        if obj is None:  # صفحه Add
+            return (
+                ('اطلاعات', {
+                    'fields': (
+                        'name',
+                    )
+                }),
+            )
+
+        return super().get_fieldsets(request, obj)
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+
+class CommentInline(admin.TabularInline):
+    model = Comment
+    extra = 0
+    can_delete = False
+    show_change_link = True
+
+    fields = (
+        "author",
+        "content",
+        "status",
+        'created_date',
+    )
+
+    readonly_fields = (
+        "author",
+        "content",
+        "status",
+        'created_date',
+    )
+
+    # چون has_change_permission => False
+    # readonly_fields = (
+    #     "author",
+    #     "post",
+    #     "created_date",
+    # )
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(Post)
+class PostAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        'author',
+        'title',
+        'is_published',
+        'created_date',
+    )
+    search_fields = (
+        'title',
+        'short_content',
+        'content',
+    )
+    list_filter = (
+        'is_published',
+        'categories',
+    )
+    ordering = (
+        '-created_date',
+    )
+    inlines = (
+        CommentInline,
+    )
+
+    readonly_fields = (
+        'author',
+        'slug',
+        'views',
+        'created_date',
+        'updated_date',
+        'published_date',
+    )
+
+    fieldsets = (
+        ('دسته بندی', {
+            'fields': (
+                'categories',
+            )
+        }),
+        ('اطلاعات', {
+            'fields': (
+                'author',
+                'slug',
+                'views',
+                'image',
+                'is_published',
+            )
+        }),
+        ('عنوان و متن', {
+            'fields': (
+                'title',
+                'short_content',
+                'content',
+            )
+        }),
+        ('تاریخ ها', {
+            'fields': (
+                'created_date',
+                'updated_date',
+                'published_date',
+            )
+        }),
+    )
+
+    # فیلد ها موقع add
+    def get_fieldsets(self, request, obj=None):
+        if obj is None:  # صفحه Add
+            return (
+                ('دسته بندی', {
+                    'fields': (
+                        'categories',
+                    )
+                }),
+                ('اطلاعات', {
+                    'fields': (
+                        'image',
+                        'is_published',
+                    )
+                }),
+                ('عنوان و متن', {
+                    'fields': (
+                        'title',
+                        'short_content',
+                        'content',
+                    )
+                }),
+            )
+
+        return super().get_fieldsets(request, obj)
+
+    def save_model(self, request, obj, form, change):
+        if not obj.pk:
+            obj.author = request.user
+        super().save_model(request, obj, form, change)
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+
+@admin.register(Comment)
+class CommentAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        'author',
+        'post',
+        'status',
+        'created_date',
+    )
+    search_fields = (
+        'content',
+    )
+    list_filter = (
+        'status',
+    )
+    ordering = (
+        '-created_date',
+    )
+    actions = (
+        'mark_as_approved',
+        'mark_as_rejected',
+    )
+
+    readonly_fields = (
+        'author',
+        'post',
+        'content',
+        "status",
+        'created_date',
+        "comment_actions",
+    )
+
+    fieldsets = (
+        ('اطلاعات', {
+            'fields': (
+                'author',
+                'post',
+                'status',
+            )
+        }),
+        ('متن', {
+            'fields': (
+                'content',
+            )
+        }),
+        ('تاریخ ها', {
+            'fields': (
+                'created_date',
+            )
+        }),
+        ("لینک ها", {
+            "fields": (
+                "comment_actions",
+            )
+        }),
+    )
+
+    @admin.action(description="علامت گذاری به عنوان تایید شده")
+    def mark_as_approved(modeladmin, request, queryset):
+        queryset.update(status=CommentStatus.APPROVED)
+
+    @admin.action(description="علامت کذاری به عنوان رد شده")
+    def mark_as_rejected(modeladmin, request, queryset):
+        queryset.update(status=CommentStatus.REJECTED)
+
+    def response_change(self, request, obj):
+        return HttpResponseRedirect(
+            reverse(
+                "admin:blog_post_change",
+                args=[obj.post.pk],
+            )
+        )
+
+    def get_urls(self):
+        urls = super().get_urls()
+
+        custom_urls = [
+            path(
+                "<int:comment_id>/approve/",
+                self.admin_site.admin_view(self.approve_comment),
+                name="blog_comment_approve",
+            ),
+            path(
+                "<int:comment_id>/reject/",
+                self.admin_site.admin_view(self.reject_comment),
+                name="blog_comment_reject",
+            ),
+        ]
+
+        return custom_urls + urls
+
+    @admin.display(description="مدیریت کامنت")
+    def comment_actions(self, obj):
+
+        approve_url = reverse(
+            "admin:blog_comment_approve",
+            args=[obj.pk],
+        )
+
+        reject_url = reverse(
+            "admin:blog_comment_reject",
+            args=[obj.pk],
+        )
+
+        if obj.status == CommentStatus.APPROVED:
+            return format_html(
+                '<span style="color:green;font-weight:bold;">تایید شده</span> | '
+                '<a class="button" href="{}">رد کردن</a>',
+                reject_url,
+            )
+
+        if obj.status == CommentStatus.REJECTED:
+            return format_html(
+                '<a class="button" href="{}">تایید کردن</a> | '
+                '<span style="color:red;font-weight:bold;">رد شده</span>',
+                approve_url,
+            )
+
+        return format_html(
+            '<a class="button" href="{}">تایید</a> '
+            '<a class="button" href="{}">رد</a>',
+            approve_url,
+            reject_url,
+        )
+
+    def approve_comment(self, request, comment_id):
+        comment = get_object_or_404(Comment, pk=comment_id)
+
+        comment.approve()
+
+        messages.success(request, "کامنت تایید شد.")
+
+        return redirect(
+            "admin:blog_comment_change",
+            comment.pk,
+        )
+
+    def reject_comment(self, request, comment_id):
+        comment = get_object_or_404(Comment, pk=comment_id)
+
+        comment.reject()
+
+        messages.success(request, "کامنت رد شد.")
+
+        return redirect(
+            "admin:blog_comment_change",
+            comment.pk,
+        )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_module_permission(self, request):
+        return False

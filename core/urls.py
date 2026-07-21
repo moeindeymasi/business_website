@@ -32,6 +32,13 @@ urlpatterns = [
     path('api/auth/registration/', include('dj_rest_auth.registration.urls')),
 
     path('api/accounts/', include('accounts.urls')),
+    path('api/blog/', include('blog.urls')),
+    path('api/cms/', include('cms.urls')),
+    path('api/communication/', include('communication.urls')),
+    path('api/gallery/', include('gallery.urls')),
+    path('api/products/', include('products.urls')),
+    path('api/search/', include('search.urls')),
+    path('api/services/', include('services.urls')),
 ]
 
 # serving static and media for development

@@ -59,6 +59,14 @@ INSTALLED_APPS = [
     'dj_rest_auth.registration',
 
     'accounts.apps.AccountsConfig',
+    'blog.apps.BlogConfig',
+    'cms.apps.CmsConfig',
+    'communication.apps.CommunicationConfig',
+    'gallery.apps.GalleryConfig',
+    'notifications.apps.NotificationsConfig',
+    'products.apps.ProductsConfig',
+    'search.apps.SearchConfig',
+    'services.apps.ServicesConfig',
 ]
 
 MIDDLEWARE = [
@@ -134,13 +142,15 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+# LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'fa-ir'
 
-TIME_ZONE = 'UTC'
+# TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Tehran'
 
 USE_I18N = True
 
-USE_TZ = True
+USE_TZ = False
 
 
 # Static files (CSS, JavaScript, Images)
@@ -171,22 +181,21 @@ REST_FRAMEWORK = {
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    # pagination
+    "DEFAULT_PAGINATION_CLASS":
+        "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 12,
 }
 
 
 # email settings
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
-# Host for sending e-mail.
-EMAIL_HOST = 'smtp4dev'
-
-# Port for sending e-mail.
-EMAIL_PORT = 25
-
-# Optional SMTP authentication information for EMAIL_HOST.
-EMAIL_HOST_USER = ''
-EMAIL_HOST_PASSWORD = ''
-EMAIL_USE_TLS = False
+EMAIL_HOST = config("EMAIL_HOST")
+EMAIL_PORT = config("EMAIL_PORT", cast=int)
+EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = config("EMAIL_USE_TLS", cast=bool, default=False)
 
 # secret key for email token
 EMAIL_VERIFICATION_SECRET_KEY = config('EMAIL_VERIFICATION_SECRET_KEY')
@@ -205,8 +214,8 @@ SIMPLE_JWT = {
 
 # spectacular settings
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'Online Quiz API',
-    'DESCRIPTION': 'API documentation for Online Quiz project',
+    'TITLE': 'Business Website API',
+    'DESCRIPTION': 'API documentation for Business Website project',
     'VERSION': '1.0.0',
     'SECURITY': [{'Bearer': []}],  # JWT رو فعال می‌کنه
     'COMPONENT_SPLIT_REQUEST': True,
@@ -217,10 +226,6 @@ SPECTACULAR_SETTINGS = {
     'SWAGGER_UI_DIST': 'SIDECAR',
     'SWAGGER_UI_FAVICON_HREF': 'SIDECAR',
     'REDOC_DIST': 'SIDECAR',
-
-    'ENUM_NAME_OVERRIDES': {
-        'AnswerKind': 'quizzes.models.AnswerKind',
-    },
 }
 
 
@@ -251,7 +256,7 @@ REST_AUTH = {
     # 'JWT_TOKEN_CLAIMS_SERIALIZER': 'rest_framework_simplejwt.serializers.TokenObtainPairSerializer',
 
     # custom serializers
-    # 'REGISTER_SERIALIZER': 'accounts.serializers.CustomRegisterSerializer',
+    'REGISTER_SERIALIZER': 'accounts.serializers.CustomRegisterSerializer',
     'LOGIN_SERIALIZER': 'accounts.serializers.CustomLoginSerializer',
 
     # Permissions
@@ -269,4 +274,50 @@ ACCOUNT_UNIQUE_EMAIL = True
 # ===================================
 # Site Settings
 # ===================================
-INSTRUCTOR_REQUEST_COOLDOWN_DAYS = 1
+
+# ===================================
+# Celery & SMS Settings
+# ===================================
+
+SMS_PROVIDER = config(
+    "SMS_PROVIDER",
+    default="raygan"
+)
+
+SHOW_SMS_PROVIDER_ERRORS = config(
+    "SHOW_SMS_PROVIDER_ERRORS",
+    cast=bool,
+    default=False,
+)
+# raygan sms
+
+RAYGAN_SMS_USERNAME = config("RAYGAN_SMS_USERNAME")
+RAYGAN_SMS_PASSWORD = config("RAYGAN_SMS_PASSWORD")
+RAYGAN_SMS_SENDER = config("RAYGAN_SMS_SENDER")
+
+# kavenegar
+KAVENEGAR_API_KEY = config(
+    "KAVENEGAR_API_KEY",
+    default=""
+)
+
+KAVENEGAR_SENDER = config(
+    "KAVENEGAR_SENDER",
+    default=""
+)
+
+# اجرای مستقیم تسک‌ها بدون نیاز به ران کردن سلری و ورکر در لوکال
+CELERY_TASK_ALWAYS_EAGER = config(
+    "CELERY_TASK_ALWAYS_EAGER",
+    cast=bool,
+    default=False,
+)
+CELERY_TASK_EAGER_PROPAGATES = config(
+    "CELERY_TASK_EAGER_PROPAGATES",
+    cast=bool,
+    default=False,
+)
+
+# تغییر بروکر به حافظه موقت داخلی برای فرار از ارور کانکشن رادیس در ویندوز
+CELERY_BROKER_URL = config("CELERY_BROKER_URL")
+CELERY_RESULT_BACKEND = config("CELERY_RESULT_BACKEND")

@@ -1,0 +1,102 @@
+from rest_framework.generics import ListAPIView, CreateAPIView, RetrieveAPIView
+from django.db.models import F
+from rest_framework.permissions import IsAuthenticated
+from django.shortcuts import get_object_or_404
+from django.shortcuts import render
+from . import serializers
+from .models import Post
+from . import custom_permissions
+from common.pagination import DefaultPagination
+from rest_framework.response import Response
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import SearchFilter
+from django_filters import rest_framework as filters
+
+
+class PostFilter(filters.FilterSet):
+    category = filters.CharFilter(
+        field_name="categories__slug"
+    )
+
+    class Meta:
+        model = Post
+        fields = [
+            "category",
+        ]
+
+
+class PostListAPIView(ListAPIView):
+
+    serializer_class = serializers.PostListSerializer
+
+    pagination_class = DefaultPagination
+
+    filter_backends = [
+        DjangoFilterBackend,
+        SearchFilter,
+    ]
+
+    filterset_class = PostFilter
+
+    search_fields = [
+        "title",
+        "content",
+    ]
+
+    def get_queryset(self):
+        return (
+            Post.objects
+            .filter(is_published=True)
+            .select_related("author")
+            .prefetch_related("categories")
+            .order_by("-published_date")
+        )
+
+
+class PostDetailAPIView(RetrieveAPIView):
+
+    serializer_class = serializers.PostDetailSerializer
+    lookup_field = "slug"
+
+    def get_queryset(self):
+        return (
+            Post.objects
+            .filter(is_published=True)
+            .prefetch_related("comments")
+        )
+
+    def retrieve(self, request, *args, **kwargs):
+
+        instance = self.get_object()
+
+        Post.objects.filter(
+            pk=instance.pk
+        ).update(
+            views=F("views") + 1
+        )
+
+        serializer = self.get_serializer(instance)
+
+        return Response(serializer.data)
+
+
+class CommentCreateAPIView(CreateAPIView):
+
+    serializer_class = serializers.CommentCreateSerializer
+    permission_classes = [
+        IsAuthenticated,
+        custom_permissions.IsNormalUser
+    ]
+
+    def perform_create(self, serializer):
+
+        post = get_object_or_404(
+            Post,
+            slug=self.kwargs["slug"],
+            is_published=True,
+        )
+
+        serializer.save(
+            author=self.request.user,
+            post=post,
+        )

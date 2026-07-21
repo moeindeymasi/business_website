@@ -1,0 +1,126 @@
+from django.contrib import admin
+from django.contrib.auth import get_user_model
+from django.db.models import Q
+from django.contrib import messages
+
+from .models import SMSLog, SMSLogItem
+from .forms import SmsForm
+from .tasks import send_bulk_sms
+
+User = get_user_model()
+
+
+class SMSLogItemInline(admin.TabularInline):
+    model = SMSLogItem
+    extra = 0
+    can_delete = False
+    readonly_fields = ("phone", "success", "provider_message_id", "error")
+    fields = readonly_fields
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(SMSLog)
+class SMSLogAdmin(admin.ModelAdmin):
+    list_display = ("id", "sender", "recipients_count",
+                    "success_count", "failed_count", "created_date")
+    inlines = (SMSLogItemInline,)
+    search_fields = ("message", "sender__email")
+    ordering = ("-created_date",)
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    # تعیین اینکه چه فیلدهایی در صفحه افزودن و چه فیلدهایی در صفحه جزییات نمایش داده شوند
+    def get_fields(self, request, obj=None):
+        if obj:  # صفحه جزییات لاگ‌های قبلی
+            return ("sender", "message", "recipients_count", "success_count", "failed_count", "created_date")
+        # صفحه فرم ارسال پیامک جدید
+        return ("message", "send_to_all", "send_to_active", "send_to_staff", "send_to_superusers", "phone", "email")
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj:  # در صفحه جزییات همه فیلدها فقط خواندنی باشند
+            return ("sender", "message", "recipients_count", "success_count", "failed_count", "created_date")
+        return ()
+
+    def get_form(self, request, obj=None, change=False, **kwargs):
+        if not change:
+            return SmsForm
+        return super().get_form(request, obj, change, **kwargs)
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            data = form.cleaned_data
+            phones_to_send = set()
+
+            # الف) بررسی شماره موبایل دستی
+            if data.get('phone'):
+                for p in data['phone'].split(','):
+                    p_clean = p.strip()
+                    if p_clean:
+                        phones_to_send.add(p_clean)
+
+            # ب) بررسی بر اساس ایمیل کاربران
+            if data.get("email"):
+                for email in data["email"].split(","):
+                    email = email.strip()
+                    if not email:
+                        continue
+                    user = User.objects.filter(
+                        email=email
+                    ).first()
+                    if user and hasattr(user, "phonenumber") and user.phonenumber:
+                        phones_to_send.add(user.phonenumber)
+
+            # ج) فیلترهای گروهی کاربران
+            user_filters = Q()
+            if data.get('send_to_all'):
+                user_filters = Q()
+            else:
+                if data.get('send_to_active'):
+                    user_filters |= Q(is_active=True)
+                if data.get('send_to_staff'):
+                    user_filters |= Q(is_staff=True)
+                if data.get('send_to_superusers'):
+                    user_filters |= Q(is_superuser=True)
+
+            if data.get('send_to_all') or data.get('send_to_active') or data.get('send_to_staff') or data.get('send_to_superusers'):
+                users_list = User.objects.filter(
+                    user_filters).values_list('phonenumber', flat=True)
+                for phone in users_list:
+                    if phone:
+                        phones_to_send.add(str(phone))
+
+            if not phones_to_send:
+                messages.error(
+                    request, "خطا: هیچ شماره تلفنی برای ارسال یافت نشد یا فیلترها خالی بودند.")
+                return
+
+            # ست کردن مقادیر مدل
+            obj.sender = request.user
+            obj.recipients_count = len(phones_to_send)
+
+            # ذخیره رکورد اصلی
+            super().save_model(request, obj, form, change)
+
+            # ایجاد آیتم‌های زیرمجموعه به صورت انبوه
+            log_items = [
+                SMSLogItem(log=obj, phone=phone_item)
+                for phone_item in phones_to_send
+            ]
+            SMSLogItem.objects.bulk_create(log_items)
+
+            # فراخوانی تسک سلری
+            send_bulk_sms.delay(obj.id)
+
+            messages.success(
+                request, f"کمپین پیامکی با موفقیت ایجاد شد. {len(phones_to_send)} پیامک در صف ارسال قرار گرفتند.")
+        else:
+            super().save_model(request, obj, form, change)
+
+
+@admin.register(SMSLogItem)
+class SMSLogItemAdmin(admin.ModelAdmin):
+    def has_module_permission(self, request):
+        return False

@@ -1,0 +1,44 @@
+from django import forms
+from .models import SMSLog
+
+
+class SmsForm(forms.ModelForm):
+    # فیلد هایی برای فیلتر کردن شماره ها
+    send_to_all = forms.BooleanField(
+        required=False,
+        label="همه کاربران",
+    )
+
+    send_to_active = forms.BooleanField(
+        required=False,
+        label="کاربران فعال",
+    )
+
+    send_to_staff = forms.BooleanField(
+        required=False,
+        label="پشتیبانان",
+    )
+
+    send_to_superusers = forms.BooleanField(
+        required=False,
+        label="مدیران",
+    )
+
+    phone = forms.CharField(
+        required=False,
+        label="شماره موبایل",
+        help_text="برای ارسال چندگانه، شماره‌ها را با کاما (,) جدا کنید."
+    )
+
+    email = forms.CharField(
+        required=False,
+        label="ایمیل کاربران",
+        help_text="برای ارسال چندگانه، ایمیل‌ها را با کاما (,) جدا کنید."
+    )
+
+    class Meta:
+        model = SMSLog
+        fields = ['message']
+        widgets = {
+            'message': forms.Textarea(attrs={'rows': 4, 'cols': 40}),
+        }

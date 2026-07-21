@@ -2,6 +2,7 @@ from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.utils.translation import gettext_lazy as _
 from allauth.account.models import EmailAddress
+from django.core.validators import RegexValidator
 
 
 class UserManager(BaseUserManager):
@@ -36,19 +37,48 @@ class UserManager(BaseUserManager):
         return user
 
 
+phone_regex = RegexValidator(
+    regex=r'09\d{9}$',
+    message=".شماره موبایل باید با 09 شروع شود و 11 رقم باشد"
+)
+
+
 class User(AbstractBaseUser, PermissionsMixin):
-    email = models.EmailField(max_length=255, unique=True)
-    is_superuser = models.BooleanField(default=False)
-    is_staff = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=True)
+    email = models.EmailField(verbose_name="ایمیل",
+                              max_length=255, unique=True)
+    phonenumber = models.CharField(
+        max_length=11,
+        unique=True,
+        validators=[phone_regex],
+    )
+    is_superuser = models.BooleanField(verbose_name="مدیر کل", default=False)
+    is_staff = models.BooleanField(verbose_name="پشتیبان", default=False)
+    is_active = models.BooleanField(
+        verbose_name="فعال", default=True)
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
 
-    created_date = models.DateTimeField(auto_now_add=True)
-    updated_date = models.DateTimeField(auto_now=True)
+    created_date = models.DateTimeField(
+        verbose_name="تاریخ ایجاد", auto_now_add=True)
+    updated_date = models.DateTimeField(
+        verbose_name="تاریخ بروزرسانی", auto_now=True)
 
     objects = UserManager()
 
+    class Meta:
+        verbose_name = "کاربر"
+        verbose_name_plural = "کاربران"
+
+    def activate(self):
+        if not self.is_active:
+            self.is_active = True
+            self.save(update_fields=["is_active"])
+
+    def deactivate(self):
+        if self.is_active:
+            self.is_active = False
+            self.save(update_fields=["is_active"])
+
     def __str__(self):
-        return self.email
+        return f"کاربر : {self.email}"

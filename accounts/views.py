@@ -1,10 +1,20 @@
-from django.db import transaction
-from rest_framework.response import Response
-from rest_framework.views import APIView
-from rest_framework.generics import GenericAPIView
-from rest_framework import generics, permissions
+from rest_framework.generics import RetrieveUpdateAPIView
+from rest_framework.permissions import IsAuthenticated
+from .models import Profile
 from . import serializers
-from . import custom_permissions
-from .models import users
-from rest_framework import status
-from django.shortcuts import get_object_or_404
+
+
+class ProfileRetrieveUpdateAPIView(RetrieveUpdateAPIView):
+
+    permission_classes = [
+        IsAuthenticated,
+    ]
+
+    def get_object(self):
+        return self.request.user.profile
+
+    def get_serializer_class(self):
+        if self.request.method == "GET":
+            return serializers.ProfileDetailSerializer
+
+        return serializers.ProfileUpdateSerializer

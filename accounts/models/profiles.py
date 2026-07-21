@@ -7,16 +7,34 @@ User = get_user_model()
 
 
 class Profile(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE)
-    first_name = models.CharField(max_length=250, blank=True, null=True)
-    last_name = models.CharField(max_length=250, blank=True, null=True)
-    image = models.ImageField(null=True, blank=True)
-    description = models.TextField(blank=True, null=True)
-    created_date = models.DateTimeField(auto_now_add=True)
-    updated_date = models.DateTimeField(auto_now=True)
+    user = models.OneToOneField(
+        User,
+        verbose_name="کاربر",
+        on_delete=models.CASCADE
+    )
+    first_name = models.CharField(
+        verbose_name="نام", max_length=250, blank=True, null=True)
+    last_name = models.CharField(
+        verbose_name="نام خانوادگی", max_length=250, blank=True, null=True)
+    image = models.ImageField(
+        verbose_name="عکس",
+        upload_to='accounts/',
+        null=True,
+        blank=True
+    )
+    description = models.TextField(
+        verbose_name="توضیحات", blank=True, null=True)
+    created_date = models.DateTimeField(
+        verbose_name="تاریخ ایجاد", auto_now_add=True)
+    updated_date = models.DateTimeField(
+        verbose_name="تاریخ بروزرسانی", auto_now=True)
+
+    class Meta:
+        verbose_name = "پروفایل"
+        verbose_name_plural = "پروفایل ها"
 
     def __str__(self):
-        return self.user.email
+        return f"پروفایل : {self.user.email}"
 
 
 @receiver(post_save, sender=User)

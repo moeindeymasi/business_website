@@ -6,7 +6,7 @@ djangorestframework==3.15.2
 python-decouple==3.8
 
 # database
-# fro postgreSQL
+# for postgreSQL
 # psycopg2-binary==2.9.9
 # for mySQL
 mysqlclient==2.2.7
