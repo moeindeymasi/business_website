@@ -89,7 +89,7 @@ class Post(TimeStampedModel):
 
     def get_absolute_url(self):
         return reverse(
-            'blog:post-detail',
+            'post-detail',
             kwargs={'slug': self.slug}
         )
 

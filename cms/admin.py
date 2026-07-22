@@ -74,7 +74,13 @@ class SiteSettingAdmin(admin.ModelAdmin):
         return super().get_fieldsets(request, obj)
 
     def has_add_permission(self, request):
-        return not SiteSetting.objects.exists()
+        return (not SiteSetting.objects.exists() and request.user.is_superuser)
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
 
 
 @admin.register(HeroSlider)
@@ -190,6 +196,15 @@ class HeroSliderAdmin(admin.ModelAdmin):
 
         return super().get_fieldsets(request, obj)
 
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
 
 @admin.register(StaticPage)
 class StaticPageAdmin(admin.ModelAdmin):
@@ -252,6 +267,15 @@ class StaticPageAdmin(admin.ModelAdmin):
             )
 
         return super().get_fieldsets(request, obj)
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
 
 
 @admin.register(FAQ)
@@ -320,6 +344,15 @@ class FAQAdmin(admin.ModelAdmin):
             )
 
         return super().get_fieldsets(request, obj)
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
 
 
 @admin.register(SocialMedia)
@@ -391,3 +424,12 @@ class SocialMediaAdmin(admin.ModelAdmin):
             )
 
         return super().get_fieldsets(request, obj)
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser

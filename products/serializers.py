@@ -14,6 +14,8 @@ class ProductImageSerializer(serializers.ModelSerializer):
 
 
 class ProductListSerializer(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
+
     image = ProductImageSerializer(
         source="primary_image",
         read_only=True,
@@ -27,7 +29,12 @@ class ProductListSerializer(serializers.ModelSerializer):
             "slug",
             "short_description",
             "image",
+            "url",
         ]
+
+    def get_url(self, obj):
+        request = self.context.get('request')
+        return request.build_absolute_uri(obj.get_absolute_url())
 
 
 class ProductDetailSerializer(serializers.ModelSerializer):

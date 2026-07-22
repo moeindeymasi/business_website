@@ -56,6 +56,7 @@ class TicketCreateSerializer(serializers.ModelSerializer):
 
 
 class TicketListSerializer(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
 
     class Meta:
         model = Ticket
@@ -64,7 +65,12 @@ class TicketListSerializer(serializers.ModelSerializer):
             'subject',
             'status',
             'created_date',
+            'url',
         ]
+
+    def get_url(self, obj):
+        request = self.context.get('request')
+        return request.build_absolute_uri(obj.get_absolute_url())
 
 
 class TicketReplySerializer(serializers.ModelSerializer):

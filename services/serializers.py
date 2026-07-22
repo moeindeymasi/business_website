@@ -14,6 +14,7 @@ class ServiceImageSerializer(serializers.ModelSerializer):
 
 
 class ServiceListSerializer(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
 
     image = ServiceImageSerializer(
         source="primary_image",
@@ -28,7 +29,12 @@ class ServiceListSerializer(serializers.ModelSerializer):
             "slug",
             "short_description",
             "image",
+            "url",
         ]
+
+    def get_url(self, obj):
+        request = self.context.get('request')
+        return request.build_absolute_uri(obj.get_absolute_url())
 
 
 class ServiceDetailSerializer(serializers.ModelSerializer):

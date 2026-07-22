@@ -1,8 +1,45 @@
 from django.db import models
+from django.urls import reverse
 from django.utils.text import slugify
 from django.core.exceptions import ValidationError
 from common.models import TimeStampedModel
 
+
+# CMS
+# │
+# ├── SiteSetting
+# │      │
+# │      ├── لوگو
+# │      ├── شماره تماس
+# │      ├── ایمیل
+# │      ├── آدرس
+# │      └── تنظیمات SEO
+# │
+# ├── HeroSlider
+# │      │
+# │      ├── اسلاید ۱
+# │      ├── اسلاید ۲
+# │      └── اسلاید ۳
+# │
+# ├── StaticPage
+# │      │
+# │      ├── درباره ما
+# │      ├── قوانین
+# │      ├── حریم خصوصی
+# │      └── شرایط استفاده
+# │
+# ├── FAQ
+# │      │
+# │      ├── سوال ۱
+# │      ├── سوال ۲
+# │      └── سوال ۳
+# │
+# └── SocialMedia
+#        │
+#        ├── Instagram
+#        ├── Telegram
+#        ├── LinkedIn
+#        └── WhatsApp
 
 class SiteSetting(TimeStampedModel):
     site_name = models.CharField(
@@ -158,6 +195,12 @@ class StaticPage(TimeStampedModel):
     def save(self, *args, **kwargs):
         self.full_clean()
         return super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse(
+            'staticpage-detail',
+            kwargs={'slug': self.slug}
+        )
 
     def __str__(self):
         return f"صفحه ثابت : {self.title}"

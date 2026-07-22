@@ -31,17 +31,24 @@ class HeroSliderSerializer(serializers.ModelSerializer):
             "button_url",
             "image",
             "order",
+            "url",
         )
 
 
 class StaticPageListSerializer(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
 
     class Meta:
         model = StaticPage
         fields = (
             "title",
             "slug",
+            "url",
         )
+
+    def get_url(self, obj):
+        request = self.context.get('request')
+        return request.build_absolute_uri(obj.get_absolute_url())
 
 
 class StaticPageDetailSerializer(serializers.ModelSerializer):

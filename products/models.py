@@ -59,12 +59,6 @@ class Product(TimeStampedModel):
         self.full_clean()
         return super().save(*args, **kwargs)
 
-    def get_absolute_url(self):
-        return reverse(
-            'products:product-detail',
-            kwargs={'slug': self.slug}
-        )
-
     @property
     def primary_image(self):
         return self.images.filter(
@@ -77,6 +71,12 @@ class Product(TimeStampedModel):
         if image:
             return image.image.url
         return None
+
+    def get_absolute_url(self):
+        return reverse(
+            'product-detail',
+            kwargs={'slug': self.slug}
+        )
 
     def __str__(self):
         return f"محصول: {self.title}"

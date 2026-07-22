@@ -1,4 +1,5 @@
 from django.db import models
+from django.urls import reverse
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 
@@ -77,6 +78,12 @@ class Ticket(models.Model):
     def wait_for_admin(self):
         self.status = TicketStatus.WAITING_ADMIN
         self.save(update_fields=["status"])
+
+    def get_absolute_url(self):
+        return reverse(
+            'ticket-detail',
+            kwargs={'pk': self.pk}
+        )
 
     def __str__(self):
         return f"تیکت #{self.id}: {self.subject}"

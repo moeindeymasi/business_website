@@ -3,6 +3,7 @@ from .models import Post, Comment
 
 
 class PostListSerializer(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
 
     class Meta:
         model = Post
@@ -13,7 +14,12 @@ class PostListSerializer(serializers.ModelSerializer):
             "image",
             "short_content",
             "published_date",
+            "url",
         )
+
+    def get_url(self, obj):
+        request = self.context.get('request')
+        return request.build_absolute_uri(obj.get_absolute_url())
 
 
 class CommentSerializer(serializers.ModelSerializer):
