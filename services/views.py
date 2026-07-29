@@ -8,6 +8,12 @@ from rest_framework.filters import SearchFilter
 from django_filters import rest_framework as filters
 from common.pagination import DefaultPagination
 
+from rest_framework_extensions.cache.mixins import CacheResponseMixin
+from .key_constructors import (
+    ServiceListKeyConstructor,
+    ServiceDetailKeyConstructor,
+)
+
 
 class ServiceFilter(filters.FilterSet):
     category = filters.CharFilter(
@@ -21,7 +27,9 @@ class ServiceFilter(filters.FilterSet):
         ]
 
 
-class ServiceListAPIView(ListAPIView):
+class ServiceListAPIView(CacheResponseMixin, ListAPIView):
+    list_cache_timeout = 60 * 15
+    list_cache_key_func = ServiceListKeyConstructor()
 
     serializer_class = serializers.ServiceListSerializer
 
@@ -57,7 +65,9 @@ class ServiceListAPIView(ListAPIView):
         )
 
 
-class ServiceDetailAPIView(RetrieveAPIView):
+class ServiceDetailAPIView(CacheResponseMixin, RetrieveAPIView):
+    object_cache_timeout = 60 * 60 * 2
+    object_cache_key_func = ServiceDetailKeyConstructor()
 
     serializer_class = serializers.ServiceDetailSerializer
     lookup_field = "slug"

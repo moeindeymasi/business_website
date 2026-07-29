@@ -8,6 +8,12 @@ from rest_framework.filters import SearchFilter
 from django_filters import rest_framework as filters
 from common.pagination import DefaultPagination
 
+from rest_framework_extensions.cache.mixins import CacheResponseMixin
+from .key_constructors import (
+    ProductListKeyConstructor,
+    ProductDetailKeyConstructor,
+)
+
 
 class ProductFilter(filters.FilterSet):
     category = filters.CharFilter(
@@ -21,7 +27,9 @@ class ProductFilter(filters.FilterSet):
         ]
 
 
-class ProductListAPIView(ListAPIView):
+class ProductListAPIView(CacheResponseMixin, ListAPIView):
+    list_cache_timeout = 60 * 15
+    list_cache_key_func = ProductListKeyConstructor()
 
     serializer_class = serializers.ProductListSerializer
 
@@ -57,7 +65,9 @@ class ProductListAPIView(ListAPIView):
         )
 
 
-class ProductDetailAPIView(RetrieveAPIView):
+class ProductDetailAPIView(CacheResponseMixin, RetrieveAPIView):
+    object_cache_timeout = 60 * 60 * 2
+    object_cache_key_func = ProductDetailKeyConstructor()
 
     serializer_class = serializers.ProductDetailSerializer
     lookup_field = "slug"

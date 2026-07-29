@@ -28,3 +28,9 @@ pillow==11.0.0
 
 # urls
 drf-nested-routers==0.95.0
+
+# background process and cache
+celery==5.6.3
+redis==8.0.1
+django-redis==7.0.0
+drf-extensions==0.8.0

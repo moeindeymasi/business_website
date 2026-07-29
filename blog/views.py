@@ -12,6 +12,12 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter
 from django_filters import rest_framework as filters
 
+from rest_framework_extensions.cache.mixins import CacheResponseMixin
+from .key_constructors import (
+    PostListKeyConstructor,
+    PostDetailKeyConstructor,
+)
+
 
 class PostFilter(filters.FilterSet):
     category = filters.CharFilter(
@@ -26,6 +32,8 @@ class PostFilter(filters.FilterSet):
 
 
 class PostListAPIView(ListAPIView):
+    list_cache_timeout = 60 * 15
+    list_cache_key_func = PostListKeyConstructor()
 
     serializer_class = serializers.PostListSerializer
 
@@ -54,6 +62,8 @@ class PostListAPIView(ListAPIView):
 
 
 class PostDetailAPIView(RetrieveAPIView):
+    object_cache_timeout = 60 * 60 * 2
+    object_cache_key_func = PostDetailKeyConstructor()
 
     serializer_class = serializers.PostDetailSerializer
     lookup_field = "slug"

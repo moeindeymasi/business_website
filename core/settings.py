@@ -9,10 +9,13 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
+# ===================================
+# Import Other Settings
+# ===================================
+from .other_settings import *
 
 from pathlib import Path
 from decouple import config
-from datetime import timedelta
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -175,149 +178,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # user manager config
 AUTH_USER_MODEL = "accounts.User"
 
-# rest framework setting
-REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
-    ),
-    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
-    # pagination
-    "DEFAULT_PAGINATION_CLASS":
-        "rest_framework.pagination.PageNumberPagination",
-    "PAGE_SIZE": 12,
-}
-
-
-# email settings
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-
-EMAIL_HOST = config("EMAIL_HOST")
-EMAIL_PORT = config("EMAIL_PORT", cast=int)
-EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
-EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
-EMAIL_USE_TLS = config("EMAIL_USE_TLS", cast=bool, default=False)
-
-# secret key for email token
-EMAIL_VERIFICATION_SECRET_KEY = config('EMAIL_VERIFICATION_SECRET_KEY')
-
-# jwt settings
-SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
-    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
-    "ROTATE_REFRESH_TOKENS": False,
-    "BLACKLIST_AFTER_ROTATION": False,
-    "UPDATE_LAST_LOGIN": False,
-
-    "ALGORITHM": "HS256",
-    "SIGNING_KEY": config('JWT_SECRET_KEY'),
-}
-
-# spectacular settings
-SPECTACULAR_SETTINGS = {
-    'TITLE': 'Business Website API',
-    'DESCRIPTION': 'API documentation for Business Website project',
-    'VERSION': '1.0.0',
-    'SECURITY': [{'Bearer': []}],  # JWT رو فعال می‌کنه
-    'COMPONENT_SPLIT_REQUEST': True,
-    # 'SWAGGER_UI_SETTINGS': {
-    #     'deepLinking': True,
-    # },
-
-    'SWAGGER_UI_DIST': 'SIDECAR',
-    'SWAGGER_UI_FAVICON_HREF': 'SIDECAR',
-    'REDOC_DIST': 'SIDECAR',
-}
-
-
-# auth settings
-SITE_ID = 1
-
-AUTHENTICATION_BACKENDS = (
-    'django.contrib.auth.backends.ModelBackend',
-    'allauth.account.auth_backends.AuthenticationBackend',
-)
-
-
-REST_AUTH = {
-    # JWT
-    'USE_JWT': True,
-    'JWT_AUTH_COOKIE': None,
-    'JWT_AUTH_REFRESH_COOKIE': None,
-    'JWT_AUTH_REFRESH_COOKIE_PATH': '/',
-    'JWT_AUTH_SECURE': False,
-    'JWT_AUTH_HTTPONLY': False,
-    'JWT_AUTH_SAMESITE': 'Lax',
-    'JWT_AUTH_RETURN_EXPIRATION': True,
-    "JWT_AUTH_RETURN_REFRESH_TOKEN": True,
-    'JWT_AUTH_COOKIE_USE_CSRF': False,
-    'JWT_AUTH_COOKIE_ENFORCE_CSRF_ON_UNAUTHENTICATED': False,
-
-    'USER_DETAILS_SERIALIZER': 'dj_rest_auth.serializers.UserDetailsSerializer',
-    # 'JWT_TOKEN_CLAIMS_SERIALIZER': 'rest_framework_simplejwt.serializers.TokenObtainPairSerializer',
-
-    # custom serializers
-    'REGISTER_SERIALIZER': 'accounts.serializers.CustomRegisterSerializer',
-    'LOGIN_SERIALIZER': 'accounts.serializers.CustomLoginSerializer',
-
-    # Permissions
-    'REGISTER_PERMISSION_CLASSES': ('rest_framework.permissions.AllowAny',),
-}
-
-# allauth settings
-ACCOUNT_USER_MODEL_USERNAME_FIELD = None
-ACCOUNT_USERNAME_REQUIRED = False
-ACCOUNT_AUTHENTICATION_METHOD = "email"
-ACCOUNT_EMAIL_REQUIRED = True
-ACCOUNT_EMAIL_VERIFICATION = "mandatory"
-ACCOUNT_UNIQUE_EMAIL = True
-
 # ===================================
 # Site Settings
 # ===================================
-
-# ===================================
-# Celery & SMS Settings
-# ===================================
-
-SMS_PROVIDER = config(
-    "SMS_PROVIDER",
-    default="raygan"
-)
-
-SHOW_SMS_PROVIDER_ERRORS = config(
-    "SHOW_SMS_PROVIDER_ERRORS",
-    cast=bool,
-    default=False,
-)
-# raygan sms
-
-RAYGAN_SMS_USERNAME = config("RAYGAN_SMS_USERNAME")
-RAYGAN_SMS_PASSWORD = config("RAYGAN_SMS_PASSWORD")
-RAYGAN_SMS_SENDER = config("RAYGAN_SMS_SENDER")
-
-# kavenegar
-KAVENEGAR_API_KEY = config(
-    "KAVENEGAR_API_KEY",
-    default=""
-)
-
-KAVENEGAR_SENDER = config(
-    "KAVENEGAR_SENDER",
-    default=""
-)
-
-# اجرای مستقیم تسک‌ها بدون نیاز به ران کردن سلری و ورکر در لوکال
-CELERY_TASK_ALWAYS_EAGER = config(
-    "CELERY_TASK_ALWAYS_EAGER",
-    cast=bool,
-    default=False,
-)
-CELERY_TASK_EAGER_PROPAGATES = config(
-    "CELERY_TASK_EAGER_PROPAGATES",
-    cast=bool,
-    default=False,
-)
-
-# تغییر بروکر به حافظه موقت داخلی برای فرار از ارور کانکشن رادیس در ویندوز
-CELERY_BROKER_URL = config("CELERY_BROKER_URL")
-CELERY_RESULT_BACKEND = config("CELERY_RESULT_BACKEND")

@@ -7,6 +7,11 @@ from .serializers import GalleryImageSerializer
 from django_filters import rest_framework as filters
 from common.pagination import DefaultPagination
 
+from rest_framework_extensions.cache.mixins import CacheResponseMixin
+from .key_constructors import (
+    GalleryListKeyConstructor,
+)
+
 
 class GalleryImageFilter(filters.FilterSet):
     category = filters.CharFilter(
@@ -19,6 +24,9 @@ class GalleryImageFilter(filters.FilterSet):
 
 
 class GalleryImageListAPIView(ListAPIView):
+    list_cache_timeout = 60 * 15
+    list_cache_key_func = GalleryListKeyConstructor()
+
     serializer_class = GalleryImageSerializer
 
     pagination_class = DefaultPagination
@@ -27,10 +35,6 @@ class GalleryImageListAPIView(ListAPIView):
         DjangoFilterBackend,
         SearchFilter,
     ]
-
-    # filterset_fields = [
-    #     "categories__slug",
-    # ]
 
     filterset_class = GalleryImageFilter
 
