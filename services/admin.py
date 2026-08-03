@@ -3,10 +3,13 @@ from .models import ServiceCategory, Service, ServiceImage
 from django.urls import reverse
 from django.utils.html import format_html
 from django.http import HttpResponseRedirect
+from common.admin.audit import AuditAdmin
 
 
 @admin.register(ServiceCategory)
-class ServiceCategoryAdmin(admin.ModelAdmin):
+class ServiceCategoryAdmin(AuditAdmin):
+    object_name = "SERVICE_CATEGORY"
+
     list_display = (
         "id",
         'name',
@@ -93,7 +96,9 @@ class ServiceImageInline(admin.TabularInline):
 
 
 @admin.register(Service)
-class ServiceAdmin(admin.ModelAdmin):
+class ServiceAdmin(AuditAdmin):
+    object_name = "SERVICE"
+
     list_display = (
         "id",
         'title',
@@ -236,7 +241,9 @@ class ServiceAdmin(admin.ModelAdmin):
 
 
 @admin.register(ServiceImage)
-class ServiceImageAdmin(admin.ModelAdmin):
+class ServiceImageAdmin(AuditAdmin):
+    object_name = "SERVICE_IMAGE"
+
     list_display = (
         "id",
         'service',
@@ -338,14 +345,14 @@ class ServiceImageAdmin(admin.ModelAdmin):
         )
 
     def delete_model(self, request, obj):
-        self.service_id = obj.service_id
+        request._service_id = obj.service_id
         super().delete_model(request, obj)
 
     def response_delete(self, request, obj_display, obj_id):
         return HttpResponseRedirect(
             reverse(
                 "admin:services_service_change",
-                args=[self.service],
+                args=[request._service_id],
             )
         )
 

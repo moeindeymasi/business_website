@@ -1,10 +1,13 @@
 from django.contrib import admin
 from .models import GalleryCategory, GalleryImage
 from django.utils.html import format_html
+from common.admin.audit import AuditAdmin
 
 
 @admin.register(GalleryCategory)
-class GalleryCategoryAdmin(admin.ModelAdmin):
+class GalleryCategoryAdmin(AuditAdmin):
+    object_name = "GALLERY_CATEGORY"
+
     list_display = (
         "id",
         'name',
@@ -63,7 +66,9 @@ class GalleryCategoryAdmin(admin.ModelAdmin):
 
 
 @admin.register(GalleryImage)
-class GalleryImageAdmin(admin.ModelAdmin):
+class GalleryImageAdmin(AuditAdmin):
+    object_name = "GALLERY_IMAGE"
+
     list_display = (
         "id",
         'alt',

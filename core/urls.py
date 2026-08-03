@@ -19,6 +19,7 @@ from django.urls import path, include
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 from django.conf import settings
 from django.conf.urls.static import static
+from accounts.views import CustomLoginView, CustomRegisterView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -28,8 +29,29 @@ urlpatterns = [
          name='swagger-ui'),
     path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
 
-    path('api/auth/', include('dj_rest_auth.urls')),
-    path('api/auth/registration/', include('dj_rest_auth.registration.urls')),
+    # ===========================
+    # Custom Auth Views
+    # ===========================
+
+    path(
+        "api/auth/",
+        include("accounts.auth_urls")
+    ),
+
+
+    # ===========================
+    # Remaining dj-rest-auth URLs
+    # ===========================
+
+    # path(
+    #     'api/auth/',
+    #     include('dj_rest_auth.urls')
+    # ),
+
+    # path(
+    #     'api/auth/registration/',
+    #     include('dj_rest_auth.registration.urls')
+    # ),
 
     path('api/accounts/', include('accounts.urls')),
     path('api/blog/', include('blog.urls')),

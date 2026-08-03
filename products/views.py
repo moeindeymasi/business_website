@@ -7,7 +7,6 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter
 from django_filters import rest_framework as filters
 from common.pagination import DefaultPagination
-
 from rest_framework_extensions.cache.mixins import CacheResponseMixin
 from .key_constructors import (
     ProductListKeyConstructor,

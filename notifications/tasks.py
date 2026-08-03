@@ -2,75 +2,51 @@ from celery import shared_task
 from .models import SMSLog, SMSLogItem
 from .services import SmsService
 from django.db.models import F
+from common.utils.logger import log_celery
 
 
-# @shared_task
-# def send_bulk_sms(log_id):
+def mask_phone(phone):
+    if len(phone) < 7:
+        return phone
+    return f"{phone[:4]}*****{phone[-2:]}"
 
-#     try:
-#         log = SMSLog.objects.get(pk=log_id)
-#     except SMSLog.DoesNotExist:
-#         return f"SMSLog with id {log_id} not found."
-
-#     # ارسال پیامک برای هر رکورد
-#     for item in log.items.all():
-#         # اگر شماره وارد شده معتبر نباشد درخواستی نفرستیم
-#         if not SmsService.is_valid_phone(item.phone):
-#             item.success = False
-#             item.error = "شماره موبایل معتبر نیست."
-#             item.save(update_fields=["success", "error"])
-#             continue
-
-#         # اگر در provider مربوطه exception هندل نشد اینجا بگیریمش
-#         try:
-#             result = SmsService.send(
-#                 item.phone,
-#                 log.message,
-#             )
-
-#             item.success = result["success"]
-#             item.provider_message_id = result["provider_message_id"]
-#             item.error = result["error"]
-
-#         except Exception as e:
-#             item.success = False
-#             item.error = str(e)
-
-#         item.save(
-#             update_fields=[
-#                 "success",
-#                 "provider_message_id",
-#                 "error",
-#             ]
-#         )
-
-#     # به روزرسانی آمار کل در SMSLog
-#     log.success_count = log.items.filter(success=True).count()
-#     log.failed_count = log.items.filter(success=False).count()
-
-#     log.save(update_fields=[
-#         "success_count",
-#         "failed_count",
-#     ])
-
-#     return (
-#         f"SMSLog #{log_id} processed: "
-#         f"{log.success_count} success, "
-#         f"{log.failed_count} failed."
-#     )
 
 @shared_task(rate_limit="30/s")
-def send_single_sms(item_id):
+def send_single_sms(item_id, correlation_id=None):
 
     try:
         item = SMSLogItem.objects.select_related("log").get(pk=item_id)
     except SMSLogItem.DoesNotExist:
+        log_celery(
+            event="SMS_ITEM_NOT_FOUND",
+            task="send_single_sms",
+            level="error",
+            item_id=item_id,
+            correlation_id=correlation_id,
+        )
+
         return
+
+    # log_celery(
+    #     event="SMS_TASK_STARTED",
+    #     task="send_single_sms",
+    #     item_id=item.id,
+    #     phone=mask_phone(item.phone),
+    #     correlation_id=correlation_id,
+    # )
 
     log = item.log
 
     # اگر قبلاً ارسال شده باشد
     if item.success or item.provider_message_id or item.error:
+        log_celery(
+            event="SMS_ALREADY_SENT",
+            task="send_single_sms",
+            level="warning",
+            item_id=item.id,
+            phone=mask_phone(item.phone),
+            correlation_id=correlation_id,
+        )
         return
 
     # اعتبارسنجی شماره
@@ -87,6 +63,15 @@ def send_single_sms(item_id):
             failed_count=F("failed_count") + 1
         )
 
+        log_celery(
+            event="SMS_INVALID_PHONE",
+            task="send_single_sms",
+            level="warning",
+            item_id=item.id,
+            phone=mask_phone(item.phone),
+            correlation_id=correlation_id,
+        )
+
         return
 
     try:
@@ -99,9 +84,18 @@ def send_single_sms(item_id):
         item.provider_message_id = result["provider_message_id"]
         item.error = result["error"]
 
-    except Exception as e:
+    except Exception as exc:
+        log_celery(
+            event="SMS_SEND_FAILED",
+            task="send_single_sms",
+            level="error",
+            exception=exc,
+            item_id=item.id,
+            correlation_id=correlation_id,
+        )
+
         item.success = False
-        item.error = str(e)
+        item.error = str(exc)
 
     item.save(update_fields=[
         "success",
@@ -113,14 +107,39 @@ def send_single_sms(item_id):
         SMSLog.objects.filter(pk=log.pk).update(
             success_count=F("success_count") + 1
         )
+        log_celery(
+            event="SMS_SENT",
+            task="send_single_sms",
+            item_id=item.id,
+            phone=mask_phone(item.phone),
+            provider_message_id=item.provider_message_id,
+            correlation_id=correlation_id,
+        )
     else:
         SMSLog.objects.filter(pk=log.pk).update(
             failed_count=F("failed_count") + 1
         )
+        log_celery(
+            event="SMS_PROVIDER_REJECTED",
+            task="send_single_sms",
+            level="warning",
+            item_id=item.id,
+            phone=mask_phone(item.phone),
+            error=item.error,
+            correlation_id=correlation_id,
+        )
+
+    # log_celery(
+    #     event="SMS_TASK_FINISHED",
+    #     task="send_single_sms",
+    #     item_id=item.id,
+    #     success=item.success,
+    #     correlation_id=correlation_id,
+    # )
 
 
 @shared_task
-def send_bulk_sms(log_id):
+def send_bulk_sms(log_id, correlation_id=None):
     """
     فقط تمام پیام‌ها را در صف Celery قرار می‌دهد.
     """
@@ -128,9 +147,34 @@ def send_bulk_sms(log_id):
     try:
         log = SMSLog.objects.get(pk=log_id)
     except SMSLog.DoesNotExist:
-        return f"SMSLog with id {log_id} not found."
+        log_celery(
+            event="BULK_SMS_NOT_FOUND",
+            task="send_bulk_sms",
+            level="error",
+            log_id=log_id,
+            correlation_id=correlation_id,
+        )
+
+        return
+
+    log_celery(
+        event="BULK_SMS_QUEUE_STARTED",
+        task="send_bulk_sms",
+        log_id=log.id,
+        total=log.items.count(),
+        correlation_id=correlation_id,
+    )
 
     for item in log.items.all():
-        send_single_sms.delay(item.id)
+        send_single_sms.delay(
+            item.id,
+            correlation_id=correlation_id,
+        )
 
-    return f"{log.items.count()} sms queued."
+    log_celery(
+        event="BULK_SMS_QUEUE_FINISHED",
+        task="send_bulk_sms",
+        log_id=log.id,
+        queued=log.items.count(),
+        correlation_id=correlation_id,
+    )

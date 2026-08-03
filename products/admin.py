@@ -3,10 +3,15 @@ from .models import ProductCategory, Product, ProductImage
 from django.urls import reverse
 from django.utils.html import format_html
 from django.http import HttpResponseRedirect
+from common.admin.audit import AuditAdmin
 
 
+# @admin.register(ProductCategory)
+# class ProductCategoryAdmin(admin.ModelAdmin):
 @admin.register(ProductCategory)
-class ProductCategoryAdmin(admin.ModelAdmin):
+class ProductCategoryAdmin(AuditAdmin):
+    object_name = "PRODUCT_CATEGORY"
+
     list_display = (
         "id",
         'name',
@@ -93,7 +98,9 @@ class ProductImageInline(admin.TabularInline):
 
 
 @admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(AuditAdmin):
+    object_name = "PRODUCT"
+
     list_display = (
         "id",
         'title',
@@ -253,7 +260,9 @@ class ProductAdmin(admin.ModelAdmin):
 
 
 @admin.register(ProductImage)
-class ProductImageAdmin(admin.ModelAdmin):
+class ProductImageAdmin(AuditAdmin):
+    object_name = "PRODUCT_IMAGE"
+
     list_display = (
         "id",
         'product',
@@ -355,14 +364,14 @@ class ProductImageAdmin(admin.ModelAdmin):
         )
 
     def delete_model(self, request, obj):
-        self.product_id = obj.product_id
+        request._product_id = obj.product_id
         super().delete_model(request, obj)
 
     def response_delete(self, request, obj_display, obj_id):
         return HttpResponseRedirect(
             reverse(
                 "admin:products_product_change",
-                args=[self.product_id],
+                args=[request._product_id],
             )
         )
 

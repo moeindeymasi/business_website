@@ -11,12 +11,12 @@ from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter
 from django_filters import rest_framework as filters
-
 from rest_framework_extensions.cache.mixins import CacheResponseMixin
 from .key_constructors import (
     PostListKeyConstructor,
     PostDetailKeyConstructor,
 )
+from common.utils.logger import log_blog
 
 
 class PostFilter(filters.FilterSet):
@@ -31,7 +31,7 @@ class PostFilter(filters.FilterSet):
         ]
 
 
-class PostListAPIView(ListAPIView):
+class PostListAPIView(CacheResponseMixin, ListAPIView):
     list_cache_timeout = 60 * 15
     list_cache_key_func = PostListKeyConstructor()
 
@@ -61,7 +61,7 @@ class PostListAPIView(ListAPIView):
         )
 
 
-class PostDetailAPIView(RetrieveAPIView):
+class PostDetailAPIView(CacheResponseMixin, RetrieveAPIView):
     object_cache_timeout = 60 * 60 * 2
     object_cache_key_func = PostDetailKeyConstructor()
 
@@ -100,13 +100,17 @@ class CommentCreateAPIView(CreateAPIView):
 
     def perform_create(self, serializer):
 
-        post = get_object_or_404(
-            Post,
-            slug=self.kwargs["slug"],
-            is_published=True,
-        )
+        post = get_object_or_404(...)
 
-        serializer.save(
+        comment = serializer.save(
             author=self.request.user,
             post=post,
+        )
+
+        log_blog(
+            event="COMMENT_CREATED",
+            request=self.request,
+            user=self.request.user,
+            object_id=comment.pk,
+            object_repr=str(comment),
         )

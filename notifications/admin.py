@@ -2,10 +2,10 @@ from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 from django.contrib import messages
-
 from .models import SMSLog, SMSLogItem
 from .forms import SmsForm
 from .tasks import send_bulk_sms
+from common.admin.audit import AuditAdmin
 
 User = get_user_model()
 
@@ -22,7 +22,9 @@ class SMSLogItemInline(admin.TabularInline):
 
 
 @admin.register(SMSLog)
-class SMSLogAdmin(admin.ModelAdmin):
+class SMSLogAdmin(AuditAdmin):
+    object_name = "SMS_LOG"
+
     list_display = ("id", "sender", "recipients_count",
                     "success_count", "failed_count", "created_date")
     inlines = (SMSLogItemInline,)
@@ -112,7 +114,10 @@ class SMSLogAdmin(admin.ModelAdmin):
             SMSLogItem.objects.bulk_create(log_items)
 
             # فراخوانی تسک سلری
-            send_bulk_sms.delay(obj.id)
+            send_bulk_sms.delay(
+                obj.id,
+                correlation_id=request.correlation_id,
+            )
 
             messages.success(
                 request, f"کمپین پیامکی با موفقیت ایجاد شد. {len(phones_to_send)} پیامک در صف ارسال قرار گرفتند.")
@@ -121,6 +126,8 @@ class SMSLogAdmin(admin.ModelAdmin):
 
 
 @admin.register(SMSLogItem)
-class SMSLogItemAdmin(admin.ModelAdmin):
+class SMSLogItemAdmin(AuditAdmin):
+    object_name = "SMS_LOG_ITEM"
+
     def has_module_permission(self, request):
         return False

@@ -1,6 +1,7 @@
 from django.contrib import admin
 from .models import SiteSetting, HeroSlider, StaticPage, FAQ, SocialMedia
 from django.utils.html import format_html
+from common.admin.audit import AuditAdmin
 
 admin.site.site_header = "پنل مدیریت فروشگاه"
 admin.site.site_title = "مدیریت فروشگاه"
@@ -8,7 +9,9 @@ admin.site.index_title = "به پنل مدیریت خوش آمدید"
 
 
 @admin.register(SiteSetting)
-class SiteSettingAdmin(admin.ModelAdmin):
+class SiteSettingAdmin(AuditAdmin):
+    object_name = "SITE_SETTINGS"
+
     list_display = ("site_name", "phone", "email")
 
     readonly_fields = (
@@ -84,7 +87,8 @@ class SiteSettingAdmin(admin.ModelAdmin):
 
 
 @admin.register(HeroSlider)
-class HeroSliderAdmin(admin.ModelAdmin):
+class HeroSliderAdmin(AuditAdmin):
+    object_name = "HERO_SLIDER"
 
     list_display = (
         "title",
@@ -207,7 +211,8 @@ class HeroSliderAdmin(admin.ModelAdmin):
 
 
 @admin.register(StaticPage)
-class StaticPageAdmin(admin.ModelAdmin):
+class StaticPageAdmin(AuditAdmin):
+    object_name = "STATIC_PAGE"
 
     list_display = (
         "title",
@@ -279,7 +284,8 @@ class StaticPageAdmin(admin.ModelAdmin):
 
 
 @admin.register(FAQ)
-class FAQAdmin(admin.ModelAdmin):
+class FAQAdmin(AuditAdmin):
+    object_name = "FAQ"
 
     list_display = (
         "question",
@@ -356,7 +362,8 @@ class FAQAdmin(admin.ModelAdmin):
 
 
 @admin.register(SocialMedia)
-class SocialMediaAdmin(admin.ModelAdmin):
+class SocialMediaAdmin(AuditAdmin):
+    object_name = "SOCIAL_MEDIA"
 
     list_display = (
         "platform",

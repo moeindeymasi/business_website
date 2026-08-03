@@ -10,12 +10,15 @@ from django.urls import path, reverse
 from django.shortcuts import get_object_or_404
 from django.contrib import messages
 from django.http import HttpResponseRedirect
+from common.admin.audit import AuditAdmin
+from common.utils.logger import log_admin
 
 User = get_user_model()
 
 
 @admin.register(User)
-class CustomUserAdmin(UserAdmin):
+class CustomUserAdmin(AuditAdmin, UserAdmin):
+    object_name = "USER"
     list_display = (
         "id",
         'email',
@@ -141,8 +144,23 @@ class CustomUserAdmin(UserAdmin):
 
     def activate_user(self, request, pk):
         user = get_object_or_404(User, pk=pk)
+        old = user.is_active
 
         user.activate()
+
+        log_admin(
+            event="USER_ACTIVATED",
+            request=request,
+            user=request.user,
+            object_id=user.pk,
+            object_repr=str(user),
+            changes={
+                "is_active": {
+                    "old": old,
+                    "new": user.is_active,
+                }
+            },
+        )
 
         messages.success(
             request,
@@ -160,12 +178,36 @@ class CustomUserAdmin(UserAdmin):
         user = get_object_or_404(User, pk=pk)
 
         if user == request.user:
+            log_admin(
+                event="USER_DEACTIVATE_DENIED",
+                level="warning",
+                request=request,
+                user=request.user,
+                object_id=user.pk,
+            )
+
             messages.error(
                 request,
                 "نمی‌توانید حساب خودتان را غیرفعال کنید."
             )
         else:
+            old = user.is_active
+
             user.deactivate()
+
+            log_admin(
+                event="USER_DEACTIVATED",
+                request=request,
+                user=request.user,
+                object_id=user.pk,
+                object_repr=str(user),
+                changes={
+                    "is_active": {
+                        "old": old,
+                        "new": user.is_active,
+                    }
+                },
+            )
 
             messages.success(
                 request,
@@ -229,7 +271,8 @@ class CustomUserAdmin(UserAdmin):
 
 
 @admin.register(Profile)
-class ProfileAdmin(admin.ModelAdmin):
+class ProfileAdmin(AuditAdmin):
+    object_name = "PROFILE"
     list_display = (
         "id",
         'user',

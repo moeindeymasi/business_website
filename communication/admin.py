@@ -6,10 +6,14 @@ from django.http import HttpResponseRedirect
 from django.urls import path
 from django.shortcuts import get_object_or_404
 from django.contrib import messages
+from common.admin.audit import AuditAdmin
+from common.utils.logger import log_admin
 
 
 @admin.register(ContactMessage)
-class ContactMessageAdmin(admin.ModelAdmin):
+class ContactMessageAdmin(AuditAdmin):
+    object_name = "CONTACT_MASSAGE"
+
     list_display = (
         "id",
         'user',
@@ -64,24 +68,94 @@ class ContactMessageAdmin(admin.ModelAdmin):
 
     @admin.action(description="علامت‌گذاری به عنوان خوانده شده")
     def mark_as_read(modeladmin, request, queryset):
-        queryset.update(is_read=True)
+
+        for message in queryset:
+
+            old = message.is_read
+
+            if old:
+                continue
+
+            message.is_read = True
+            message.save(update_fields=["is_read"])
+
+            log_admin(
+                event="CONTACT_MESSAGE_READ",
+                request=request,
+                user=request.user,
+                object_id=message.pk,
+                object_repr=str(message),
+                changes={
+                    "is_read": {
+                        "old": old,
+                        "new": message.is_read,
+                    }
+                },
+            )
 
     @admin.action(description="علامت‌گذاری به عنوان خوانده نشده")
     def mark_as_unread(modeladmin, request, queryset):
-        queryset.update(is_read=False)
 
-    def change_view(self, request, object_id, form_url='', extra_context=None):
-        obj = self.get_object(request, object_id)
+        for message in queryset:
+
+            old = message.is_read
+
+            if not old:
+                continue
+
+            message.is_read = False
+            message.save(update_fields=["is_read"])
+
+            log_admin(
+                event="CONTACT_MESSAGE_UNREAD",
+                request=request,
+                user=request.user,
+                object_id=message.pk,
+                object_repr=str(message),
+                changes={
+                    "is_read": {
+                        "old": old,
+                        "new": message.is_read,
+                    }
+                },
+            )
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+
+        obj = self.get_object(
+            request,
+            object_id,
+        )
 
         if obj and not obj.is_read:
+
+            old = obj.is_read
+
             obj.is_read = True
-            obj.save(update_fields=['is_read'])
+
+            obj.save(
+                update_fields=["is_read"]
+            )
+
+            log_admin(
+                event="CONTACT_MESSAGE_READ",
+                request=request,
+                user=request.user,
+                object_id=obj.pk,
+                object_repr=str(obj),
+                changes={
+                    "is_read": {
+                        "old": old,
+                        "new": obj.is_read,
+                    }
+                },
+            )
 
         return super().change_view(
             request,
             object_id,
             form_url,
-            extra_context
+            extra_context,
         )
 
     def has_add_permission(self, request):
@@ -128,7 +202,9 @@ class TicketReplyInline(admin.TabularInline):
 
 
 @admin.register(Ticket)
-class TicketAdmin(admin.ModelAdmin):
+class TicketAdmin(AuditAdmin):
+    object_name = "TICKET"
+
     list_display = (
         "id",
         "user",
@@ -195,11 +271,49 @@ class TicketAdmin(admin.ModelAdmin):
 
     @admin.action(description="دوباره باز کردن")
     def reopen(modeladmin, request, queryset):
-        queryset.update(status=TicketStatus.OPEN)
+
+        for ticket in queryset:
+
+            old = ticket.status
+
+            ticket.reopen()
+
+            log_admin(
+                event="TICKET_REOPENED",
+                request=request,
+                user=request.user,
+                object_id=ticket.pk,
+                object_repr=str(ticket),
+                changes={
+                    "status": {
+                        "old": old,
+                        "new": ticket.status,
+                    }
+                },
+            )
 
     @admin.action(description="بستن")
     def close(modeladmin, request, queryset):
-        queryset.update(status=TicketStatus.CLOSED)
+
+        for ticket in queryset:
+
+            old = ticket.status
+
+            ticket.close()
+
+            log_admin(
+                event="TICKET_CLOSED",
+                request=request,
+                user=request.user,
+                object_id=ticket.pk,
+                object_repr=str(ticket),
+                changes={
+                    "status": {
+                        "old": old,
+                        "new": ticket.status,
+                    }
+                },
+            )
 
     @admin.display(description="لینک ایجاد کردن تیکت پاسخ")
     def reply_button(self, obj):
@@ -235,9 +349,28 @@ class TicketAdmin(admin.ModelAdmin):
         return custom_urls + urls
 
     def close_ticket(self, request, pk):
-        ticket = get_object_or_404(Ticket, pk=pk)
+        ticket = get_object_or_404(
+            Ticket,
+            pk=pk,
+        )
+
+        old = ticket.status
 
         ticket.close()
+
+        log_admin(
+            event="TICKET_CLOSED",
+            request=request,
+            user=request.user,
+            object_id=ticket.pk,
+            object_repr=str(ticket),
+            changes={
+                "status": {
+                    "old": old,
+                    "new": ticket.status,
+                }
+            },
+        )
 
         messages.success(
             request,
@@ -247,14 +380,34 @@ class TicketAdmin(admin.ModelAdmin):
         return HttpResponseRedirect(
             reverse(
                 "admin:communication_ticket_change",
-                args=[ticket.pk]
+                args=[ticket.pk],
             )
         )
 
     def reopen_ticket(self, request, ticket_id):
-        ticket = get_object_or_404(Ticket, pk=ticket_id)
+
+        ticket = get_object_or_404(
+            Ticket,
+            pk=ticket_id,
+        )
+
+        old = ticket.status
 
         ticket.reopen()
+
+        log_admin(
+            event="TICKET_REOPENED",
+            request=request,
+            user=request.user,
+            object_id=ticket.pk,
+            object_repr=str(ticket),
+            changes={
+                "status": {
+                    "old": old,
+                    "new": ticket.status,
+                }
+            },
+        )
 
         messages.success(
             request,
@@ -264,7 +417,7 @@ class TicketAdmin(admin.ModelAdmin):
         return HttpResponseRedirect(
             reverse(
                 "admin:communication_ticket_change",
-                args=[ticket.pk]
+                args=[ticket.pk],
             )
         )
 
@@ -303,7 +456,9 @@ class TicketAdmin(admin.ModelAdmin):
 
 
 @admin.register(TicketReply)
-class TicketReplyAdmin(admin.ModelAdmin):
+class TicketReplyAdmin(AuditAdmin):
+    object_name = "TICKET_REPLY"
+
     list_display = (
         "id",
         "ticket",

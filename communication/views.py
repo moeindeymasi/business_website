@@ -6,6 +6,7 @@ from .models import ContactMessage, Ticket, TicketStatus
 from django.contrib.auth import get_user_model
 from rest_framework.permissions import IsAuthenticated
 from . import custom_permissions
+from common.utils.logger import log_communication
 
 User = get_user_model()
 
@@ -31,8 +32,16 @@ class ContactMessageListCreateAPIView(ListCreateAPIView):
         return serializers.ContactMessageCreateSerializer
 
     def perform_create(self, serializer):
-        serializer.save(
+        contact = serializer.save(
             user=self.request.user
+        )
+
+        log_communication(
+            event="CONTACT_MESSAGE_CREATED",
+            request=self.request,
+            user=self.request.user,
+            contact_message_id=contact.id,
+            subject=contact.subject,
         )
 
 
@@ -59,8 +68,17 @@ class TicketListCreateAPIView(ListCreateAPIView):
         return serializers.TicketCreateSerializer
 
     def perform_create(self, serializer):
-        serializer.save(
+        ticket = serializer.save(
             user=self.request.user
+        )
+
+        log_communication(
+            event="TICKET_CREATED",
+            request=self.request,
+            user=self.request.user,
+            ticket_id=ticket.id,
+            subject=ticket.subject,
+            status=ticket.status,
         )
 
 
@@ -96,11 +114,31 @@ class TicketReplyCreateAPIView(CreateAPIView):
         )
 
         if ticket.status == TicketStatus.CLOSED:
-            raise ValidationError(".این تیکت بسته شده است")
+
+            log_communication(
+                event="TICKET_REPLY_FAILED",
+                request=self.request,
+                user=self.request.user,
+                ticket_id=ticket.id,
+                reason="Ticket is closed",
+                level="warning",
+            )
+
+            raise ValidationError(
+                ".این تیکت بسته شده است"
+            )
 
         ticket.wait_for_admin()
 
-        serializer.save(
+        reply = serializer.save(
             sender=self.request.user,
             ticket=ticket,
+        )
+
+        log_communication(
+            event="TICKET_REPLY_CREATED",
+            request=self.request,
+            user=self.request.user,
+            ticket_id=ticket.id,
+            reply_id=reply.id,
         )

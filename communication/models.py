@@ -32,6 +32,7 @@ class TicketStatus(models.TextChoices):
     ANSWERED = "answered", "پاسخ داده شده"
     WAITING_ADMIN = "waiting_admin", "در انتظار پشتیبان"
     CLOSED = "closed", "بسته شده"
+    REOPENED = "reopened", "دوباره باز شده"
 
 
 class Ticket(models.Model):
@@ -68,7 +69,7 @@ class Ticket(models.Model):
 
     def reopen(self):
         if self.status == TicketStatus.CLOSED:
-            self.status = TicketStatus.OPEN
+            self.status = TicketStatus.REOPENED
             self.save(update_fields=["status"])
 
     def answer(self):

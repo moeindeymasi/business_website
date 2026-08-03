@@ -6,10 +6,14 @@ from django.http import HttpResponseRedirect
 from django.urls import path
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect
+from common.admin.audit import AuditAdmin
+from common.utils.logger import log_admin
 
 
 @admin.register(PostCategory)
-class PostCategoryAdmin(admin.ModelAdmin):
+class PostCategoryAdmin(AuditAdmin):
+    object_name = "POST_CATEGORY"
+
     list_display = (
         "id",
         'name',
@@ -102,7 +106,9 @@ class CommentInline(admin.TabularInline):
 
 
 @admin.register(Post)
-class PostAdmin(admin.ModelAdmin):
+class PostAdmin(AuditAdmin):
+    object_name = "POST"
+
     list_display = (
         "id",
         'author',
@@ -193,7 +199,8 @@ class PostAdmin(admin.ModelAdmin):
         return super().get_fieldsets(request, obj)
 
     def save_model(self, request, obj, form, change):
-        if not obj.pk:
+        # if not obj.pk:
+        if not change:
             obj.author = request.user
         super().save_model(request, obj, form, change)
 
@@ -208,7 +215,9 @@ class PostAdmin(admin.ModelAdmin):
 
 
 @admin.register(Comment)
-class CommentAdmin(admin.ModelAdmin):
+class CommentAdmin(AuditAdmin):
+    object_name = "COMMENT"
+
     list_display = (
         "id",
         'author',
@@ -266,11 +275,67 @@ class CommentAdmin(admin.ModelAdmin):
 
     @admin.action(description="علامت گذاری به عنوان تایید شده")
     def mark_as_approved(modeladmin, request, queryset):
-        queryset.update(status=CommentStatus.APPROVED)
+        # ids = list(queryset.values_list("id", flat=True))
+
+        # queryset.update(status=CommentStatus.APPROVED)
+
+        # log_admin(
+        #     event="COMMENT_BULK_APPROVED",
+        #     request=request,
+        #     user=request.user,
+        #     object_ids=ids,
+        #     total=len(ids),
+        # )
+        for comment in queryset:
+            old = comment.status
+
+            comment.approve()
+
+            log_admin(
+                event="COMMENT_APPROVED",
+                request=request,
+                user=request.user,
+                object_id=comment.pk,
+                object_repr=str(comment),
+                changes={
+                    "status": {
+                        "old": old,
+                        "new": comment.status,
+                    }
+                },
+            )
 
     @admin.action(description="علامت کذاری به عنوان رد شده")
     def mark_as_rejected(modeladmin, request, queryset):
-        queryset.update(status=CommentStatus.REJECTED)
+        # ids = list(queryset.values_list("id", flat=True))
+
+        # queryset.update(status=CommentStatus.REJECTED)
+
+        # log_admin(
+        #     event="COMMENT_BULK_REJECTED",
+        #     request=request,
+        #     user=request.user,
+        #     object_ids=ids,
+        #     total=len(ids),
+        # )
+        for comment in queryset:
+            old = comment.status
+
+            comment.reject()
+
+            log_admin(
+                event="COMMENT_REJECTED",
+                request=request,
+                user=request.user,
+                object_id=comment.pk,
+                object_repr=str(comment),
+                changes={
+                    "status": {
+                        "old": old,
+                        "new": comment.status,
+                    }
+                },
+            )
 
     def response_change(self, request, obj):
         return HttpResponseRedirect(
@@ -337,6 +402,14 @@ class CommentAdmin(admin.ModelAdmin):
 
         comment.approve()
 
+        log_admin(
+            event="COMMENT_APPROVED",
+            request=request,
+            user=request.user,
+            object_id=comment.pk,
+            object_repr=str(comment),
+        )
+
         messages.success(request, "کامنت تایید شد.")
 
         return redirect(
@@ -348,6 +421,14 @@ class CommentAdmin(admin.ModelAdmin):
         comment = get_object_or_404(Comment, pk=comment_id)
 
         comment.reject()
+
+        log_admin(
+            event="COMMENT_REJECTED",
+            request=request,
+            user=request.user,
+            object_id=comment.pk,
+            object_repr=str(comment),
+        )
 
         messages.success(request, "کامنت رد شد.")
 

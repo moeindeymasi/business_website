@@ -6,7 +6,6 @@ from .models import GalleryImage
 from .serializers import GalleryImageSerializer
 from django_filters import rest_framework as filters
 from common.pagination import DefaultPagination
-
 from rest_framework_extensions.cache.mixins import CacheResponseMixin
 from .key_constructors import (
     GalleryListKeyConstructor,
@@ -23,7 +22,7 @@ class GalleryImageFilter(filters.FilterSet):
         fields = ["category"]
 
 
-class GalleryImageListAPIView(ListAPIView):
+class GalleryImageListAPIView(CacheResponseMixin, ListAPIView):
     list_cache_timeout = 60 * 15
     list_cache_key_func = GalleryListKeyConstructor()
 
