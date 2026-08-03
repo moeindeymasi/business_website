@@ -1,17 +1,11 @@
-import logging
 import time
-import json
 
-api_logger = logging.getLogger("api")
-
-
-def format_details(data: dict) -> str:
-    return json.dumps(
-        data,
-        indent=4,
-        ensure_ascii=False,
-        default=str,
-    )
+from common.utils.logger import (
+    log_api,
+    sanitize,
+    format_details,
+    get_client_ip,
+)
 
 
 class RequestLoggingMiddleware:
@@ -32,11 +26,11 @@ class RequestLoggingMiddleware:
     )
 
     def __init__(self, get_response):
+
         self.get_response = get_response
 
     def __call__(self, request):
 
-        # مسیرهایی که اصلا لاگ نمی‌شوند
         if request.path.startswith(self.IGNORE_PATHS):
             return self.get_response(request)
 
@@ -46,41 +40,59 @@ class RequestLoggingMiddleware:
 
         duration = time.perf_counter() - start
 
+        status = response.status_code
+
         user = (
             request.user.email
-            if getattr(request.user, "is_authenticated", False)
+            if getattr(
+                request.user,
+                "is_authenticated",
+                False
+            )
             else "Anonymous"
         )
 
-        status = response.status_code
-
-        # ----------------------------
-        # APIهای مهم
-        # ----------------------------
+        # API های مهم
         if request.path.startswith(self.IMPORTANT_PATHS):
-            context = {
-                "USER": user,
-                "IP": self.get_client_ip(request),
-                "PATH": request.path,
-                "METHOD": request.method,
-                "STATUS": status,
-                "TIME": f"{duration:.3f}s",
-                "USER_AGENT": request.META.get("HTTP_USER_AGENT"),
-                "BODY": self.sanitize_body(request),
+
+            details = {
+
+                "user": user,
+
+                "ip": get_client_ip(
+                    request
+                ),
+
+                "path": request.path,
+
+                "method": request.method,
+
+                "status": status,
+
+                "duration":
+                    f"{duration:.3f}s",
+
+                "user_agent":
+                    request.META.get(
+                        "HTTP_USER_AGENT",
+                        "-"
+                ),
+
+                "body":
+                    self.sanitize_body(
+                        request
+                ),
             }
-            if context["BODY"] is None:
-                context.pop("BODY")
 
-            message = f"""
-REQUEST
+            if details["body"] is None:
+                details.pop("body")
 
-DETAILS:
-{format_details(context)}
-"""
+            message = (
+                "API_REQUEST\n\n"
+                f"DETAILS:\n"
+                f"{format_details(details)}"
+            )
 
-        # ----------------------------
-        # APIهای عادی
-        # ----------------------------
         else:
 
             message = (
@@ -90,39 +102,46 @@ DETAILS:
                 f"{duration:.3f}s"
             )
 
-        # ----------------------------
-        # سطح لاگ
-        # ----------------------------
         if status >= 500:
-            api_logger.error(message)
+
+            level = "error"
 
         elif status >= 400:
-            api_logger.warning(message)
+
+            level = "warning"
 
         else:
-            api_logger.info(message)
+
+            level = "info"
+
+        log_api(
+            event="REQUEST",
+            request=request,
+            status=status,
+            duration=f"{duration:.3f}s",
+            details=message,
+            level=level,
+        )
 
         return response
 
     @staticmethod
-    def get_client_ip(request):
-
-        forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
-
-        if forwarded:
-            return forwarded.split(",")[0].strip()
-
-        return request.META.get("REMOTE_ADDR")
-
-    @staticmethod
     def sanitize_body(request):
 
-        if request.method not in ("POST", "PUT", "PATCH"):
+        if request.method not in (
+            "POST",
+            "PUT",
+            "PATCH",
+        ):
             return None
 
         try:
 
-            body = request.body.decode("utf-8")
+            import json
+
+            body = request.body.decode(
+                "utf-8"
+            )
 
             if not body:
                 return None
@@ -130,48 +149,7 @@ DETAILS:
             data = json.loads(body)
 
         except Exception:
+
             return None
 
-        sensitive_fields = {
-            "password",
-            "password1",
-            "password2",
-            "old_password",
-            "new_password",
-            "confirm_password",
-            "token",
-            "refresh",
-            "access",
-            "secret",
-            "api_key",
-            "authorization",
-            "client_secret",
-            "private_key",
-        }
-
-        def mask(obj):
-
-            if isinstance(obj, dict):
-
-                sanitized = {}
-
-                for key, value in obj.items():
-
-                    if key.lower() in sensitive_fields:
-                        sanitized[key] = "***"
-
-                    else:
-                        sanitized[key] = mask(value)
-
-                return sanitized
-
-            elif isinstance(obj, list):
-
-                return [
-                    mask(item)
-                    for item in obj
-                ]
-
-            return obj
-
-        return mask(data)
+        return sanitize(data)

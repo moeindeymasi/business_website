@@ -93,11 +93,20 @@ SENSITIVE_FIELDS = {
     "password",
     "password1",
     "password2",
+    "old_password",
+    "new_password",
+    "confirm_password",
+
     "token",
     "refresh",
     "access",
+
     "secret",
     "api_key",
+
+    "authorization",
+    "client_secret",
+    "private_key",
 }
 
 
