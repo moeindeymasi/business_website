@@ -167,11 +167,16 @@ class ContactMessageAdmin(AuditAdmin):
     def has_delete_permission(self, request, obj=None):
         return request.user.is_superuser
 
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
 
 class TicketReplyInline(admin.TabularInline):
     model = TicketReply
     extra = 0
-    can_delete = False
     show_change_link = True
 
     fields = (
@@ -199,6 +204,15 @@ class TicketReplyInline(admin.TabularInline):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def has_view_permission(self, request, obj=None):
+        return (
+            request.user.is_superuser
+            or (request.user.is_staff and request.user.has_perm("communication.view_ticketreply"))
+        )
 
 
 @admin.register(Ticket)
@@ -451,8 +465,20 @@ class TicketAdmin(AuditAdmin):
         return False
 
     def has_delete_permission(self, request, obj=None):
-        return request.user.is_superuser
-        # return False
+        # return request.user.is_superuser
+        return False
+
+    def has_view_permission(self, request, obj=None):
+        return (
+            request.user.is_superuser
+            or (request.user.is_staff and request.user.has_perm("communication.view_ticket"))
+        )
+
+    def has_module_permission(self, request):
+        return (
+            request.user.is_superuser
+            or (request.user.is_staff and request.user.has_perm("communication.view_ticket"))
+        )
 
 
 @admin.register(TicketReply)
@@ -574,12 +600,24 @@ class TicketReplyAdmin(AuditAdmin):
             )
         )
 
+    def has_add_permission(self, request):
+        return (
+            request.user.is_superuser
+            or (request.user.is_staff and request.user.has_perm("communication.add_ticketreply"))
+        )
+
     def has_delete_permission(self, request, obj=None):
         # return request.user.is_superuser
         return False
 
     def has_change_permission(self, request, obj=None):
         return False
+
+    def has_view_permission(self, request, obj=None):
+        return (
+            request.user.is_superuser
+            or (request.user.is_staff and request.user.has_perm("communication.view_ticketreply"))
+        )
 
     def has_module_permission(self, request):
         return False

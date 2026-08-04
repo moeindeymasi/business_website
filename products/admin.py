@@ -68,11 +68,16 @@ class ProductCategoryAdmin(AuditAdmin):
     def has_change_permission(self, request, obj=None):
         return request.user.is_superuser
 
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
 
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
     extra = 0
-    # can_delete = False
     show_change_link = True
 
     fields = (
@@ -95,6 +100,18 @@ class ProductImageInline(admin.TabularInline):
                 obj.image.url,
             )
         return "-"
+
+    def has_add_permission(self, request, obj):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
 
 
 @admin.register(Product)
@@ -258,6 +275,12 @@ class ProductAdmin(AuditAdmin):
     def has_change_permission(self, request, obj=None):
         return request.user.is_superuser
 
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
 
 @admin.register(ProductImage)
 class ProductImageAdmin(AuditAdmin):
@@ -376,12 +399,15 @@ class ProductImageAdmin(AuditAdmin):
         )
 
     def has_add_permission(self, request):
-        return request.user.is_superuser
+        return False
 
     def has_delete_permission(self, request, obj=None):
         return request.user.is_superuser
 
     def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
         return request.user.is_superuser
 
     def has_module_permission(self, request):

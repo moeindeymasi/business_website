@@ -85,6 +85,12 @@ class SiteSettingAdmin(AuditAdmin):
     def has_change_permission(self, request, obj=None):
         return request.user.is_superuser
 
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
 
 @admin.register(HeroSlider)
 class HeroSliderAdmin(AuditAdmin):
@@ -209,6 +215,12 @@ class HeroSliderAdmin(AuditAdmin):
     def has_change_permission(self, request, obj=None):
         return request.user.is_superuser
 
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
 
 @admin.register(StaticPage)
 class StaticPageAdmin(AuditAdmin):
@@ -280,6 +292,12 @@ class StaticPageAdmin(AuditAdmin):
         return request.user.is_superuser
 
     def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_module_permission(self, request):
         return request.user.is_superuser
 
 
@@ -358,6 +376,12 @@ class FAQAdmin(AuditAdmin):
         return request.user.is_superuser
 
     def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_module_permission(self, request):
         return request.user.is_superuser
 
 
@@ -439,4 +463,10 @@ class SocialMediaAdmin(AuditAdmin):
         return request.user.is_superuser
 
     def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_module_permission(self, request):
         return request.user.is_superuser

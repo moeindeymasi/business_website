@@ -64,6 +64,12 @@ class GalleryCategoryAdmin(AuditAdmin):
     def has_change_permission(self, request, obj=None):
         return request.user.is_superuser
 
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
 
 @admin.register(GalleryImage)
 class GalleryImageAdmin(AuditAdmin):
@@ -168,4 +174,10 @@ class GalleryImageAdmin(AuditAdmin):
         return request.user.is_superuser
 
     def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_module_permission(self, request):
         return request.user.is_superuser

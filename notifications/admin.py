@@ -13,12 +13,20 @@ User = get_user_model()
 class SMSLogItemInline(admin.TabularInline):
     model = SMSLogItem
     extra = 0
-    can_delete = False
     readonly_fields = ("phone", "success", "provider_message_id", "error")
     fields = readonly_fields
 
     def has_add_permission(self, request, obj=None):
         return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
 
 
 @admin.register(SMSLog)
@@ -124,10 +132,38 @@ class SMSLogAdmin(AuditAdmin):
         else:
             super().save_model(request, obj, form, change)
 
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        # return request.user.is_superuser
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
 
 @admin.register(SMSLogItem)
 class SMSLogItemAdmin(AuditAdmin):
     object_name = "SMS_LOG_ITEM"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_view_permission(self, request, obj=None):
+        return False
 
     def has_module_permission(self, request):
         return False

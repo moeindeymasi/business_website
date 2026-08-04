@@ -70,6 +70,12 @@ class PostCategoryAdmin(AuditAdmin):
     def has_change_permission(self, request, obj=None):
         return request.user.is_superuser
 
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
 
 class CommentInline(admin.TabularInline):
     model = Comment
@@ -103,6 +109,12 @@ class CommentInline(admin.TabularInline):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
 
 
 @admin.register(Post)
@@ -204,6 +216,25 @@ class PostAdmin(AuditAdmin):
             obj.author = request.user
         super().save_model(request, obj, form, change)
 
+    def get_deleted_objects(self, objs, request):
+        (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
+        ) = super().get_deleted_objects(objs, request)
+
+        perms_needed.discard(
+            Comment._meta.verbose_name
+        )
+
+        return (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
+        )
+
     def has_add_permission(self, request):
         return request.user.is_superuser
 
@@ -211,6 +242,12 @@ class PostAdmin(AuditAdmin):
         return request.user.is_superuser
 
     def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_module_permission(self, request):
         return request.user.is_superuser
 
 
@@ -441,9 +478,13 @@ class CommentAdmin(AuditAdmin):
         return False
 
     def has_delete_permission(self, request, obj=None):
-        return request.user.is_superuser
+        # return request.user.is_superuser
+        return False
 
     def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
         return request.user.is_superuser
 
     def has_module_permission(self, request):

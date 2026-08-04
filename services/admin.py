@@ -66,11 +66,16 @@ class ServiceCategoryAdmin(AuditAdmin):
     def has_change_permission(self, request, obj=None):
         return request.user.is_superuser
 
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
 
 class ServiceImageInline(admin.TabularInline):
     model = ServiceImage
     extra = 0
-    # can_delete = False
     show_change_link = True
 
     fields = (
@@ -93,6 +98,18 @@ class ServiceImageInline(admin.TabularInline):
                 obj.image.url,
             )
         return "-"
+
+    def has_add_permission(self, request, obj):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
 
 
 @admin.register(Service)
@@ -239,6 +256,12 @@ class ServiceAdmin(AuditAdmin):
     def has_change_permission(self, request, obj=None):
         return request.user.is_superuser
 
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
 
 @admin.register(ServiceImage)
 class ServiceImageAdmin(AuditAdmin):
@@ -357,12 +380,15 @@ class ServiceImageAdmin(AuditAdmin):
         )
 
     def has_add_permission(self, request):
-        return request.user.is_superuser
+        return False
 
     def has_delete_permission(self, request, obj=None):
         return request.user.is_superuser
 
     def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
         return request.user.is_superuser
 
     def has_module_permission(self, request):
