@@ -7,6 +7,7 @@ from django.contrib.auth import get_user_model
 from rest_framework.permissions import IsAuthenticated
 from . import custom_permissions
 from common.utils.logger import log_communication
+from common.pagination import DefaultNumberPagination, DefaultCursorPagination
 
 User = get_user_model()
 
@@ -17,6 +18,8 @@ class ContactMessageListCreateAPIView(ListCreateAPIView):
         IsAuthenticated,
         custom_permissions.IsNormalUser,
     ]
+
+    pagination_class = DefaultCursorPagination
 
     def get_queryset(self):
 
@@ -51,6 +54,8 @@ class TicketListCreateAPIView(ListCreateAPIView):
         IsAuthenticated,
         custom_permissions.IsNormalUser,
     ]
+
+    pagination_class = DefaultCursorPagination
 
     def get_queryset(self):
 

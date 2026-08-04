@@ -3,8 +3,6 @@ import time
 from common.utils.logger import (
     log_api,
     sanitize,
-    format_details,
-    get_client_ip,
 )
 
 
@@ -26,7 +24,6 @@ class RequestLoggingMiddleware:
     )
 
     def __init__(self, get_response):
-
         self.get_response = get_response
 
     def __call__(self, request):
@@ -39,88 +36,46 @@ class RequestLoggingMiddleware:
         response = self.get_response(request)
 
         duration = time.perf_counter() - start
-
         status = response.status_code
 
-        user = (
-            request.user.email
-            if getattr(
-                request.user,
-                "is_authenticated",
-                False
-            )
-            else "Anonymous"
-        )
-
-        # API های مهم
-        if request.path.startswith(self.IMPORTANT_PATHS):
-
-            details = {
-
-                "user": user,
-
-                "ip": get_client_ip(
-                    request
-                ),
-
-                "path": request.path,
-
-                "method": request.method,
-
-                "status": status,
-
-                "duration":
-                    f"{duration:.3f}s",
-
-                "user_agent":
-                    request.META.get(
-                        "HTTP_USER_AGENT",
-                        "-"
-                ),
-
-                "body":
-                    self.sanitize_body(
-                        request
-                ),
-            }
-
-            if details["body"] is None:
-                details.pop("body")
-
-            message = (
-                "API_REQUEST\n\n"
-                f"DETAILS:\n"
-                f"{format_details(details)}"
-            )
-
-        else:
-
-            message = (
-                f"{request.method} "
-                f"{request.path} "
-                f"{status} "
-                f"{duration:.3f}s"
-            )
-
         if status >= 500:
-
             level = "error"
 
         elif status >= 400:
-
             level = "warning"
 
         else:
-
             level = "info"
+
+        extra = {}
+
+        # -----------------------------
+        # API های مهم
+        # -----------------------------
+
+        if request.path.startswith(self.IMPORTANT_PATHS):
+
+            body = self.sanitize_body(request)
+
+            extra = {
+                "body": body,
+            }
+
+            if body is None:
+                extra.pop("body")
+
+        # -----------------------------
+        # ثبت لاگ
+        # -----------------------------
 
         log_api(
             event="REQUEST",
             request=request,
+            user=request.user,
             status=status,
             duration=f"{duration:.3f}s",
-            details=message,
             level=level,
+            **extra,
         )
 
         return response
@@ -137,19 +92,19 @@ class RequestLoggingMiddleware:
 
         try:
 
-            import json
-
-            body = request.body.decode(
-                "utf-8"
-            )
+            body = request.body.decode("utf-8")
 
             if not body:
                 return None
 
+            import json
+
             data = json.loads(body)
 
-        except Exception:
-
+        except (
+            UnicodeDecodeError,
+            json.JSONDecodeError,
+        ):
             return None
 
         return sanitize(data)

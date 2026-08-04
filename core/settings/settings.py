@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 # ===================================
 # Import Other Settings
 # ===================================
-from .other_settings import *
+from .components import *
 
 from pathlib import Path
 from decouple import config

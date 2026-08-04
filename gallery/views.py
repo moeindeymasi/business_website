@@ -5,7 +5,7 @@ from rest_framework.generics import ListAPIView
 from .models import GalleryImage
 from .serializers import GalleryImageSerializer
 from django_filters import rest_framework as filters
-from common.pagination import DefaultPagination
+from common.pagination import DefaultNumberPagination, DefaultCursorPagination
 from rest_framework_extensions.cache.mixins import CacheResponseMixin
 from .key_constructors import (
     GalleryListKeyConstructor,
@@ -28,7 +28,7 @@ class GalleryImageListAPIView(CacheResponseMixin, ListAPIView):
 
     serializer_class = GalleryImageSerializer
 
-    pagination_class = DefaultPagination
+    pagination_class = DefaultCursorPagination
 
     filter_backends = [
         DjangoFilterBackend,

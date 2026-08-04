@@ -2,7 +2,7 @@ from django.db.models import Q
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema
-from common.pagination import DefaultPagination
+from common.pagination import DefaultNumberPagination, DefaultCursorPagination
 from blog.models import Post
 from products.models import Product
 from services.models import Service
@@ -17,7 +17,7 @@ from .serializers import SearchQuerySerializer
 )
 class SearchAPIView(GenericAPIView):
 
-    pagination_class = DefaultPagination
+    pagination_class = DefaultCursorPagination
 
     # فقط برای جلوگیری از خطای GenericAPIView
     def get_queryset(self):

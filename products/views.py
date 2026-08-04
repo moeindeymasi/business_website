@@ -6,7 +6,7 @@ from django.db.models import Prefetch
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter
 from django_filters import rest_framework as filters
-from common.pagination import DefaultPagination
+from common.pagination import DefaultNumberPagination, DefaultCursorPagination
 from rest_framework_extensions.cache.mixins import CacheResponseMixin
 from .key_constructors import (
     ProductListKeyConstructor,
@@ -32,7 +32,7 @@ class ProductListAPIView(CacheResponseMixin, ListAPIView):
 
     serializer_class = serializers.ProductListSerializer
 
-    pagination_class = DefaultPagination
+    pagination_class = DefaultCursorPagination
 
     filter_backends = [
         DjangoFilterBackend,

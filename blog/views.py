@@ -6,7 +6,7 @@ from django.shortcuts import render
 from . import serializers
 from .models import Post
 from . import custom_permissions
-from common.pagination import DefaultPagination
+from common.pagination import DefaultNumberPagination, DefaultCursorPagination
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter
@@ -37,7 +37,7 @@ class PostListAPIView(CacheResponseMixin, ListAPIView):
 
     serializer_class = serializers.PostListSerializer
 
-    pagination_class = DefaultPagination
+    pagination_class = DefaultCursorPagination
 
     filter_backends = [
         DjangoFilterBackend,
