@@ -20,12 +20,21 @@ from dj_rest_auth.registration.views import (
     ResendEmailVerificationView,
     VerifyEmailView,
 )
+from rest_framework_simplejwt.tokens import RefreshToken, TokenError
+from common.mixins import BaseResponseMixin
+from common.utils.auth_logger import (
+    log_login_failed,
+    log_invalid_token,
+)
+from .serializers import CustomTokenRefreshSerializer
 
 
-class CustomRegisterView(RegisterView):
+class CustomRegisterView(BaseResponseMixin, RegisterView):
 
     throttle_classes = [CustomScopedRateThrottle]
     throttle_scope = "register"
+
+    success_detail = ".ثبت‌نام با موفقیت انجام شد"
 
     def post(self, request, *args, **kwargs):
 
@@ -44,10 +53,12 @@ class CustomRegisterView(RegisterView):
         return response
 
 
-class CustomLoginView(LoginView):
+class CustomLoginView(BaseResponseMixin, LoginView):
 
     throttle_classes = [CustomScopedRateThrottle]
     throttle_scope = "login"
+
+    success_detail = ".ورود با موفقیت انجام شد"
 
     def post(self, request, *args, **kwargs):
 
@@ -77,17 +88,82 @@ class CustomLoginView(LoginView):
                 email=request.data.get("email"),
             )
 
+            log_login_failed(
+                request=request,
+                exception=e,
+                email=request.data.get("email"),
+            )
+
             raise
 
 
-class CustomLogoutView(LogoutView):
+class CustomLogoutView(BaseResponseMixin, LogoutView):
+
+    success_detail = ".خروج با موفقیت انجام شد"
 
     def post(self, request, *args, **kwargs):
 
-        response = super().post(request, *args, **kwargs)
+        refresh_token = request.data.get("refresh")
+
+        if not refresh_token:
+
+            log_auth(
+                event="LOGOUT_NO_REFRESH_TOKEN",
+                request=request,
+                user=request.user,
+                level="warning",
+            )
+
+        else:
+
+            try:
+                token = RefreshToken(refresh_token)
+
+                token.blacklist()
+
+                log_auth(
+                    event="REFRESH_TOKEN_BLACKLISTED",
+                    request=request,
+                    user=request.user,
+                )
+
+            except TokenError as exc:
+
+                # Token نامعتبر یا قبلاً blacklist شده
+                log_auth(
+                    event="REFRESH_TOKEN_INVALID",
+                    request=request,
+                    user=request.user,
+                    level="warning",
+                    exception=exc,
+                )
+
+                log_invalid_token(
+                    request=request,
+                    event="INVALID_REFRESH_TOKEN",
+                    user=request.user,
+                    exception=exc,
+                )
+
+            except Exception as exc:
+
+                # خطای غیرمنتظره در blacklist
+                log_auth(
+                    event="REFRESH_TOKEN_BLACKLIST_FAILED",
+                    request=request,
+                    user=request.user,
+                    level="error",
+                    exception=exc,
+                )
+
+        response = super().post(
+            request,
+            *args,
+            **kwargs,
+        )
 
         log_auth(
-            event="LOGOUT",
+            event="LOGOUT_SUCCESS",
             request=request,
             user=request.user,
         )
@@ -95,10 +171,12 @@ class CustomLogoutView(LogoutView):
         return response
 
 
-class CustomPasswordChangeView(PasswordChangeView):
+class CustomPasswordChangeView(BaseResponseMixin, PasswordChangeView):
 
     throttle_classes = [CustomScopedRateThrottle]
     throttle_scope = "password_change"
+
+    success_detail = ".رمز عبور با موفقیت تغییر کرد"
 
     def post(self, request, *args, **kwargs):
 
@@ -113,10 +191,12 @@ class CustomPasswordChangeView(PasswordChangeView):
         return response
 
 
-class CustomPasswordResetView(PasswordResetView):
+class CustomPasswordResetView(BaseResponseMixin, PasswordResetView):
 
     throttle_classes = [CustomScopedRateThrottle]
     throttle_scope = "password_reset"
+
+    success_detail = ".درخواست بازیابی رمز عبور با موفقیت ثبت شد"
 
     def post(self, request, *args, **kwargs):
 
@@ -131,7 +211,9 @@ class CustomPasswordResetView(PasswordResetView):
         return response
 
 
-class CustomPasswordResetConfirmView(PasswordResetConfirmView):
+class CustomPasswordResetConfirmView(BaseResponseMixin, PasswordResetConfirmView):
+
+    success_detail = ".رمز عبور با موفقیت بازیابی شد"
 
     def post(self, request, *args, **kwargs):
 
@@ -145,10 +227,14 @@ class CustomPasswordResetConfirmView(PasswordResetConfirmView):
         return response
 
 
-class CustomTokenRefreshView(TokenRefreshView):
+class CustomTokenRefreshView(BaseResponseMixin, TokenRefreshView):
 
     throttle_classes = [CustomScopedRateThrottle]
     throttle_scope = "token_refresh"
+
+    success_detail = ".توکن با موفقیت تازه سازی شد"
+
+    serializer_class = CustomTokenRefreshSerializer
 
     def post(self, request, *args, **kwargs):
 
@@ -162,10 +248,12 @@ class CustomTokenRefreshView(TokenRefreshView):
         return response
 
 
-class CustomTokenVerifyView(TokenVerifyView):
+class CustomTokenVerifyView(BaseResponseMixin, TokenVerifyView):
 
     throttle_classes = [CustomScopedRateThrottle]
     throttle_scope = "token_verify"
+
+    success_detail = ".توکن با موفقیت تأیید شد"
 
     def post(self, request, *args, **kwargs):
 
@@ -179,10 +267,12 @@ class CustomTokenVerifyView(TokenVerifyView):
         return response
 
 
-class CustomVerifyEmailView(VerifyEmailView):
+class CustomVerifyEmailView(BaseResponseMixin, VerifyEmailView):
 
     throttle_classes = [CustomScopedRateThrottle]
     throttle_scope = "verify_email"
+
+    success_detail = ".ایمیل با موفقیت تأیید شد"
 
     def post(self, request, *args, **kwargs):
 
@@ -196,10 +286,12 @@ class CustomVerifyEmailView(VerifyEmailView):
         return response
 
 
-class CustomResendEmailVerificationView(ResendEmailVerificationView):
+class CustomResendEmailVerificationView(BaseResponseMixin, ResendEmailVerificationView):
 
     throttle_classes = [CustomScopedRateThrottle]
     throttle_scope = "resend_verify_email"
+
+    success_detail = ".ایمیل تأیید با موفقیت مجدداً ارسال شد"
 
     def post(self, request, *args, **kwargs):
 
@@ -214,10 +306,16 @@ class CustomResendEmailVerificationView(ResendEmailVerificationView):
         return response
 
 
-class ProfileRetrieveUpdateAPIView(RetrieveUpdateAPIView):
+class ProfileRetrieveUpdateAPIView(BaseResponseMixin, RetrieveUpdateAPIView):
 
     throttle_classes = [CustomScopedRateThrottle]
     throttle_scope = "profile_update"
+
+    success_details = {
+        "GET": ".پروفایل با موفقیت دریافت شد",
+        "PUT": ".پروفایل با موفقیت به‌روزرسانی شد",
+        "PATCH": ".پروفایل با موفقیت به‌روزرسانی شد",
+    }
 
     permission_classes = [
         IsAuthenticated,

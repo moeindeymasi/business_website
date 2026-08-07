@@ -12,6 +12,7 @@ from .key_constructors import (
     ProductListKeyConstructor,
     ProductDetailKeyConstructor,
 )
+from common.mixins import BaseResponseMixin
 
 
 class ProductFilter(filters.FilterSet):
@@ -26,9 +27,15 @@ class ProductFilter(filters.FilterSet):
         ]
 
 
-class ProductListAPIView(CacheResponseMixin, ListAPIView):
+class ProductListAPIView(
+    BaseResponseMixin,
+    CacheResponseMixin,
+    ListAPIView
+):
     list_cache_timeout = 60 * 15
     list_cache_key_func = ProductListKeyConstructor()
+
+    success_detail = ".محصولات با موفقیت دریافت شدند"
 
     serializer_class = serializers.ProductListSerializer
 
@@ -64,9 +71,15 @@ class ProductListAPIView(CacheResponseMixin, ListAPIView):
         )
 
 
-class ProductDetailAPIView(CacheResponseMixin, RetrieveAPIView):
+class ProductDetailAPIView(
+    BaseResponseMixin,
+    CacheResponseMixin,
+    RetrieveAPIView
+):
     object_cache_timeout = 60 * 60 * 2
     object_cache_key_func = ProductDetailKeyConstructor()
+
+    success_detail = ".محصول با موفقیت دریافت شد"
 
     serializer_class = serializers.ProductDetailSerializer
     lookup_field = "slug"

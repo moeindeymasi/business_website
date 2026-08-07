@@ -8,11 +8,17 @@ from rest_framework.permissions import IsAuthenticated
 from . import custom_permissions
 from common.utils.logger import log_communication
 from common.pagination import DefaultNumberPagination, DefaultCursorPagination
+from common.mixins import BaseResponseMixin
 
 User = get_user_model()
 
 
-class ContactMessageListCreateAPIView(ListCreateAPIView):
+class ContactMessageListCreateAPIView(BaseResponseMixin, ListCreateAPIView):
+
+    success_details = {
+        "GET": ".پیام های کاربران با موفقیت دریافت شدند",
+        "POST": ".پیام کاربر با موفقیت ایجاد شد",
+    }
 
     permission_classes = [
         IsAuthenticated,
@@ -48,7 +54,12 @@ class ContactMessageListCreateAPIView(ListCreateAPIView):
         )
 
 
-class TicketListCreateAPIView(ListCreateAPIView):
+class TicketListCreateAPIView(BaseResponseMixin, ListCreateAPIView):
+
+    success_details = {
+        "GET": ".تیکت‌ها با موفقیت دریافت شدند",
+        "POST": ".تیکت با موفقیت ایجاد شد",
+    }
 
     permission_classes = [
         IsAuthenticated,
@@ -87,7 +98,9 @@ class TicketListCreateAPIView(ListCreateAPIView):
         )
 
 
-class TicketDetailAPIView(RetrieveAPIView):
+class TicketDetailAPIView(BaseResponseMixin, RetrieveAPIView):
+
+    success_detail = ".تیکت با موفقیت دریافت شد"
 
     serializer_class = serializers.TicketDetailSerializer
     permission_classes = [
@@ -103,7 +116,9 @@ class TicketDetailAPIView(RetrieveAPIView):
         )
 
 
-class TicketReplyCreateAPIView(CreateAPIView):
+class TicketReplyCreateAPIView(BaseResponseMixin, CreateAPIView):
+
+    success_detail = ".تیکت پاسخ با موفقیت ایجاد شد"
 
     serializer_class = serializers.TicketReplyCreateSerializer
     permission_classes = [

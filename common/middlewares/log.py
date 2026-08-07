@@ -1,3 +1,4 @@
+import json
 import time
 
 from common.utils.logger import (
@@ -33,10 +34,31 @@ class RequestLoggingMiddleware:
 
         start = time.perf_counter()
 
+        # -----------------------------
+        # Body را قبل از DRF بخوان
+        # -----------------------------
+
+        extra = {}
+
+        if request.path.startswith(self.IMPORTANT_PATHS):
+
+            body = self.sanitize_body(request)
+
+            if body is not None:
+                extra["body"] = body
+
+        # -----------------------------
+        # اجرای View
+        # -----------------------------
+
         response = self.get_response(request)
 
         duration = time.perf_counter() - start
         status = response.status_code
+
+        # -----------------------------
+        # تعیین Level
+        # -----------------------------
 
         if status >= 500:
             level = "error"
@@ -46,23 +68,6 @@ class RequestLoggingMiddleware:
 
         else:
             level = "info"
-
-        extra = {}
-
-        # -----------------------------
-        # API های مهم
-        # -----------------------------
-
-        if request.path.startswith(self.IMPORTANT_PATHS):
-
-            body = self.sanitize_body(request)
-
-            extra = {
-                "body": body,
-            }
-
-            if body is None:
-                extra.pop("body")
 
         # -----------------------------
         # ثبت لاگ
@@ -90,16 +95,24 @@ class RequestLoggingMiddleware:
         ):
             return None
 
-        try:
+        # فقط JSON
+        content_type = request.META.get(
+            "CONTENT_TYPE",
+            ""
+        )
 
-            body = request.body.decode("utf-8")
+        if "application/json" not in content_type:
+            return None
+
+        try:
+            body = request.body
 
             if not body:
                 return None
 
-            import json
-
-            data = json.loads(body)
+            data = json.loads(
+                body.decode("utf-8")
+            )
 
         except (
             UnicodeDecodeError,

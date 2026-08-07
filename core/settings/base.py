@@ -48,6 +48,8 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework.authtoken',
 
+    'rest_framework_simplejwt.token_blacklist',
+
     'django_filters',
 
     'drf_spectacular',
@@ -75,6 +77,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
 
     "common.middlewares.correlation.CorrelationIdMiddleware",
+    "common.middlewares.security_block.SecurityBlockMiddleware",
     "common.middlewares.log.RequestLoggingMiddleware",
 
     'django.contrib.messages.middleware.MessageMiddleware',

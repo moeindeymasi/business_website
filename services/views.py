@@ -12,6 +12,7 @@ from .key_constructors import (
     ServiceListKeyConstructor,
     ServiceDetailKeyConstructor,
 )
+from common.mixins import BaseResponseMixin
 
 
 class ServiceFilter(filters.FilterSet):
@@ -26,9 +27,15 @@ class ServiceFilter(filters.FilterSet):
         ]
 
 
-class ServiceListAPIView(CacheResponseMixin, ListAPIView):
+class ServiceListAPIView(
+    BaseResponseMixin,
+    CacheResponseMixin,
+    ListAPIView
+):
     list_cache_timeout = 60 * 15
     list_cache_key_func = ServiceListKeyConstructor()
+
+    success_detail = ".سرویس ها با موفقیت دریافت شدند"
 
     serializer_class = serializers.ServiceListSerializer
 
@@ -64,9 +71,15 @@ class ServiceListAPIView(CacheResponseMixin, ListAPIView):
         )
 
 
-class ServiceDetailAPIView(CacheResponseMixin, RetrieveAPIView):
+class ServiceDetailAPIView(
+    BaseResponseMixin,
+    CacheResponseMixin,
+    RetrieveAPIView
+):
     object_cache_timeout = 60 * 60 * 2
     object_cache_key_func = ServiceDetailKeyConstructor()
+
+    success_detail = ".سرویس با موفقیت دریافت شد"
 
     serializer_class = serializers.ServiceDetailSerializer
     lookup_field = "slug"

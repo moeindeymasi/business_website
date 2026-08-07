@@ -1,0 +1,214 @@
+ERROR | 2026-08-06 18:49:07,789 | django.request | log:248 | Internal Server Error: /api/auth/login/
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 95, in sanitize_body
+    body = request.body.decode("utf-8")
+           ^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\http\request.py", line 363, in body
+    raise RawPostDataException(
+django.http.request.RawPostDataException: You cannot access body after reading from request's data stream
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 58, in __call__
+    body = self.sanitize_body(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 106, in sanitize_body
+    json.JSONDecodeError,
+    ^^^^
+UnboundLocalError: cannot access local variable 'json' where it is not associated with a value
+ERROR | 2026-08-06 18:49:07,790 | django.server | basehttp:213 | "POST /api/auth/login/ HTTP/1.1" 500 27907
+ERROR | 2026-08-06 18:49:10,185 | django.request | log:248 | Internal Server Error: /api/auth/login/
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 95, in sanitize_body
+    body = request.body.decode("utf-8")
+           ^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\http\request.py", line 363, in body
+    raise RawPostDataException(
+django.http.request.RawPostDataException: You cannot access body after reading from request's data stream
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 58, in __call__
+    body = self.sanitize_body(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 106, in sanitize_body
+    json.JSONDecodeError,
+    ^^^^
+UnboundLocalError: cannot access local variable 'json' where it is not associated with a value
+ERROR | 2026-08-06 18:49:10,186 | django.server | basehttp:213 | "POST /api/auth/login/ HTTP/1.1" 500 27907
+ERROR | 2026-08-06 18:49:20,212 | django.request | log:248 | Internal Server Error: /api/auth/login/
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 95, in sanitize_body
+    body = request.body.decode("utf-8")
+           ^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\http\request.py", line 363, in body
+    raise RawPostDataException(
+django.http.request.RawPostDataException: You cannot access body after reading from request's data stream
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 58, in __call__
+    body = self.sanitize_body(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 106, in sanitize_body
+    json.JSONDecodeError,
+    ^^^^
+UnboundLocalError: cannot access local variable 'json' where it is not associated with a value
+ERROR | 2026-08-06 18:49:20,212 | django.server | basehttp:213 | "POST /api/auth/login/ HTTP/1.1" 500 27907
+ERROR | 2026-08-06 18:49:21,321 | django.request | log:248 | Internal Server Error: /api/auth/login/
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 95, in sanitize_body
+    body = request.body.decode("utf-8")
+           ^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\http\request.py", line 363, in body
+    raise RawPostDataException(
+django.http.request.RawPostDataException: You cannot access body after reading from request's data stream
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 58, in __call__
+    body = self.sanitize_body(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 106, in sanitize_body
+    json.JSONDecodeError,
+    ^^^^
+UnboundLocalError: cannot access local variable 'json' where it is not associated with a value
+ERROR | 2026-08-06 18:49:21,321 | django.server | basehttp:213 | "POST /api/auth/login/ HTTP/1.1" 500 27907
+ERROR | 2026-08-06 18:49:24,034 | django.request | log:248 | Internal Server Error: /api/auth/login/
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 95, in sanitize_body
+    body = request.body.decode("utf-8")
+           ^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\http\request.py", line 363, in body
+    raise RawPostDataException(
+django.http.request.RawPostDataException: You cannot access body after reading from request's data stream
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 58, in __call__
+    body = self.sanitize_body(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 106, in sanitize_body
+    json.JSONDecodeError,
+    ^^^^
+UnboundLocalError: cannot access local variable 'json' where it is not associated with a value
+ERROR | 2026-08-06 18:49:24,035 | django.server | basehttp:213 | "POST /api/auth/login/ HTTP/1.1" 500 27907
+ERROR | 2026-08-06 18:49:25,401 | django.request | log:248 | Internal Server Error: /api/auth/login/
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 95, in sanitize_body
+    body = request.body.decode("utf-8")
+           ^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\http\request.py", line 363, in body
+    raise RawPostDataException(
+django.http.request.RawPostDataException: You cannot access body after reading from request's data stream
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 58, in __call__
+    body = self.sanitize_body(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 106, in sanitize_body
+    json.JSONDecodeError,
+    ^^^^
+UnboundLocalError: cannot access local variable 'json' where it is not associated with a value
+ERROR | 2026-08-06 18:49:25,402 | django.server | basehttp:213 | "POST /api/auth/login/ HTTP/1.1" 500 27907
+ERROR | 2026-08-06 18:49:27,490 | django.request | log:248 | Internal Server Error: /api/auth/login/
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 95, in sanitize_body
+    body = request.body.decode("utf-8")
+           ^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\http\request.py", line 363, in body
+    raise RawPostDataException(
+django.http.request.RawPostDataException: You cannot access body after reading from request's data stream
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 58, in __call__
+    body = self.sanitize_body(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 106, in sanitize_body
+    json.JSONDecodeError,
+    ^^^^
+UnboundLocalError: cannot access local variable 'json' where it is not associated with a value
+ERROR | 2026-08-06 18:49:27,491 | django.server | basehttp:213 | "POST /api/auth/login/ HTTP/1.1" 500 27907
+ERROR | 2026-08-06 18:49:39,838 | django.request | log:248 | Internal Server Error: /api/auth/login/
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 95, in sanitize_body
+    body = request.body.decode("utf-8")
+           ^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\http\request.py", line 363, in body
+    raise RawPostDataException(
+django.http.request.RawPostDataException: You cannot access body after reading from request's data stream
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 58, in __call__
+    body = self.sanitize_body(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 106, in sanitize_body
+    json.JSONDecodeError,
+    ^^^^
+UnboundLocalError: cannot access local variable 'json' where it is not associated with a value
+ERROR | 2026-08-06 18:49:39,839 | django.server | basehttp:213 | "POST /api/auth/login/ HTTP/1.1" 500 27907
+ERROR | 2026-08-06 18:53:54,149 | django.request | log:248 | Internal Server Error: /api/auth/login/
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 59, in __call__
+    body = self.sanitize_body(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 96, in sanitize_body
+    body = request.body.decode("utf-8")
+           ^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\http\request.py", line 363, in body
+    raise RawPostDataException(
+django.http.request.RawPostDataException: You cannot access body after reading from request's data stream
+ERROR | 2026-08-06 18:53:54,154 | django.server | basehttp:213 | "POST /api/auth/login/ HTTP/1.1" 500 27663
+ERROR | 2026-08-06 18:54:29,752 | django.request | log:248 | Internal Server Error: /api/auth/login/
+Traceback (most recent call last):
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 59, in __call__
+    body = self.sanitize_body(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\common\middlewares\log.py", line 96, in sanitize_body
+    body = request.body.decode("utf-8")
+           ^^^^^^^^^^^^
+  File "C:\Users\PRCO\Desktop\business_website\venv\Lib\site-packages\django\http\request.py", line 363, in body
+    raise RawPostDataException(
+django.http.request.RawPostDataException: You cannot access body after reading from request's data stream
+ERROR | 2026-08-06 18:54:29,753 | django.server | basehttp:213 | "POST /api/auth/login/ HTTP/1.1" 500 27617

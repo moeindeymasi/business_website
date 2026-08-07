@@ -10,21 +10,11 @@ from rest_framework.exceptions import (
     UnsupportedMediaType,
     Throttled,
 )
-from common.utils.throttle_logger import log_security_throttle
-
-
-def error_response(code, detail, status_code, errors=None):
-    data = {
-        "success": False,
-        "status_code": status_code,
-        "code": code,
-        "detail": detail,
-    }
-
-    if errors:
-        data["errors"] = errors
-
-    return data
+from .utils.throttle_logger import log_security_throttle
+from .utils.permission_logger import log_permission_denied
+from .responses import error_response
+from common.utils.throttle_logger import get_client_ip
+from common.utils.security_block import register_throttle_violation
 
 
 def custom_exception_handler(exc, context):
@@ -79,6 +69,14 @@ def custom_exception_handler(exc, context):
             status_code=response.status_code,
         )
 
+        request = context.get("request")
+        view = context.get("view")
+
+        log_permission_denied(
+            request=request,
+            view=view,
+        )
+
     # -------------------------
     # Not Found
     # -------------------------
@@ -130,19 +128,8 @@ def custom_exception_handler(exc, context):
 
         wait = int(exc.wait or 0)
 
-        response.data = error_response(
-            code="throttled",
-            detail=f"تعداد درخواست‌های شما بیش از حد مجاز است. لطفاً {wait} ثانیه دیگر دوباره تلاش کنید.",
-            status_code=response.status_code,
-        )
-
-        request = context.get(
-            "request"
-        )
-
-        view = context.get(
-            "view"
-        )
+        request = context.get("request")
+        view = context.get("view")
 
         scope = getattr(
             view,
@@ -150,9 +137,34 @@ def custom_exception_handler(exc, context):
             "unknown",
         )
 
-        event = (
-            f"{scope.upper()}_THROTTLED"
+        ip = get_client_ip(request)
+
+        email = None
+
+        if scope in {
+            "login",
+            "password_reset",
+            "verify_email",
+            "resend_verify_email",
+        }:
+            email = request.data.get("email")
+
+        result = register_throttle_violation(
+            ip=ip,
+            scope=scope,
+            email=email,
         )
+
+        response.data = error_response(
+            code="throttled",
+            detail=(
+                f"تعداد درخواست‌های شما بیش از حد مجاز است. "
+                f"لطفاً {wait} ثانیه دیگر دوباره تلاش کنید."
+            ),
+            status_code=response.status_code,
+        )
+
+        event = f"{scope.upper()}_THROTTLED"
 
         log_security_throttle(
             request=request,

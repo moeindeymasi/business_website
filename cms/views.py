@@ -3,9 +3,12 @@ from rest_framework.generics import ListAPIView, RetrieveAPIView
 from . import serializers
 from .models import SiteSetting, HeroSlider, StaticPage, FAQ, SocialMedia
 from rest_framework.filters import SearchFilter
+from common.mixins import BaseResponseMixin
 
 
-class SiteSettingDetailAPIView(RetrieveAPIView):
+class SiteSettingDetailAPIView(BaseResponseMixin, RetrieveAPIView):
+
+    success_detail = ".تنظیمات سایت با موفقیت دریافت شد"
 
     serializer_class = serializers.SiteSettingDetailSerializer
 
@@ -13,7 +16,9 @@ class SiteSettingDetailAPIView(RetrieveAPIView):
         return get_object_or_404(SiteSetting)
 
 
-class HeroSliderListAPIView(ListAPIView):
+class HeroSliderListAPIView(BaseResponseMixin, ListAPIView):
+
+    success_detail = ".اسلایدر ها با موفقیت دریافت شدند"
 
     serializer_class = serializers.HeroSliderSerializer
 
@@ -25,7 +30,9 @@ class HeroSliderListAPIView(ListAPIView):
         )
 
 
-class StaticPageListAPIView(ListAPIView):
+class StaticPageListAPIView(BaseResponseMixin, ListAPIView):
+
+    success_detail = ".صفحات ثابت با موفقیت دریافت شدند"
 
     serializer_class = serializers.StaticPageListSerializer
 
@@ -37,7 +44,9 @@ class StaticPageListAPIView(ListAPIView):
         )
 
 
-class StaticPageDetailAPIView(RetrieveAPIView):
+class StaticPageDetailAPIView(BaseResponseMixin, RetrieveAPIView):
+
+    success_detail = ".صفحه ثابت با موفقیت دریافت شد"
 
     serializer_class = serializers.StaticPageDetailSerializer
     lookup_field = "slug"
@@ -49,7 +58,9 @@ class StaticPageDetailAPIView(RetrieveAPIView):
         )
 
 
-class FAQListAPIView(ListAPIView):
+class FAQListAPIView(BaseResponseMixin, ListAPIView):
+
+    success_detail = ".سوالات متداول با موفقیت دریافت شدند"
 
     serializer_class = serializers.FAQSerializer
 
@@ -70,7 +81,9 @@ class FAQListAPIView(ListAPIView):
         )
 
 
-class SocialMediaListAPIView(ListAPIView):
+class SocialMediaListAPIView(BaseResponseMixin, ListAPIView):
+
+    success_detail = ".شبکه های اجتماعی با موفقیت دریافت شدند"
 
     serializer_class = serializers.SocialMediaSerializer
 

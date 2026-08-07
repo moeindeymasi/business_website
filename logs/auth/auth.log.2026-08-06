@@ -1,0 +1,194 @@
+WARNING | 2026-08-06 18:49:07,776 | auth | logger:197 | 
+EVENT:
+LOGIN_FAILED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "email": "user@example.com",
+    "exception": "{'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}",
+    "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\accounts\\views.py\", line 57, in post\n    response = super().post(\n               ^^^^^^^^^^^^^\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\dj_rest_auth\\views.py\", line 125, in post\n    self.serializer.is_valid(raise_exception=True)\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\rest_framework\\serializers.py\", line 231, in is_valid\n    raise ValidationError(self.errors)\nrest_framework.exceptions.ValidationError: {'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}\n",
+    "correlation_id": "f029115d-37bc-469d-85e6-bb46c01fc88d"
+}
+
+WARNING | 2026-08-06 18:49:10,180 | auth | logger:197 | 
+EVENT:
+LOGIN_FAILED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "email": "user@example.com",
+    "exception": "{'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}",
+    "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\accounts\\views.py\", line 57, in post\n    response = super().post(\n               ^^^^^^^^^^^^^\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\dj_rest_auth\\views.py\", line 125, in post\n    self.serializer.is_valid(raise_exception=True)\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\rest_framework\\serializers.py\", line 231, in is_valid\n    raise ValidationError(self.errors)\nrest_framework.exceptions.ValidationError: {'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}\n",
+    "correlation_id": "027fc4d0-b9d7-48c8-9d04-5b409a3d0c36"
+}
+
+WARNING | 2026-08-06 18:49:20,207 | auth | logger:197 | 
+EVENT:
+LOGIN_FAILED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "email": "user@example.com",
+    "exception": "{'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}",
+    "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\accounts\\views.py\", line 57, in post\n    response = super().post(\n               ^^^^^^^^^^^^^\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\dj_rest_auth\\views.py\", line 125, in post\n    self.serializer.is_valid(raise_exception=True)\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\rest_framework\\serializers.py\", line 231, in is_valid\n    raise ValidationError(self.errors)\nrest_framework.exceptions.ValidationError: {'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}\n",
+    "correlation_id": "8358a8d3-0b5e-481d-9df7-ed1dc6786546"
+}
+
+WARNING | 2026-08-06 18:49:21,316 | auth | logger:197 | 
+EVENT:
+LOGIN_FAILED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "email": "user@example.com",
+    "exception": "{'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}",
+    "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\accounts\\views.py\", line 57, in post\n    response = super().post(\n               ^^^^^^^^^^^^^\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\dj_rest_auth\\views.py\", line 125, in post\n    self.serializer.is_valid(raise_exception=True)\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\rest_framework\\serializers.py\", line 231, in is_valid\n    raise ValidationError(self.errors)\nrest_framework.exceptions.ValidationError: {'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}\n",
+    "correlation_id": "2896458a-0066-4b5b-ae94-2d8bfb01d5a8"
+}
+
+WARNING | 2026-08-06 18:49:24,029 | auth | logger:197 | 
+EVENT:
+LOGIN_FAILED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "email": "user@example.com",
+    "exception": "{'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}",
+    "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\accounts\\views.py\", line 57, in post\n    response = super().post(\n               ^^^^^^^^^^^^^\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\dj_rest_auth\\views.py\", line 125, in post\n    self.serializer.is_valid(raise_exception=True)\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\rest_framework\\serializers.py\", line 231, in is_valid\n    raise ValidationError(self.errors)\nrest_framework.exceptions.ValidationError: {'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}\n",
+    "correlation_id": "59ae35ee-71f6-445c-bb08-fb965bff7107"
+}
+
+INFO | 2026-08-06 18:53:54,110 | auth | logger:197 | 
+EVENT:
+LOGIN_SUCCESS
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": 7,
+        "email": "user1@user.com"
+    },
+    "email": "user1@user.com",
+    "correlation_id": "649cff0e-b09d-476e-8d77-89e454957dc6"
+}
+
+WARNING | 2026-08-06 18:54:29,740 | auth | logger:197 | 
+EVENT:
+LOGIN_FAILED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "email": "user@example.com",
+    "exception": "{'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}",
+    "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\accounts\\views.py\", line 57, in post\n    response = super().post(\n               ^^^^^^^^^^^^^\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\dj_rest_auth\\views.py\", line 125, in post\n    self.serializer.is_valid(raise_exception=True)\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\rest_framework\\serializers.py\", line 231, in is_valid\n    raise ValidationError(self.errors)\nrest_framework.exceptions.ValidationError: {'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}\n",
+    "correlation_id": "03db3114-438a-47b5-920e-8b980c11a16a"
+}
+
+WARNING | 2026-08-06 18:57:00,597 | auth | logger:197 | 
+EVENT:
+LOGIN_FAILED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "email": "user@example.com",
+    "exception": "{'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}",
+    "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\accounts\\views.py\", line 57, in post\n    response = super().post(\n               ^^^^^^^^^^^^^\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\dj_rest_auth\\views.py\", line 125, in post\n    self.serializer.is_valid(raise_exception=True)\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\rest_framework\\serializers.py\", line 231, in is_valid\n    raise ValidationError(self.errors)\nrest_framework.exceptions.ValidationError: {'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}\n",
+    "correlation_id": "72847efe-91e4-4bed-9050-8586a1445bfc"
+}
+
+WARNING | 2026-08-06 18:57:07,195 | auth | logger:197 | 
+EVENT:
+LOGIN_FAILED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "email": "user@example.com",
+    "exception": "{'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}",
+    "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\accounts\\views.py\", line 57, in post\n    response = super().post(\n               ^^^^^^^^^^^^^\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\dj_rest_auth\\views.py\", line 125, in post\n    self.serializer.is_valid(raise_exception=True)\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\rest_framework\\serializers.py\", line 231, in is_valid\n    raise ValidationError(self.errors)\nrest_framework.exceptions.ValidationError: {'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}\n",
+    "correlation_id": "10322a5f-80cd-4d2f-962d-90a940b2189f"
+}
+
+WARNING | 2026-08-06 18:57:08,769 | auth | logger:197 | 
+EVENT:
+LOGIN_FAILED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "email": "user@example.com",
+    "exception": "{'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}",
+    "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\accounts\\views.py\", line 57, in post\n    response = super().post(\n               ^^^^^^^^^^^^^\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\dj_rest_auth\\views.py\", line 125, in post\n    self.serializer.is_valid(raise_exception=True)\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\rest_framework\\serializers.py\", line 231, in is_valid\n    raise ValidationError(self.errors)\nrest_framework.exceptions.ValidationError: {'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}\n",
+    "correlation_id": "23631753-e2e4-4e1a-8b8d-4ebc60429743"
+}
+
+WARNING | 2026-08-06 18:57:10,440 | auth | logger:197 | 
+EVENT:
+LOGIN_FAILED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "email": "user@example.com",
+    "exception": "{'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}",
+    "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\accounts\\views.py\", line 57, in post\n    response = super().post(\n               ^^^^^^^^^^^^^\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\dj_rest_auth\\views.py\", line 125, in post\n    self.serializer.is_valid(raise_exception=True)\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\rest_framework\\serializers.py\", line 231, in is_valid\n    raise ValidationError(self.errors)\nrest_framework.exceptions.ValidationError: {'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}\n",
+    "correlation_id": "6bd4140d-80c4-45a1-b646-bee126fea65c"
+}
+
+WARNING | 2026-08-06 18:57:11,577 | auth | logger:197 | 
+EVENT:
+LOGIN_FAILED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "email": "user@example.com",
+    "exception": "{'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}",
+    "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\accounts\\views.py\", line 57, in post\n    response = super().post(\n               ^^^^^^^^^^^^^\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\dj_rest_auth\\views.py\", line 125, in post\n    self.serializer.is_valid(raise_exception=True)\n  File \"C:\\Users\\PRCO\\Desktop\\business_website\\venv\\Lib\\site-packages\\rest_framework\\serializers.py\", line 231, in is_valid\n    raise ValidationError(self.errors)\nrest_framework.exceptions.ValidationError: {'non_field_errors': [ErrorDetail(string='با اطلاعات ارسال شده نمیتوان وارد شد.', code='invalid')]}\n",
+    "correlation_id": "32ffba3c-6df6-4ea9-a7d8-c9d741dcca1a"
+}
+

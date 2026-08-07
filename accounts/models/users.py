@@ -3,6 +3,7 @@ from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, Permis
 from django.utils.translation import gettext_lazy as _
 from allauth.account.models import EmailAddress
 from django.core.validators import RegexValidator
+from rest_framework_simplejwt.token_blacklist.models import OutstandingToken, BlacklistedToken
 
 
 class UserManager(BaseUserManager):
@@ -12,7 +13,8 @@ class UserManager(BaseUserManager):
         email = self.normalize_email(email)
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
-        user.save()
+        # user.save()
+        user.save(using=self._db)
         return user
 
     def create_superuser(self, email, password, **extra_fields):
@@ -75,10 +77,22 @@ class User(AbstractBaseUser, PermissionsMixin):
             self.is_active = True
             self.save(update_fields=["is_active"])
 
+    def blacklist_user_refresh_tokens(self):
+        tokens = OutstandingToken.objects.filter(
+            user=self,
+            blacklistedtoken__isnull=True,
+        )
+
+        for token in tokens:
+            BlacklistedToken.objects.get_or_create(
+                token=token,
+            )
+
     def deactivate(self):
         if self.is_active:
             self.is_active = False
             self.save(update_fields=["is_active"])
+            self.blacklist_user_refresh_tokens()
 
     def __str__(self):
         return f"کاربر : {self.email}"

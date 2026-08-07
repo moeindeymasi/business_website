@@ -1,3 +1,5 @@
+from rest_framework_simplejwt.serializers import TokenRefreshSerializer
+from rest_framework_simplejwt.exceptions import AuthenticationFailed
 from dj_rest_auth.serializers import LoginSerializer
 from rest_framework import serializers
 from dj_rest_auth.registration.serializers import RegisterSerializer
@@ -53,3 +55,30 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
             "image",
             "description",
         )
+
+
+class CustomTokenRefreshSerializer(TokenRefreshSerializer):
+
+    def validate(self, attrs):
+
+        refresh = self.token_class(
+            attrs["refresh"]
+        )
+
+        user_id = refresh.get("user_id")
+
+        try:
+            user = User.objects.get(
+                pk=user_id
+            )
+        except User.DoesNotExist:
+            raise AuthenticationFailed(
+                "کاربر مربوط به این توکن پیدا نشد."
+            )
+
+        if not user.is_active:
+            raise AuthenticationFailed(
+                "حساب کاربری شما غیرفعال است."
+            )
+
+        return super().validate(attrs)

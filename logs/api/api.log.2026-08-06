@@ -1,0 +1,469 @@
+INFO | 2026-08-06 18:38:12,583 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/products/",
+    "method": "GET",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "status": 200,
+    "duration": "0.127s",
+    "correlation_id": "576e3060-35e2-4903-a9fe-1c38b2f99ab9"
+}
+
+INFO | 2026-08-06 18:39:10,244 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/products/",
+    "method": "GET",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "status": 200,
+    "duration": "0.029s",
+    "correlation_id": "dbc01594-b98b-4772-a6dd-035c6f86c9e9"
+}
+
+INFO | 2026-08-06 18:39:13,455 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/products/",
+    "method": "GET",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "status": 200,
+    "duration": "0.017s",
+    "correlation_id": "c7d92de1-4730-48c2-a5ae-d130d6c5ba0a"
+}
+
+INFO | 2026-08-06 18:40:06,047 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/products/",
+    "method": "GET",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "status": 200,
+    "duration": "0.100s",
+    "correlation_id": "7ace26d3-f489-4a0c-ba63-e471268c3ba6"
+}
+
+INFO | 2026-08-06 18:41:22,690 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/products/",
+    "method": "GET",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "status": 200,
+    "duration": "0.008s",
+    "correlation_id": "ed2c3bc4-7788-40fd-a309-00d411aacaa9"
+}
+
+INFO | 2026-08-06 18:45:44,461 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/docs/",
+    "method": "GET",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "status": 200,
+    "duration": "0.009s",
+    "correlation_id": "41098b6b-cab4-4333-a1fb-d5e9712284b0"
+}
+
+INFO | 2026-08-06 18:45:44,624 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/schema/",
+    "method": "GET",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "status": 200,
+    "duration": "0.052s",
+    "correlation_id": "e783c2a4-376d-4919-85c5-02d61ad062d6"
+}
+
+INFO | 2026-08-06 18:46:36,781 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/products/",
+    "method": "GET",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "status": 200,
+    "duration": "0.027s",
+    "correlation_id": "5a2a2fe4-933e-46c3-9eaf-773506aace9f"
+}
+
+INFO | 2026-08-06 18:47:03,966 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/products/",
+    "method": "GET",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "status": 200,
+    "duration": "0.030s",
+    "correlation_id": "888435f6-7450-49ee-8988-7f12b5d547cd"
+}
+
+INFO | 2026-08-06 18:47:34,493 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/products/",
+    "method": "GET",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "status": 200,
+    "duration": "0.023s",
+    "correlation_id": "eb05431d-3aef-4932-b79a-dad7ea18490b"
+}
+
+INFO | 2026-08-06 18:47:51,949 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/products/",
+    "method": "GET",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "status": 200,
+    "duration": "0.028s",
+    "correlation_id": "aacb6834-b2a3-41f8-a2f4-9b5711218f0e"
+}
+
+INFO | 2026-08-06 18:48:02,603 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/products/",
+    "method": "GET",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "status": 200,
+    "duration": "0.008s",
+    "correlation_id": "4a51a7b0-292e-4a2a-90c5-e5c5daada098"
+}
+
+INFO | 2026-08-06 18:48:03,629 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/products/",
+    "method": "GET",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "status": 200,
+    "duration": "0.007s",
+    "correlation_id": "35398e2d-7492-489c-ad1d-e6fb795a73f0"
+}
+
+INFO | 2026-08-06 18:48:16,261 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/products/",
+    "method": "GET",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "status": 200,
+    "duration": "0.021s",
+    "correlation_id": "408cb89a-73d0-43a2-a304-618f990486d7"
+}
+
+INFO | 2026-08-06 18:48:31,199 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/products/",
+    "method": "GET",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "status": 200,
+    "duration": "0.006s",
+    "correlation_id": "02c3fb0b-ea8d-456e-9571-7b4fe1576dcf"
+}
+
+WARNING | 2026-08-06 18:57:00,598 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "body": {
+        "email": "user@example.com",
+        "password": "***"
+    },
+    "status": 400,
+    "duration": "0.357s",
+    "correlation_id": "72847efe-91e4-4bed-9050-8586a1445bfc"
+}
+
+WARNING | 2026-08-06 18:57:07,196 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "body": {
+        "email": "user@example.com",
+        "password": "***"
+    },
+    "status": 400,
+    "duration": "0.623s",
+    "correlation_id": "10322a5f-80cd-4d2f-962d-90a940b2189f"
+}
+
+WARNING | 2026-08-06 18:57:08,770 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "body": {
+        "email": "user@example.com",
+        "password": "***"
+    },
+    "status": 400,
+    "duration": "0.829s",
+    "correlation_id": "23631753-e2e4-4e1a-8b8d-4ebc60429743"
+}
+
+WARNING | 2026-08-06 18:57:10,441 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "body": {
+        "email": "user@example.com",
+        "password": "***"
+    },
+    "status": 400,
+    "duration": "0.697s",
+    "correlation_id": "6bd4140d-80c4-45a1-b646-bee126fea65c"
+}
+
+WARNING | 2026-08-06 18:57:11,577 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "body": {
+        "email": "user@example.com",
+        "password": "***"
+    },
+    "status": 400,
+    "duration": "0.665s",
+    "correlation_id": "32ffba3c-6df6-4ea9-a7d8-c9d741dcca1a"
+}
+
+WARNING | 2026-08-06 18:57:12,381 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "body": {
+        "email": "user@example.com",
+        "password": "***"
+    },
+    "status": 429,
+    "duration": "0.009s",
+    "correlation_id": "c5491bad-bb75-456e-8254-a5c11c5e28c2"
+}
+
+WARNING | 2026-08-06 18:57:20,758 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "body": {
+        "email": "user@example.com",
+        "password": "***"
+    },
+    "status": 429,
+    "duration": "0.008s",
+    "correlation_id": "604cbc4c-d82e-470f-b6d5-9382175d0972"
+}
+
+WARNING | 2026-08-06 18:57:22,466 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/api/auth/login/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+    "user": {
+        "id": null,
+        "email": "Anonymous"
+    },
+    "body": {
+        "email": "user@example.com",
+        "password": "***"
+    },
+    "status": 429,
+    "duration": "0.005s",
+    "correlation_id": "c93089e1-3f23-4da0-b1cb-0d02f6bc213e"
+}
+

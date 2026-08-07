@@ -17,6 +17,7 @@ from .key_constructors import (
     PostDetailKeyConstructor,
 )
 from common.utils.logger import log_blog
+from common.mixins import BaseResponseMixin
 
 
 class PostFilter(filters.FilterSet):
@@ -31,9 +32,15 @@ class PostFilter(filters.FilterSet):
         ]
 
 
-class PostListAPIView(CacheResponseMixin, ListAPIView):
+class PostListAPIView(
+    BaseResponseMixin,
+    CacheResponseMixin,
+    ListAPIView
+):
     list_cache_timeout = 60 * 15
     list_cache_key_func = PostListKeyConstructor()
+
+    success_detail = ".پست ها با موفقیت دریافت شدند"
 
     serializer_class = serializers.PostListSerializer
 
@@ -61,9 +68,15 @@ class PostListAPIView(CacheResponseMixin, ListAPIView):
         )
 
 
-class PostDetailAPIView(CacheResponseMixin, RetrieveAPIView):
+class PostDetailAPIView(
+    BaseResponseMixin,
+    CacheResponseMixin,
+    RetrieveAPIView
+):
     object_cache_timeout = 60 * 60 * 2
     object_cache_key_func = PostDetailKeyConstructor()
+
+    success_detail = ".پست با موفقیت دریافت شد"
 
     serializer_class = serializers.PostDetailSerializer
     lookup_field = "slug"
@@ -90,7 +103,9 @@ class PostDetailAPIView(CacheResponseMixin, RetrieveAPIView):
         return Response(serializer.data)
 
 
-class CommentCreateAPIView(CreateAPIView):
+class CommentCreateAPIView(BaseResponseMixin, CreateAPIView):
+
+    success_detail = ".کامنت با موفقیت ایجاد شد"
 
     serializer_class = serializers.CommentCreateSerializer
     permission_classes = [

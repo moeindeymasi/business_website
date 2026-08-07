@@ -10,6 +10,7 @@ from rest_framework_extensions.cache.mixins import CacheResponseMixin
 from .key_constructors import (
     GalleryListKeyConstructor,
 )
+from common.mixins import BaseResponseMixin
 
 
 class GalleryImageFilter(filters.FilterSet):
@@ -22,9 +23,15 @@ class GalleryImageFilter(filters.FilterSet):
         fields = ["category"]
 
 
-class GalleryImageListAPIView(CacheResponseMixin, ListAPIView):
+class GalleryImageListAPIView(
+    BaseResponseMixin,
+    CacheResponseMixin,
+    ListAPIView
+):
     list_cache_timeout = 60 * 15
     list_cache_key_func = GalleryListKeyConstructor()
+
+    success_detail = ".عکس های گالری با موفقیت دریافت شدند"
 
     serializer_class = GalleryImageSerializer
 

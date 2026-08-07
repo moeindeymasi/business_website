@@ -14,7 +14,7 @@ LOG_THRESHOLDS = {
 
 
 def get_client_ip(request):
-
+    # بعد از کار با nginx باید تغییر کند
     x_forwarded_for = request.META.get(
         "HTTP_X_FORWARDED_FOR"
     )
@@ -25,6 +25,15 @@ def get_client_ip(request):
     return request.META.get(
         "REMOTE_ADDR"
     )
+
+# وقتی nginx اضافه شد
+# def get_client_ip(request):
+
+#     return request.META.get(
+#         "HTTP_X_REAL_IP"
+#     ) or request.META.get(
+#         "REMOTE_ADDR"
+#     )
 
 
 def increment_counter(key):
