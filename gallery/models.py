@@ -36,7 +36,8 @@ class GalleryImage(TimeStampedModel):
         related_name="galleries",
         blank=True,
     )
-    image = models.ImageField(verbose_name="عکس", upload_to="galleries/")
+    image = models.ImageField(
+        verbose_name="عکس", upload_to="galleries/images/")
     alt = models.CharField(verbose_name="متن جایگزین عکس", max_length=255, blank=True,
                            help_text="برای سئو و دسترس‌پذیری، توضیح کوتاهی درباره تصویر وارد کنید.")
     is_active = models.BooleanField(verbose_name="فعال", default=False)

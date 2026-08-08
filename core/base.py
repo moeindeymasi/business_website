@@ -9,16 +9,22 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
-# ===================================
-# Import Other Settings
-# ===================================
-from .components import *
-
 from pathlib import Path
 from decouple import config
+from .components.authentication import *
+from .components.cache import *
+from .components.celery import *
+from .components.ckeditor import *
+from .components.database import *
+from .components.email import *
+from .components.jwt import *
+from .components.log import *
+from .components.rest_framework import *
+from .components.sms import *
+from .components.spectacular import *
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 # Quick-start development settings - unsuitable for production
@@ -53,6 +59,8 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework.authtoken',
 
+    'rest_framework_simplejwt.token_blacklist',
+
     'django_filters',
 
     'drf_spectacular',
@@ -60,6 +68,8 @@ INSTALLED_APPS = [
 
     'dj_rest_auth',
     'dj_rest_auth.registration',
+
+    "django_ckeditor_5",
 
     'accounts.apps.AccountsConfig',
     'blog.apps.BlogConfig',
@@ -80,7 +90,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
 
     "common.middlewares.correlation.CorrelationIdMiddleware",
-    "common.middlewares.RequestLoggingMiddleware",
+    "common.middlewares.security_block.SecurityBlockMiddleware",
+    "common.middlewares.log.RequestLoggingMiddleware",
 
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -106,25 +117,6 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'core.wsgi.application'
-
-
-# Database
-# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
-
-DATABASES = {
-    # 'default': {
-    #     'ENGINE': 'django.db.backends.sqlite3',
-    #     'NAME': BASE_DIR / 'db.sqlite3',
-    # }
-    "default": {
-        "ENGINE": "django.db.backends.mysql",
-        "NAME": config("DB_NAME"),
-        "USER": config("DB_USER"),
-        "PASSWORD": config("DB_PASSWORD"),
-        "HOST": config("DB_HOST"),
-        "PORT": config("DB_PORT"),
-    }
-}
 
 
 # Password validation
@@ -164,13 +156,13 @@ USE_TZ = False
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
-STATIC_ROOT = BASE_DIR / 'static'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 STATICFILES_DIRS = [
-    BASE_DIR / 'staticfiles',
+    BASE_DIR / 'static',
 ]
 
 # Default primary key field type

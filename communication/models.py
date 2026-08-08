@@ -46,7 +46,7 @@ class Ticket(models.Model):
     content = models.TextField(verbose_name="متن",)
     attachment = models.FileField(
         verbose_name="پیوست",
-        upload_to="tickets/",
+        upload_to="tickets/attachments/",
         blank=True,
         null=True
     )
@@ -106,7 +106,7 @@ class TicketReply(models.Model):
     content = models.TextField(verbose_name="متن",)
     attachment = models.FileField(
         verbose_name="پیوست",
-        upload_to="tickets/",
+        upload_to="tickets/attachments/",
         blank=True,
         null=True
     )

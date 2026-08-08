@@ -3,6 +3,7 @@ from django.urls import reverse
 from django.utils.text import slugify
 from django.core.exceptions import ValidationError
 from common.models import TimeStampedModel
+from django_ckeditor_5.fields import CKEditor5Field
 
 
 class ServiceCategory(TimeStampedModel):
@@ -41,7 +42,11 @@ class Service(TimeStampedModel):
                             unique=True, editable=False, allow_unicode=True,)
     short_description = models.CharField(
         verbose_name="توضیحات کوتاه", max_length=255)
-    description = models.TextField(verbose_name="توضیحات",)
+    # description = models.TextField(verbose_name="توضیحات",)
+    description = CKEditor5Field(
+        verbose_name="توضیحات",
+        config_name="default",
+    )
     is_active = models.BooleanField(verbose_name="فعال", default=False)
 
     class Meta:
@@ -89,7 +94,7 @@ class ServiceImage(TimeStampedModel):
         on_delete=models.CASCADE,
         related_name="images"
     )
-    image = models.ImageField(verbose_name="عکس", upload_to="services/")
+    image = models.ImageField(verbose_name="عکس", upload_to="services/images/")
     alt = models.CharField(verbose_name="متن جایگزین عکس", max_length=255, blank=True,
                            help_text="برای سئو و دسترس‌پذیری، توضیح کوتاهی درباره تصویر وارد کنید.")
 

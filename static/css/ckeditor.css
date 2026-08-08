@@ -1,0 +1,164 @@
+/* =====================================
+   CKEditor 5 Persian RTL Style
+===================================== */
+
+
+.ck-content {
+
+    direction: rtl;
+    text-align: right;
+
+    font-family:
+        Vazirmatn,
+        Tahoma,
+        Arial,
+        sans-serif;
+
+    background: #ffffff;
+
+    color: #111827;
+
+    font-size: 16px;
+
+    line-height: 2;
+
+    padding: 20px;
+}
+
+
+/* Default text */
+
+.ck-content p {
+
+    color: #111827;
+
+    margin-bottom: 15px;
+}
+
+
+/* Headings */
+
+.ck-content h1,
+.ck-content h2,
+.ck-content h3,
+.ck-content h4 {
+
+    direction: rtl;
+
+    text-align: right;
+
+    color: #111827;
+
+    font-weight: 700;
+
+}
+
+
+/* Lists */
+
+.ck-content ul,
+.ck-content ol {
+
+    direction: rtl;
+
+    padding-right: 35px;
+
+    padding-left: 0;
+
+}
+
+
+/* Links */
+
+.ck-content a {
+
+    color: #2563eb;
+
+}
+
+
+/* Quote */
+
+.ck-content blockquote {
+
+    border-right: 5px solid #2563eb;
+
+    border-left: none;
+
+    padding-right: 15px;
+
+    color: #4b5563;
+
+}
+
+
+/* Table */
+
+.ck-content table {
+
+    width:100%;
+
+    border-collapse: collapse;
+
+}
+
+
+.ck-content table td,
+.ck-content table th {
+
+    border:1px solid #ddd;
+
+    padding:8px;
+
+}
+
+
+
+/* Image */
+
+.ck-content img {
+
+    max-width:100%;
+
+    height:auto;
+
+}
+
+
+/* Code */
+
+.ck-content code {
+
+    background:#f3f4f6;
+
+    color:#dc2626;
+
+    padding:3px 6px;
+
+    border-radius:5px;
+
+}
+
+
+
+/* Placeholder */
+
+.ck.ck-editor__editable 
+.ck-placeholder::before {
+
+    color:#9ca3af;
+
+}
+
+
+/* Editor area */
+
+.ck-editor__editable_inline {
+
+    min-height:300px;
+
+    direction:rtl;
+
+    text-align:right;
+
+}

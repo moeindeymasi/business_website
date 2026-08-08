@@ -18,7 +18,7 @@ class Profile(models.Model):
         verbose_name="نام خانوادگی", max_length=250, blank=True, null=True)
     image = models.ImageField(
         verbose_name="عکس",
-        upload_to='accounts/',
+        upload_to='accounts/avatars/',
         null=True,
         blank=True
     )

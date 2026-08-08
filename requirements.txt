@@ -26,6 +26,9 @@ drf-spectacular-sidecar
 # image
 pillow==11.0.0
 
+# text
+django-ckeditor-5==0.2.18
+
 # urls
 drf-nested-routers==0.95.0
 

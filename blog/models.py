@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 from common.models import TimeStampedModel
 from django.contrib.auth import get_user_model
+from django_ckeditor_5.fields import CKEditor5Field
 
 User = get_user_model()
 
@@ -52,12 +53,16 @@ class Post(TimeStampedModel):
     views = models.PositiveIntegerField(verbose_name="تعداد بازدید", default=0)
     image = models.ImageField(
         verbose_name="عکس",
-        upload_to='blog/',
+        upload_to='blog/covers/',
         blank=True,
         null=True
     )
     short_content = models.CharField(verbose_name="متن کوتاه", max_length=255)
-    content = models.TextField(verbose_name="متن",)
+    # content = models.TextField(verbose_name="متن",)
+    content = CKEditor5Field(
+        verbose_name="متن",
+        config_name="default",
+    )
     is_published = models.BooleanField(verbose_name="منتشر شده", default=False)
     published_date = models.DateTimeField(
         verbose_name="تاریخ انتشار",
@@ -116,7 +121,11 @@ class Comment(models.Model):
         on_delete=models.CASCADE,
         related_name='comments'
     )
-    content = models.TextField(verbose_name="متن",)
+    # content = models.TextField(verbose_name="متن",)
+    content = CKEditor5Field(
+        verbose_name="متن",
+        config_name="default",
+    )
     status = models.CharField(
         max_length=20,
         choices=CommentStatus.choices,

@@ -8,19 +8,9 @@ https://docs.djangoproject.com/en/5.2/howto/deployment/asgi/
 """
 
 import os
-from decouple import config
 
 from django.core.asgi import get_asgi_application
 
-# os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings')
-environment = config(
-    "DJANGO_ENV",
-    default="development"
-)
-
-os.environ.setdefault(
-    "DJANGO_SETTINGS_MODULE",
-    f"core.settings.{environment}"
-)
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings')
 
 application = get_asgi_application()

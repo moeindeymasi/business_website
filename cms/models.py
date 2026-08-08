@@ -3,6 +3,7 @@ from django.urls import reverse
 from django.utils.text import slugify
 from django.core.exceptions import ValidationError
 from common.models import TimeStampedModel
+from django_ckeditor_5.fields import CKEditor5Field
 
 
 # CMS
@@ -167,8 +168,13 @@ class StaticPage(TimeStampedModel):
         allow_unicode=True,
     )
 
-    content = models.TextField(
-        "محتوا"
+    # content = models.TextField(
+    #     "محتوا"
+    # )
+
+    content = CKEditor5Field(
+        verbose_name="محتوا",
+        config_name="default",
     )
 
     is_active = models.BooleanField(
@@ -212,8 +218,13 @@ class FAQ(TimeStampedModel):
         max_length=255
     )
 
-    answer = models.TextField(
-        "پاسخ"
+    # answer = models.TextField(
+    #     "پاسخ"
+    # )
+
+    answer = CKEditor5Field(
+        verbose_name="پاسخ",
+        config_name="default",
     )
 
     order = models.PositiveIntegerField(

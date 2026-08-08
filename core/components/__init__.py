@@ -1,6 +1,7 @@
 from .authentication import *
 from .cache import *
 from .celery import *
+from .ckeditor import *
 from .database import *
 from .email import *
 from .jwt import *

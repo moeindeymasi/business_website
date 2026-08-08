@@ -2,21 +2,11 @@
 """Django's command-line utility for administrative tasks."""
 import os
 import sys
-from decouple import config
 
 
 def main():
     """Run administrative tasks."""
-    environment = config(
-        "DJANGO_ENV",
-        default="development"
-    )
-
-    os.environ.setdefault(
-        "DJANGO_SETTINGS_MODULE",
-        f"core.settings.{environment}"
-    )
-    # os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings')
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings')
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:
