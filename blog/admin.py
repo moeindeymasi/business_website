@@ -7,11 +7,12 @@ from django.urls import path
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect
 from common.admin.audit import AuditAdmin
+from common.admin.mixins import JalaliDateAdminMixin
 from common.utils.logger import log_admin
 
 
 @admin.register(PostCategory)
-class PostCategoryAdmin(AuditAdmin):
+class PostCategoryAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "POST_CATEGORY"
 
     list_display = (
@@ -29,8 +30,8 @@ class PostCategoryAdmin(AuditAdmin):
 
     readonly_fields = (
         'slug',
-        'created_date',
-        'updated_date',
+        'jalali_created_date',
+        'jalali_updated_date',
     )
 
     fieldsets = (
@@ -42,8 +43,8 @@ class PostCategoryAdmin(AuditAdmin):
         }),
         ('تاریخ ها', {
             'fields': (
-                'created_date',
-                'updated_date',
+                'jalali_created_date',
+                'jalali_updated_date',
             )
         }),
     )
@@ -87,7 +88,7 @@ class CommentInline(admin.TabularInline):
         "author",
         "content",
         "status",
-        'created_date',
+        'jalali_created_date',
     )
 
     readonly_fields = (
@@ -101,7 +102,7 @@ class CommentInline(admin.TabularInline):
     # readonly_fields = (
     #     "author",
     #     "post",
-    #     "created_date",
+    #     "jalali_created_date",
     # )
 
     def has_add_permission(self, request, obj=None):
@@ -118,7 +119,7 @@ class CommentInline(admin.TabularInline):
 
 
 @admin.register(Post)
-class PostAdmin(AuditAdmin):
+class PostAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "POST"
 
     list_display = (
@@ -126,7 +127,7 @@ class PostAdmin(AuditAdmin):
         'author',
         'title',
         'is_published',
-        'created_date',
+        'jalali_created_date',
     )
     search_fields = (
         'title',
@@ -148,8 +149,8 @@ class PostAdmin(AuditAdmin):
         'author',
         'slug',
         'views',
-        'created_date',
-        'updated_date',
+        'jalali_created_date',
+        'jalali_updated_date',
         'published_date',
     )
 
@@ -177,8 +178,8 @@ class PostAdmin(AuditAdmin):
         }),
         ('تاریخ ها', {
             'fields': (
-                'created_date',
-                'updated_date',
+                'jalali_created_date',
+                'jalali_updated_date',
                 'published_date',
             )
         }),
@@ -252,7 +253,7 @@ class PostAdmin(AuditAdmin):
 
 
 @admin.register(Comment)
-class CommentAdmin(AuditAdmin):
+class CommentAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "COMMENT"
 
     list_display = (
@@ -260,7 +261,7 @@ class CommentAdmin(AuditAdmin):
         'author',
         'post',
         'status',
-        'created_date',
+        'jalali_created_date',
     )
     search_fields = (
         'content',
@@ -281,7 +282,7 @@ class CommentAdmin(AuditAdmin):
         'post',
         'content',
         "status",
-        'created_date',
+        'jalali_created_date',
         "comment_actions",
     )
 
@@ -300,7 +301,7 @@ class CommentAdmin(AuditAdmin):
         }),
         ('تاریخ ها', {
             'fields': (
-                'created_date',
+                'jalali_created_date',
             )
         }),
         ("لینک ها", {

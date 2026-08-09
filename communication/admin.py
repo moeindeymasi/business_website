@@ -7,11 +7,12 @@ from django.urls import path
 from django.shortcuts import get_object_or_404
 from django.contrib import messages
 from common.admin.audit import AuditAdmin
+from common.admin.mixins import JalaliDateAdminMixin
 from common.utils.logger import log_admin
 
 
 @admin.register(ContactMessage)
-class ContactMessageAdmin(AuditAdmin):
+class ContactMessageAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "CONTACT_MASSAGE"
 
     list_display = (
@@ -19,7 +20,7 @@ class ContactMessageAdmin(AuditAdmin):
         'user',
         'subject',
         'is_read',
-        'created_date',
+        'jalali_created_date',
     )
     search_fields = (
         'user',
@@ -43,7 +44,7 @@ class ContactMessageAdmin(AuditAdmin):
     #     'subject',
     #     'content',
     #     'is_read',
-    #     'created_date',
+    #     'jalali_created_date',
     # )
 
     fieldsets = (
@@ -61,7 +62,7 @@ class ContactMessageAdmin(AuditAdmin):
         }),
         ('تاریخ ها', {
             'fields': (
-                'created_date',
+                'jalali_created_date',
             )
         }),
     )
@@ -183,7 +184,7 @@ class TicketReplyInline(admin.TabularInline):
         "sender",
         "content",
         "attachment",
-        'created_date',
+        'jalali_created_date',
     )
 
     readonly_fields = (
@@ -216,7 +217,7 @@ class TicketReplyInline(admin.TabularInline):
 
 
 @admin.register(Ticket)
-class TicketAdmin(AuditAdmin):
+class TicketAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "TICKET"
 
     list_display = (
@@ -224,7 +225,7 @@ class TicketAdmin(AuditAdmin):
         "user",
         "subject",
         "status",
-        "created_date",
+        "jalali_created_date",
         # "reply_button",
     )
     search_fields = (
@@ -250,7 +251,7 @@ class TicketAdmin(AuditAdmin):
     #     "subject",
     #     "content",
     #     "attachment",
-    #     "created_date",
+    #     "jalali_created_date",
     #     "reply_button",
     #     "ticket_actions",
     #     "status",
@@ -272,7 +273,7 @@ class TicketAdmin(AuditAdmin):
         }),
         ("تاریخ ها", {
             "fields": (
-                "created_date",
+                "jalali_created_date",
             )
         }),
         ("لینک ها", {
@@ -482,14 +483,14 @@ class TicketAdmin(AuditAdmin):
 
 
 @admin.register(TicketReply)
-class TicketReplyAdmin(AuditAdmin):
+class TicketReplyAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "TICKET_REPLY"
 
     list_display = (
         "id",
         "ticket",
         "sender",
-        'created_date',
+        'jalali_created_date',
     )
     search_fields = (
         "content",
@@ -501,7 +502,7 @@ class TicketReplyAdmin(AuditAdmin):
     # چون has_change_permission => False
     # readonly_fields = (
     #     'sender',
-    #     'created_date',
+    #     'jalali_created_date',
     #     "back_to_ticket",
     # )
 
@@ -518,7 +519,7 @@ class TicketReplyAdmin(AuditAdmin):
         }),
         ('تاریخ ها', {
             'fields': (
-                'created_date',
+                'jalali_created_date',
             )
         }),
         ("لینک ها", {

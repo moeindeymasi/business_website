@@ -2,6 +2,7 @@ from django.contrib import admin
 from .models import SiteSetting, HeroSlider, StaticPage, FAQ, SocialMedia
 from django.utils.html import format_html
 from common.admin.audit import AuditAdmin
+from common.admin.mixins import JalaliDateAdminMixin
 
 admin.site.site_header = "پنل مدیریت فروشگاه"
 admin.site.site_title = "مدیریت فروشگاه"
@@ -9,14 +10,14 @@ admin.site.index_title = "به پنل مدیریت خوش آمدید"
 
 
 @admin.register(SiteSetting)
-class SiteSettingAdmin(AuditAdmin):
+class SiteSettingAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "SITE_SETTINGS"
 
     list_display = ("site_name", "phone", "email")
 
     readonly_fields = (
-        "created_date",
-        "updated_date",
+        "jalali_created_date",
+        "jalali_updated_date",
     )
 
     fieldsets = (
@@ -42,8 +43,8 @@ class SiteSettingAdmin(AuditAdmin):
         }),
         ("تاریخ‌ها", {
             "fields": (
-                "created_date",
-                "updated_date",
+                "jalali_created_date",
+                "jalali_updated_date",
             )
         }),
     )
@@ -93,7 +94,7 @@ class SiteSettingAdmin(AuditAdmin):
 
 
 @admin.register(HeroSlider)
-class HeroSliderAdmin(AuditAdmin):
+class HeroSliderAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "HERO_SLIDER"
 
     list_display = (
@@ -116,8 +117,8 @@ class HeroSliderAdmin(AuditAdmin):
     )
 
     readonly_fields = (
-        "created_date",
-        "updated_date",
+        "jalali_created_date",
+        "jalali_updated_date",
         'image_preview',
         'large_image_preview',
     )
@@ -146,8 +147,8 @@ class HeroSliderAdmin(AuditAdmin):
         }),
         ("تاریخ‌ها", {
             "fields": (
-                "created_date",
-                "updated_date",
+                "jalali_created_date",
+                "jalali_updated_date",
             )
         }),
     )
@@ -223,7 +224,7 @@ class HeroSliderAdmin(AuditAdmin):
 
 
 @admin.register(StaticPage)
-class StaticPageAdmin(AuditAdmin):
+class StaticPageAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "STATIC_PAGE"
 
     list_display = (
@@ -241,8 +242,8 @@ class StaticPageAdmin(AuditAdmin):
 
     readonly_fields = (
         "slug",
-        "created_date",
-        "updated_date",
+        "jalali_created_date",
+        "jalali_updated_date",
     )
 
     fieldsets = (
@@ -260,8 +261,8 @@ class StaticPageAdmin(AuditAdmin):
         }),
         ("تاریخ‌ها", {
             "fields": (
-                "created_date",
-                "updated_date",
+                "jalali_created_date",
+                "jalali_updated_date",
             )
         }),
     )
@@ -302,7 +303,7 @@ class StaticPageAdmin(AuditAdmin):
 
 
 @admin.register(FAQ)
-class FAQAdmin(AuditAdmin):
+class FAQAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "FAQ"
 
     list_display = (
@@ -324,8 +325,8 @@ class FAQAdmin(AuditAdmin):
     )
 
     readonly_fields = (
-        "created_date",
-        "updated_date",
+        "jalali_created_date",
+        "jalali_updated_date",
     )
 
     fieldsets = (
@@ -343,8 +344,8 @@ class FAQAdmin(AuditAdmin):
         }),
         ("تاریخ‌ها", {
             "fields": (
-                "created_date",
-                "updated_date",
+                "jalali_created_date",
+                "jalali_updated_date",
             )
         }),
     )
@@ -386,7 +387,7 @@ class FAQAdmin(AuditAdmin):
 
 
 @admin.register(SocialMedia)
-class SocialMediaAdmin(AuditAdmin):
+class SocialMediaAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "SOCIAL_MEDIA"
 
     list_display = (
@@ -409,8 +410,8 @@ class SocialMediaAdmin(AuditAdmin):
     )
 
     readonly_fields = (
-        "created_date",
-        "updated_date",
+        "jalali_created_date",
+        "jalali_updated_date",
     )
 
     fieldsets = (
@@ -429,8 +430,8 @@ class SocialMediaAdmin(AuditAdmin):
         }),
         ("تاریخ‌ها", {
             "fields": (
-                "created_date",
-                "updated_date",
+                "jalali_created_date",
+                "jalali_updated_date",
             )
         }),
     )

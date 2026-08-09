@@ -6,6 +6,7 @@ from .models import SMSLog, SMSLogItem
 from .forms import SmsForm
 from .tasks import send_bulk_sms
 from common.admin.audit import AuditAdmin
+from common.admin.mixins import JalaliDateAdminMixin
 
 User = get_user_model()
 
@@ -30,11 +31,11 @@ class SMSLogItemInline(admin.TabularInline):
 
 
 @admin.register(SMSLog)
-class SMSLogAdmin(AuditAdmin):
+class SMSLogAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "SMS_LOG"
 
     list_display = ("id", "sender", "recipients_count",
-                    "success_count", "failed_count", "created_date")
+                    "success_count", "failed_count", "jalali_created_date")
     inlines = (SMSLogItemInline,)
     search_fields = ("message", "sender__email")
     ordering = ("-created_date",)
@@ -45,13 +46,13 @@ class SMSLogAdmin(AuditAdmin):
     # تعیین اینکه چه فیلدهایی در صفحه افزودن و چه فیلدهایی در صفحه جزییات نمایش داده شوند
     def get_fields(self, request, obj=None):
         if obj:  # صفحه جزییات لاگ‌های قبلی
-            return ("sender", "message", "recipients_count", "success_count", "failed_count", "created_date")
+            return ("sender", "message", "recipients_count", "success_count", "failed_count", "jalali_created_date")
         # صفحه فرم ارسال پیامک جدید
         return ("message", "send_to_all", "send_to_active", "send_to_staff", "send_to_superusers", "phone", "email")
 
     def get_readonly_fields(self, request, obj=None):
         if obj:  # در صفحه جزییات همه فیلدها فقط خواندنی باشند
-            return ("sender", "message", "recipients_count", "success_count", "failed_count", "created_date")
+            return ("sender", "message", "recipients_count", "success_count", "failed_count", "jalali_created_date")
         return ()
 
     def get_form(self, request, obj=None, change=False, **kwargs):

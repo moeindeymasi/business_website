@@ -4,12 +4,11 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django.http import HttpResponseRedirect
 from common.admin.audit import AuditAdmin
+from common.admin.mixins import JalaliDateAdminMixin
 
 
-# @admin.register(ProductCategory)
-# class ProductCategoryAdmin(admin.ModelAdmin):
 @admin.register(ProductCategory)
-class ProductCategoryAdmin(AuditAdmin):
+class ProductCategoryAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "PRODUCT_CATEGORY"
 
     list_display = (
@@ -27,8 +26,8 @@ class ProductCategoryAdmin(AuditAdmin):
 
     readonly_fields = (
         'slug',
-        'created_date',
-        'updated_date',
+        'jalali_created_date',
+        'jalali_updated_date',
     )
 
     fieldsets = (
@@ -40,8 +39,8 @@ class ProductCategoryAdmin(AuditAdmin):
         }),
         ('تاریخ ها', {
             'fields': (
-                'created_date',
-                'updated_date',
+                'jalali_created_date',
+                'jalali_updated_date',
             )
         }),
     )
@@ -115,7 +114,7 @@ class ProductImageInline(admin.TabularInline):
 
 
 @admin.register(Product)
-class ProductAdmin(AuditAdmin):
+class ProductAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "PRODUCT"
 
     list_display = (
@@ -123,7 +122,7 @@ class ProductAdmin(AuditAdmin):
         'title',
         "image_preview",
         'is_active',
-        'created_date',
+        'jalali_created_date',
     )
     search_fields = (
         'title',
@@ -143,8 +142,8 @@ class ProductAdmin(AuditAdmin):
 
     readonly_fields = (
         'slug',
-        'created_date',
-        'updated_date',
+        'jalali_created_date',
+        'jalali_updated_date',
         "image_preview",
         "large_image_preview",
         # 'add_image_button',
@@ -172,8 +171,8 @@ class ProductAdmin(AuditAdmin):
         }),
         ('تاریخ ها', {
             'fields': (
-                'created_date',
-                'updated_date',
+                'jalali_created_date',
+                'jalali_updated_date',
             )
         }),
         # ("Navigation", {
@@ -199,6 +198,7 @@ class ProductAdmin(AuditAdmin):
     #     )
 
     # فیلد ها موقع add
+
     def get_fieldsets(self, request, obj=None):
         if obj is None:  # صفحه Add
             return (
@@ -283,7 +283,7 @@ class ProductAdmin(AuditAdmin):
 
 
 @admin.register(ProductImage)
-class ProductImageAdmin(AuditAdmin):
+class ProductImageAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "PRODUCT_IMAGE"
 
     list_display = (
@@ -291,7 +291,7 @@ class ProductImageAdmin(AuditAdmin):
         'product',
         'alt',
         'is_primary',
-        'created_date',
+        'jalali_created_date',
     )
     search_fields = (
         'alt',
@@ -303,8 +303,8 @@ class ProductImageAdmin(AuditAdmin):
         'is_primary',
     )
     readonly_fields = (
-        'created_date',
-        'updated_date',
+        'jalali_created_date',
+        'jalali_updated_date',
         'back_to_product',
     )
 
@@ -319,8 +319,8 @@ class ProductImageAdmin(AuditAdmin):
         }),
         ('تاریخ ها', {
             'fields': (
-                'created_date',
-                'updated_date',
+                'jalali_created_date',
+                'jalali_updated_date',
             )
         }),
         ("لینک ها", {

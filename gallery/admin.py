@@ -2,10 +2,11 @@ from django.contrib import admin
 from .models import GalleryCategory, GalleryImage
 from django.utils.html import format_html
 from common.admin.audit import AuditAdmin
+from common.admin.mixins import JalaliDateAdminMixin
 
 
 @admin.register(GalleryCategory)
-class GalleryCategoryAdmin(AuditAdmin):
+class GalleryCategoryAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "GALLERY_CATEGORY"
 
     list_display = (
@@ -23,8 +24,8 @@ class GalleryCategoryAdmin(AuditAdmin):
 
     readonly_fields = (
         'slug',
-        'created_date',
-        'updated_date',
+        'jalali_created_date',
+        'jalali_updated_date',
     )
 
     fieldsets = (
@@ -36,8 +37,8 @@ class GalleryCategoryAdmin(AuditAdmin):
         }),
         ('تاریخ ها', {
             'fields': (
-                'created_date',
-                'updated_date',
+                'jalali_created_date',
+                'jalali_updated_date',
             )
         }),
     )
@@ -72,7 +73,7 @@ class GalleryCategoryAdmin(AuditAdmin):
 
 
 @admin.register(GalleryImage)
-class GalleryImageAdmin(AuditAdmin):
+class GalleryImageAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "GALLERY_IMAGE"
 
     list_display = (
@@ -80,7 +81,7 @@ class GalleryImageAdmin(AuditAdmin):
         'alt',
         'image_preview',
         'is_active',
-        'created_date',
+        'jalali_created_date',
     )
     search_fields = (
         'alt',
@@ -93,8 +94,8 @@ class GalleryImageAdmin(AuditAdmin):
         'categories',
     )
     readonly_fields = (
-        'created_date',
-        'updated_date',
+        'jalali_created_date',
+        'jalali_updated_date',
         'image_preview',
         'large_image_preview',
     )
@@ -115,8 +116,8 @@ class GalleryImageAdmin(AuditAdmin):
         }),
         ('تاریخ ها', {
             'fields': (
-                'created_date',
-                'updated_date',
+                'jalali_created_date',
+                'jalali_updated_date',
             )
         }),
     )

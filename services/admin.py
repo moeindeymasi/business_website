@@ -4,10 +4,11 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django.http import HttpResponseRedirect
 from common.admin.audit import AuditAdmin
+from common.admin.mixins import JalaliDateAdminMixin
 
 
 @admin.register(ServiceCategory)
-class ServiceCategoryAdmin(AuditAdmin):
+class ServiceCategoryAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "SERVICE_CATEGORY"
 
     list_display = (
@@ -25,8 +26,8 @@ class ServiceCategoryAdmin(AuditAdmin):
 
     readonly_fields = (
         'slug',
-        'created_date',
-        'updated_date',
+        'jalali_created_date',
+        'jalali_updated_date',
     )
 
     fieldsets = (
@@ -38,8 +39,8 @@ class ServiceCategoryAdmin(AuditAdmin):
         }),
         ('تاریخ ها', {
             'fields': (
-                'created_date',
-                'updated_date',
+                'jalali_created_date',
+                'jalali_updated_date',
             )
         }),
     )
@@ -113,7 +114,7 @@ class ServiceImageInline(admin.TabularInline):
 
 
 @admin.register(Service)
-class ServiceAdmin(AuditAdmin):
+class ServiceAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "SERVICE"
 
     list_display = (
@@ -121,7 +122,7 @@ class ServiceAdmin(AuditAdmin):
         'title',
         "image_preview",
         'is_active',
-        'created_date',
+        'jalali_created_date',
     )
     search_fields = (
         'title',
@@ -141,8 +142,8 @@ class ServiceAdmin(AuditAdmin):
 
     readonly_fields = (
         'slug',
-        'created_date',
-        'updated_date',
+        'jalali_created_date',
+        'jalali_updated_date',
         "image_preview",
         "large_image_preview",
         # 'add_image_button',
@@ -170,8 +171,8 @@ class ServiceAdmin(AuditAdmin):
         }),
         ('تاریخ ها', {
             'fields': (
-                'created_date',
-                'updated_date',
+                'jalali_created_date',
+                'jalali_updated_date',
             )
         }),
         # ("Navigation", {
@@ -264,7 +265,7 @@ class ServiceAdmin(AuditAdmin):
 
 
 @admin.register(ServiceImage)
-class ServiceImageAdmin(AuditAdmin):
+class ServiceImageAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "SERVICE_IMAGE"
 
     list_display = (
@@ -272,7 +273,7 @@ class ServiceImageAdmin(AuditAdmin):
         'service',
         'alt',
         'is_primary',
-        'created_date',
+        'jalali_created_date',
     )
     search_fields = (
         'alt',
@@ -284,8 +285,8 @@ class ServiceImageAdmin(AuditAdmin):
         'is_primary',
     )
     readonly_fields = (
-        'created_date',
-        'updated_date',
+        'jalali_created_date',
+        'jalali_updated_date',
         'back_to_service',
     )
 
@@ -300,8 +301,8 @@ class ServiceImageAdmin(AuditAdmin):
         }),
         ('تاریخ ها', {
             'fields': (
-                'created_date',
-                'updated_date',
+                'jalali_created_date',
+                'jalali_updated_date',
             )
         }),
         ("لینک ها", {

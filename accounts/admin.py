@@ -11,13 +11,14 @@ from django.shortcuts import get_object_or_404
 from django.contrib import messages
 from django.http import HttpResponseRedirect
 from common.admin.audit import AuditAdmin
+from common.admin.mixins import JalaliDateAdminMixin
 from common.utils.logger import log_admin
 
 User = get_user_model()
 
 
 @admin.register(User)
-class CustomUserAdmin(AuditAdmin, UserAdmin):
+class CustomUserAdmin(JalaliDateAdminMixin, AuditAdmin, UserAdmin):
     object_name = "USER"
     list_display = (
         "id",
@@ -26,7 +27,7 @@ class CustomUserAdmin(AuditAdmin, UserAdmin):
         'is_superuser',
         'is_staff',
         'is_active',
-        'created_date',
+        'jalali_created_date',
     )
     search_fields = (
         'email',
@@ -42,8 +43,8 @@ class CustomUserAdmin(AuditAdmin, UserAdmin):
     readonly_fields = (
         'email',
         'phonenumber',
-        'created_date',
-        'updated_date',
+        'jalali_created_date',
+        'jalali_updated_date',
         'last_login',
         'go_to_profile_button',
         "user_actions",
@@ -72,8 +73,8 @@ class CustomUserAdmin(AuditAdmin, UserAdmin):
         }),
         ('تاریخ ها', {
             'fields': (
-                'created_date',
-                'updated_date',
+                'jalali_created_date',
+                'jalali_updated_date',
                 'last_login',
             )
         }),
@@ -277,7 +278,7 @@ class CustomUserAdmin(AuditAdmin, UserAdmin):
 
 
 @admin.register(Profile)
-class ProfileAdmin(AuditAdmin):
+class ProfileAdmin(JalaliDateAdminMixin, AuditAdmin):
     object_name = "PROFILE"
     list_display = (
         "id",
@@ -285,7 +286,7 @@ class ProfileAdmin(AuditAdmin):
         'large_image_preview',
         'first_name',
         'last_name',
-        'created_date',
+        'jalali_created_date',
     )
     search_fields = (
         'user__email',
@@ -306,8 +307,8 @@ class ProfileAdmin(AuditAdmin):
         'last_name',
         'image',
         'description',
-        'created_date',
-        'updated_date',
+        'jalali_created_date',
+        'jalali_updated_date',
         'go_to_user_button',
         'large_image_preview',
     )
@@ -325,8 +326,8 @@ class ProfileAdmin(AuditAdmin):
         }),
         ('تاریخ ها', {
             'fields': (
-                'created_date',
-                'updated_date',
+                'jalali_created_date',
+                'jalali_updated_date',
             )
         }),
         ("لینک ها", {
