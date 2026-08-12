@@ -738,6 +738,14 @@ X_FRAME_OPTIONS = config(
     default="DENY",
 )
 
+# ============================================================
+# PHONE OTP
+# ============================================================
+
+PHONE_OTP_LENGTH = 6
+PHONE_OTP_EXPIRE_SECONDS = 120
+PHONE_OTP_RESEND_COOLDOWN_SECONDS = 60
+PHONE_OTP_MAX_ATTEMPTS = 5
 
 # ============================================================
 # END OF SETTINGS

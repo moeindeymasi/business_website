@@ -1,14 +1,28 @@
 from rest_framework import serializers
-from .models import Post, Comment
+
+from .models import (
+    Comment,
+    Post,
+)
 
 
-class PostListSerializer(serializers.ModelSerializer):
+# =========================================================
+# Post List
+# =========================================================
+
+class PostListSerializer(
+    serializers.ModelSerializer,
+):
+    author = serializers.StringRelatedField()
+
     url = serializers.SerializerMethodField()
 
     class Meta:
         model = Post
+
         fields = (
             "id",
+            "author",
             "title",
             "slug",
             "image",
@@ -17,17 +31,33 @@ class PostListSerializer(serializers.ModelSerializer):
             "url",
         )
 
-    def get_url(self, obj):
-        request = self.context.get('request')
-        return request.build_absolute_uri(obj.get_absolute_url())
+    def get_url(
+        self,
+        obj,
+    ):
+
+        request = self.context.get(
+            "request"
+        )
+
+        return request.build_absolute_uri(
+            obj.get_absolute_url()
+        )
 
 
-class CommentSerializer(serializers.ModelSerializer):
+# =========================================================
+# Comment List
+# =========================================================
+
+class PostCommentListSerializer(
+    serializers.ModelSerializer,
+):
 
     author = serializers.StringRelatedField()
 
     class Meta:
         model = Comment
+
         fields = (
             "id",
             "author",
@@ -35,37 +65,40 @@ class CommentSerializer(serializers.ModelSerializer):
             "created_date",
         )
 
+# =========================================================
+# Post Detail
+# =========================================================
 
-class PostDetailSerializer(serializers.ModelSerializer):
 
-    comments = serializers.SerializerMethodField()
+class PostDetailSerializer(
+    serializers.ModelSerializer,
+):
 
     class Meta:
+
         model = Post
+
         fields = (
             "id",
             "title",
             "image",
+            "categories",
             "content",
             "published_date",
-            "comments",
         )
 
-    def get_comments(self, obj):
-        comments = obj.comments.filter(
-            status="approved"
-        )
 
-        return CommentSerializer(
-            comments,
-            many=True
-        ).data
+# =========================================================
+# Comment Create
+# =========================================================
 
-
-class CommentCreateSerializer(serializers.ModelSerializer):
+class CommentCreateSerializer(
+    serializers.ModelSerializer,
+):
 
     class Meta:
         model = Comment
+
         fields = (
             "content",
         )

@@ -4,17 +4,61 @@ from rest_framework_extensions.key_constructor.constructors import (
 )
 
 
-class ServiceListKeyConstructor(DefaultListKeyConstructor):
-    prefix = "service_list"
+# =========================================================
+# Service List Cache Key
+# =========================================================
 
-    def prepare_key(self, key_dict):
-        key = super().prepare_key(key_dict)
-        return f"{self.prefix}:{key}"
+class ServiceListKeyConstructor(
+    DefaultListKeyConstructor,
+):
+
+    prefix = (
+        "service_list"
+    )
+
+    # =====================================================
+    # Prepare Key
+    # =====================================================
+
+    def prepare_key(
+        self,
+        key_dict,
+    ):
+
+        key = super().prepare_key(
+            key_dict,
+        )
+
+        return (
+            f"{self.prefix}:{key}"
+        )
 
 
-class ServiceDetailKeyConstructor(DefaultObjectKeyConstructor):
-    prefix = "service_detail"
+# =========================================================
+# Service Detail Cache Key
+# =========================================================
 
-    def prepare_key(self, key_dict):
-        key = super().prepare_key(key_dict)
-        return f"{self.prefix}:{key}"
+class ServiceDetailKeyConstructor(
+    DefaultObjectKeyConstructor,
+):
+
+    prefix = (
+        "service_detail"
+    )
+
+    # =====================================================
+    # Prepare Key
+    # =====================================================
+
+    def prepare_key(
+        self,
+        key_dict,
+    ):
+
+        key = super().prepare_key(
+            key_dict,
+        )
+
+        return (
+            f"{self.prefix}:{key}"
+        )

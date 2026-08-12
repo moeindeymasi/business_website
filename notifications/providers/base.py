@@ -1,16 +1,40 @@
-import traceback
-from django.conf import settings
+from django.conf import (
+    settings,
+)
 
+import traceback
+
+
+# =========================================================
+# Base SMS Provider
+# =========================================================
 
 class BaseSMSProvider:
 
-    def send(self, phone, message):
+    # =====================================================
+    # Send
+    # =====================================================
+
+    def send(
+        self,
+        phone,
+        message,
+    ):
+
         raise NotImplementedError
 
-    # مشخص کردن ارور هر SMSLogItem
-    def _error_response(self, exception, default_message):
+    # =====================================================
+    # Error Response
+    # =====================================================
+
+    def _error_response(
+        self,
+        exception,
+        default_message,
+    ):
 
         if settings.SHOW_SMS_PROVIDER_ERRORS:
+
             traceback.print_exc()
 
             return {

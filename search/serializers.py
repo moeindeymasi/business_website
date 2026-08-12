@@ -1,9 +1,17 @@
 from rest_framework import serializers
 
 
-class SearchQuerySerializer(serializers.Serializer):
+# =========================================================
+# Search Query
+# =========================================================
 
-    q = serializers.CharField(required=False)
+class SearchQuerySerializer(
+    serializers.Serializer,
+):
+
+    q = serializers.CharField(
+        required=False,
+    )
 
     type = serializers.ChoiceField(
         choices=[

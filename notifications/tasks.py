@@ -1,22 +1,70 @@
-from celery import shared_task
-from .models import SMSLog, SMSLogItem
-from .services import SmsService
-from django.db.models import F
-from common.utils.logger import log_celery
+from celery import (
+    shared_task,
+)
+
+from django.db.models import (
+    F,
+)
+
+from common.utils.logger import (
+    log_celery,
+)
+
+from .models import (
+    SMSLog,
+    SMSLogItem,
+)
+
+from .services import (
+    SmsService,
+)
 
 
-def mask_phone(phone):
+# =========================================================
+# Phone Mask
+# =========================================================
+
+def mask_phone(
+    phone,
+):
+
     if len(phone) < 7:
+
         return phone
-    return f"{phone[:4]}*****{phone[-2:]}"
+
+    return (
+        f"{phone[:4]}"
+        f"*****"
+        f"{phone[-2:]}"
+    )
 
 
-@shared_task(rate_limit="30/s")
-def send_single_sms(item_id, correlation_id=None):
+# =========================================================
+# Send Single SMS
+# =========================================================
+
+@shared_task(
+    rate_limit="30/s",
+)
+def send_single_sms(
+    item_id,
+    correlation_id=None,
+):
 
     try:
-        item = SMSLogItem.objects.select_related("log").get(pk=item_id)
+
+        item = (
+            SMSLogItem.objects
+            .select_related(
+                "log",
+            )
+            .get(
+                pk=item_id,
+            )
+        )
+
     except SMSLogItem.DoesNotExist:
+
         log_celery(
             event="SMS_ITEM_NOT_FOUND",
             task="send_single_sms",
@@ -27,40 +75,62 @@ def send_single_sms(item_id, correlation_id=None):
 
         return
 
-    # log_celery(
-    #     event="SMS_TASK_STARTED",
-    #     task="send_single_sms",
-    #     item_id=item.id,
-    #     phone=mask_phone(item.phone),
-    #     correlation_id=correlation_id,
-    # )
-
     log = item.log
 
-    # اگر قبلاً ارسال شده باشد
-    if item.success or item.provider_message_id or item.error:
+    # =====================================================
+    # Already Sent
+    # =====================================================
+
+    if (
+        item.success
+        or item.provider_message_id
+        or item.error
+    ):
+
         log_celery(
             event="SMS_ALREADY_SENT",
             task="send_single_sms",
             level="warning",
             item_id=item.id,
-            phone=mask_phone(item.phone),
+            phone=mask_phone(
+                item.phone
+            ),
             correlation_id=correlation_id,
         )
+
         return
 
-    # اعتبارسنجی شماره
-    if not SmsService.is_valid_phone(item.phone):
+    # =====================================================
+    # Phone Validation
+    # =====================================================
+
+    if not SmsService.is_valid_phone(
+        item.phone
+    ):
+
         item.success = False
-        item.error = "شماره موبایل معتبر نیست."
 
-        item.save(update_fields=[
-            "success",
-            "error",
-        ])
+        item.error = (
+            "شماره موبایل معتبر نیست."
+        )
 
-        SMSLog.objects.filter(pk=log.pk).update(
-            failed_count=F("failed_count") + 1
+        item.save(
+            update_fields=[
+                "success",
+                "error",
+            ],
+        )
+
+        (
+            SMSLog.objects
+            .filter(
+                pk=log.pk,
+            )
+            .update(
+                failed_count=(
+                    F("failed_count") + 1
+                )
+            )
         )
 
         log_celery(
@@ -68,23 +138,41 @@ def send_single_sms(item_id, correlation_id=None):
             task="send_single_sms",
             level="warning",
             item_id=item.id,
-            phone=mask_phone(item.phone),
+            phone=mask_phone(
+                item.phone
+            ),
             correlation_id=correlation_id,
         )
 
         return
 
+    # =====================================================
+    # Send SMS
+    # =====================================================
+
     try:
+
         result = SmsService.send(
             item.phone,
             log.message,
         )
 
-        item.success = result["success"]
-        item.provider_message_id = result["provider_message_id"]
-        item.error = result["error"]
+        item.success = result[
+            "success"
+        ]
+
+        item.provider_message_id = (
+            result[
+                "provider_message_id"
+            ]
+        )
+
+        item.error = result[
+            "error"
+        ]
 
     except Exception as exc:
+
         log_celery(
             event="SMS_SEND_FAILED",
             task="send_single_sms",
@@ -95,58 +183,100 @@ def send_single_sms(item_id, correlation_id=None):
         )
 
         item.success = False
+
         item.error = str(exc)
 
-    item.save(update_fields=[
-        "success",
-        "provider_message_id",
-        "error",
-    ])
+    item.save(
+        update_fields=[
+            "success",
+            "provider_message_id",
+            "error",
+        ],
+    )
+
+    # =====================================================
+    # Result
+    # =====================================================
 
     if item.success:
-        SMSLog.objects.filter(pk=log.pk).update(
-            success_count=F("success_count") + 1
+
+        (
+            SMSLog.objects
+            .filter(
+                pk=log.pk,
+            )
+            .update(
+                success_count=(
+                    F("success_count") + 1
+                )
+            )
         )
+
         log_celery(
             event="SMS_SENT",
             task="send_single_sms",
             item_id=item.id,
-            phone=mask_phone(item.phone),
-            provider_message_id=item.provider_message_id,
+            phone=mask_phone(
+                item.phone
+            ),
+            provider_message_id=(
+                item.provider_message_id
+            ),
             correlation_id=correlation_id,
         )
+
     else:
-        SMSLog.objects.filter(pk=log.pk).update(
-            failed_count=F("failed_count") + 1
+
+        (
+            SMSLog.objects
+            .filter(
+                pk=log.pk,
+            )
+            .update(
+                failed_count=(
+                    F("failed_count") + 1
+                )
+            )
         )
+
         log_celery(
             event="SMS_PROVIDER_REJECTED",
             task="send_single_sms",
             level="warning",
             item_id=item.id,
-            phone=mask_phone(item.phone),
+            phone=mask_phone(
+                item.phone
+            ),
             error=item.error,
             correlation_id=correlation_id,
         )
 
-    # log_celery(
-    #     event="SMS_TASK_FINISHED",
-    #     task="send_single_sms",
-    #     item_id=item.id,
-    #     success=item.success,
-    #     correlation_id=correlation_id,
-    # )
 
+# =========================================================
+# Send Bulk SMS
+# =========================================================
 
 @shared_task
-def send_bulk_sms(log_id, correlation_id=None):
+def send_bulk_sms(
+    log_id,
+    correlation_id=None,
+):
     """
-    فقط تمام پیام‌ها را در صف Celery قرار می‌دهد.
+    فقط تمام پیام‌ها را
+    در صف Celery قرار می‌دهد.
     """
 
     try:
-        log = SMSLog.objects.get(pk=log_id)
+
+        log = (
+            SMSLog.objects
+            .get(
+                pk=log_id,
+            )
+        )
+
     except SMSLog.DoesNotExist:
+
         log_celery(
             event="BULK_SMS_NOT_FOUND",
             task="send_bulk_sms",
@@ -165,7 +295,12 @@ def send_bulk_sms(log_id, correlation_id=None):
         correlation_id=correlation_id,
     )
 
+    # =====================================================
+    # Queue Items
+    # =====================================================
+
     for item in log.items.all():
+
         send_single_sms.delay(
             item.id,
             correlation_id=correlation_id,

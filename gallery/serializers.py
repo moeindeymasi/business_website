@@ -1,11 +1,22 @@
+from .models import (
+    GalleryCategory,
+    GalleryImage,
+)
 from rest_framework import serializers
-from .models import GalleryCategory, GalleryImage
 
 
-class GalleryCategorySerializer(serializers.ModelSerializer):
+# =========================================================
+# Gallery Category
+# =========================================================
+
+class GalleryCategorySerializer(
+    serializers.ModelSerializer,
+):
 
     class Meta:
+
         model = GalleryCategory
+
         fields = [
             "id",
             "name",
@@ -13,11 +24,22 @@ class GalleryCategorySerializer(serializers.ModelSerializer):
         ]
 
 
-class GalleryImageSerializer(serializers.ModelSerializer):
-    categories = GalleryCategorySerializer(many=True)
+# =========================================================
+# Gallery Image
+# =========================================================
+
+class GalleryImageSerializer(
+    serializers.ModelSerializer,
+):
+
+    categories = GalleryCategorySerializer(
+        many=True,
+    )
 
     class Meta:
+
         model = GalleryImage
+
         fields = [
             "id",
             "image",

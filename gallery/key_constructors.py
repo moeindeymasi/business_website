@@ -4,9 +4,31 @@ from rest_framework_extensions.key_constructor.constructors import (
 )
 
 
-class GalleryListKeyConstructor(DefaultListKeyConstructor):
-    prefix = "gallery_image_list"
+# =========================================================
+# Gallery List Cache Key
+# =========================================================
 
-    def prepare_key(self, key_dict):
-        key = super().prepare_key(key_dict)
-        return f"{self.prefix}:{key}"
+class GalleryListKeyConstructor(
+    DefaultListKeyConstructor,
+):
+
+    prefix = (
+        "gallery_image_list"
+    )
+
+    # =====================================================
+    # Prepare Key
+    # =====================================================
+
+    def prepare_key(
+        self,
+        key_dict,
+    ):
+
+        key = super().prepare_key(
+            key_dict,
+        )
+
+        return (
+            f"{self.prefix}:{key}"
+        )

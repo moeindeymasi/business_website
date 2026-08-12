@@ -1,0 +1,19 @@
+INFO | 2026-08-09 15:54:09,528 | api | logger:197 | 
+EVENT:
+REQUEST
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/ckeditor5/image_upload/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "user": {
+        "id": 1,
+        "email": "moeindeymasi@gmail.com"
+    },
+    "status": 200,
+    "duration": "0.055s",
+    "correlation_id": "3999ea96-e0d8-45cb-8f4d-b99963dd1a60"
+}
+

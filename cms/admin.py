@@ -1,19 +1,42 @@
-from django.contrib import admin
-from .models import SiteSetting, HeroSlider, StaticPage, FAQ, SocialMedia
-from django.utils.html import format_html
-from common.admin.audit import AuditAdmin
+from .models import (
+    FAQ,
+    HeroSlider,
+    SiteSetting,
+    SocialMedia,
+    StaticPage,
+)
 from common.admin.mixins import JalaliDateAdminMixin
+from common.admin.audit import AuditAdmin
+from django.utils.html import format_html
+from django.contrib import admin
+
+
+# =========================================================
+# Admin Site
+# =========================================================
 
 admin.site.site_header = "پنل مدیریت فروشگاه"
 admin.site.site_title = "مدیریت فروشگاه"
 admin.site.index_title = "به پنل مدیریت خوش آمدید"
 
 
+# =========================================================
+# Site Setting
+# =========================================================
+
 @admin.register(SiteSetting)
-class SiteSettingAdmin(JalaliDateAdminMixin, AuditAdmin):
+class SiteSettingAdmin(
+    JalaliDateAdminMixin,
+    AuditAdmin,
+):
+
     object_name = "SITE_SETTINGS"
 
-    list_display = ("site_name", "phone", "email")
+    list_display = (
+        "site_name",
+        "phone",
+        "email",
+    )
 
     readonly_fields = (
         "jalali_created_date",
@@ -21,85 +44,156 @@ class SiteSettingAdmin(JalaliDateAdminMixin, AuditAdmin):
     )
 
     fieldsets = (
-        ("اطلاعات سایت", {
-            "fields": (
-                "site_name",
-                "logo",
-                "favicon",
-            )
-        }),
-        ("اطلاعات تماس", {
-            "fields": (
-                "phone",
-                "email",
-                "address",
-            )
-        }),
-        ("SEO", {
-            "fields": (
-                "seo_title",
-                "seo_description",
-            )
-        }),
-        ("تاریخ‌ها", {
-            "fields": (
-                "jalali_created_date",
-                "jalali_updated_date",
-            )
-        }),
+        (
+            "اطلاعات سایت",
+            {
+                "fields": (
+                    "site_name",
+                    "logo",
+                    "favicon",
+                )
+            },
+        ),
+        (
+            "اطلاعات تماس",
+            {
+                "fields": (
+                    "phone",
+                    "email",
+                    "address",
+                )
+            },
+        ),
+        (
+            "SEO",
+            {
+                "fields": (
+                    "seo_title",
+                    "seo_description",
+                )
+            },
+        ),
+        (
+            "تاریخ‌ها",
+            {
+                "fields": (
+                    "jalali_created_date",
+                    "jalali_updated_date",
+                )
+            },
+        ),
     )
 
-    # فیلد ها موقع add
-    def get_fieldsets(self, request, obj=None):
-        if obj is None:  # صفحه Add
+    # =====================================================
+    # Add Form
+    # =====================================================
+
+    def get_fieldsets(
+        self,
+        request,
+        obj=None,
+    ):
+
+        if obj is None:
+
             return (
-                ("اطلاعات سایت", {
-                    "fields": (
-                        "site_name",
-                        "logo",
-                        "favicon",
-                    )
-                }),
-                ("اطلاعات تماس", {
-                    "fields": (
-                        "phone",
-                        "email",
-                        "address",
-                    )
-                }),
-                ("SEO", {
-                    "fields": (
-                        "seo_title",
-                        "seo_description",
-                    )
-                }),
+                (
+                    "اطلاعات سایت",
+                    {
+                        "fields": (
+                            "site_name",
+                            "logo",
+                            "favicon",
+                        )
+                    },
+                ),
+                (
+                    "اطلاعات تماس",
+                    {
+                        "fields": (
+                            "phone",
+                            "email",
+                            "address",
+                        )
+                    },
+                ),
+                (
+                    "SEO",
+                    {
+                        "fields": (
+                            "seo_title",
+                            "seo_description",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(request, obj)
+        return super().get_fieldsets(
+            request,
+            obj,
+        )
 
-    def has_add_permission(self, request):
-        return (not SiteSetting.objects.exists() and request.user.is_superuser)
+    # =====================================================
+    # Permissions
+    # =====================================================
 
-    def has_delete_permission(self, request, obj=None):
+    def has_add_permission(
+        self,
+        request,
+    ):
+
+        return (
+            not SiteSetting.objects.exists()
+            and request.user.is_superuser
+        )
+
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_change_permission(self, request, obj=None):
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_view_permission(self, request, obj=None):
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_module_permission(self, request):
+    def has_module_permission(
+        self,
+        request,
+    ):
+
         return request.user.is_superuser
 
+
+# =========================================================
+# Hero Slider
+# =========================================================
 
 @admin.register(HeroSlider)
-class HeroSliderAdmin(JalaliDateAdminMixin, AuditAdmin):
+class HeroSliderAdmin(
+    JalaliDateAdminMixin,
+    AuditAdmin,
+):
+
     object_name = "HERO_SLIDER"
 
     list_display = (
         "title",
-        'image_preview',
+        "image_preview",
         "order",
         "is_active",
     )
@@ -119,112 +213,204 @@ class HeroSliderAdmin(JalaliDateAdminMixin, AuditAdmin):
     readonly_fields = (
         "jalali_created_date",
         "jalali_updated_date",
-        'image_preview',
-        'large_image_preview',
+        "image_preview",
+        "large_image_preview",
     )
 
     fieldsets = (
-        ("اطلاعات اسلایدر", {
-            "fields": (
-                'large_image_preview',
-                "title",
-                "subtitle",
-                "image",
-                "alt",
-            )
-        }),
-        ("دکمه", {
-            "fields": (
-                "button_text",
-                "button_url",
-            )
-        }),
-        ("تنظیمات", {
-            "fields": (
-                "order",
-                "is_active",
-            )
-        }),
-        ("تاریخ‌ها", {
-            "fields": (
-                "jalali_created_date",
-                "jalali_updated_date",
-            )
-        }),
+        (
+            "اطلاعات اسلایدر",
+            {
+                "fields": (
+                    "large_image_preview",
+                    "title",
+                    "subtitle",
+                    "image",
+                    "alt",
+                )
+            },
+        ),
+        (
+            "دکمه",
+            {
+                "fields": (
+                    "button_text",
+                    "button_url",
+                )
+            },
+        ),
+        (
+            "تنظیمات",
+            {
+                "fields": (
+                    "order",
+                    "is_active",
+                )
+            },
+        ),
+        (
+            "تاریخ‌ها",
+            {
+                "fields": (
+                    "jalali_created_date",
+                    "jalali_updated_date",
+                )
+            },
+        ),
     )
 
-    @admin.display(description="عکس")
-    def image_preview(self, obj):
+    # =====================================================
+    # Image Preview
+    # =====================================================
+
+    @admin.display(
+        description="عکس",
+    )
+    def image_preview(
+        self,
+        obj,
+    ):
+
         if obj.image:
+
             return format_html(
                 '<img src="{}" width="80">',
-                obj.image.url
+                obj.image.url,
             )
+
         return "-"
 
-    @admin.display(description="پیش نمایش")
-    def large_image_preview(self, obj):
+    @admin.display(
+        description="پیش نمایش",
+    )
+    def large_image_preview(
+        self,
+        obj,
+    ):
+
         image = obj.image
 
         if not image:
             return "-"
 
         return format_html(
-            '''
+            """
             <a href="{0}" target="_blank">
-                <img src="{0}" width="240"
-                    style="border:1px solid #ddd;border-radius:8px;">
+                <img
+                    src="{0}"
+                    width="240"
+                    style="
+                        border:1px solid #ddd;
+                        border-radius:8px;
+                    "
+                >
             </a>
-            ''',
+            """,
             image.url,
         )
 
-    # فیلد ها موقع add
-    def get_fieldsets(self, request, obj=None):
-        if obj is None:  # صفحه Add
+    # =====================================================
+    # Add Form
+    # =====================================================
+
+    def get_fieldsets(
+        self,
+        request,
+        obj=None,
+    ):
+
+        if obj is None:
+
             return (
-                ("اطلاعات اسلایدر", {
-                    "fields": (
-                        "title",
-                        "subtitle",
-                        "image",
-                        "alt",
-                    )
-                }),
-                ("دکمه", {
-                    "fields": (
-                        "button_text",
-                        "button_url",
-                    )
-                }),
-                ("تنظیمات", {
-                    "fields": (
-                        "order",
-                        "is_active",
-                    )
-                }),
+                (
+                    "اطلاعات اسلایدر",
+                    {
+                        "fields": (
+                            "title",
+                            "subtitle",
+                            "image",
+                            "alt",
+                        )
+                    },
+                ),
+                (
+                    "دکمه",
+                    {
+                        "fields": (
+                            "button_text",
+                            "button_url",
+                        )
+                    },
+                ),
+                (
+                    "تنظیمات",
+                    {
+                        "fields": (
+                            "order",
+                            "is_active",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(request, obj)
+        return super().get_fieldsets(
+            request,
+            obj,
+        )
 
-    def has_add_permission(self, request):
+    # =====================================================
+    # Permissions
+    # =====================================================
+
+    def has_add_permission(
+        self,
+        request,
+    ):
+
         return request.user.is_superuser
 
-    def has_delete_permission(self, request, obj=None):
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_change_permission(self, request, obj=None):
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_view_permission(self, request, obj=None):
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_module_permission(self, request):
+    def has_module_permission(
+        self,
+        request,
+    ):
+
         return request.user.is_superuser
 
+
+# =========================================================
+# Static Page
+# =========================================================
 
 @admin.register(StaticPage)
-class StaticPageAdmin(JalaliDateAdminMixin, AuditAdmin):
+class StaticPageAdmin(
+    JalaliDateAdminMixin,
+    AuditAdmin,
+):
+
     object_name = "STATIC_PAGE"
 
     list_display = (
@@ -247,63 +433,125 @@ class StaticPageAdmin(JalaliDateAdminMixin, AuditAdmin):
     )
 
     fieldsets = (
-        ("اطلاعات صفحه", {
-            "fields": (
-                "title",
-                "slug",
-                "content",
-            )
-        }),
-        ("تنظیمات", {
-            "fields": (
-                "is_active",
-            )
-        }),
-        ("تاریخ‌ها", {
-            "fields": (
-                "jalali_created_date",
-                "jalali_updated_date",
-            )
-        }),
+        (
+            "اطلاعات صفحه",
+            {
+                "fields": (
+                    "title",
+                    "slug",
+                    "content",
+                )
+            },
+        ),
+        (
+            "تنظیمات",
+            {
+                "fields": (
+                    "is_active",
+                )
+            },
+        ),
+        (
+            "تاریخ‌ها",
+            {
+                "fields": (
+                    "jalali_created_date",
+                    "jalali_updated_date",
+                )
+            },
+        ),
     )
 
-    # فیلد ها موقع add
-    def get_fieldsets(self, request, obj=None):
-        if obj is None:  # صفحه Add
+    # =====================================================
+    # Add Form
+    # =====================================================
+
+    def get_fieldsets(
+        self,
+        request,
+        obj=None,
+    ):
+
+        if obj is None:
+
             return (
-                ("اطلاعات صفحه", {
-                    "fields": (
-                        "title",
-                        "content",
-                    )
-                }),
-                ("تنظیمات", {
-                    "fields": (
-                        "is_active",
-                    )
-                }),
+                (
+                    "اطلاعات صفحه",
+                    {
+                        "fields": (
+                            "title",
+                            "content",
+                        )
+                    },
+                ),
+                (
+                    "تنظیمات",
+                    {
+                        "fields": (
+                            "is_active",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(request, obj)
+        return super().get_fieldsets(
+            request,
+            obj,
+        )
 
-    def has_add_permission(self, request):
+    # =====================================================
+    # Permissions
+    # =====================================================
+
+    def has_add_permission(
+        self,
+        request,
+    ):
+
         return request.user.is_superuser
 
-    def has_delete_permission(self, request, obj=None):
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_change_permission(self, request, obj=None):
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_view_permission(self, request, obj=None):
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_module_permission(self, request):
+    def has_module_permission(
+        self,
+        request,
+    ):
+
         return request.user.is_superuser
 
+
+# =========================================================
+# FAQ
+# =========================================================
 
 @admin.register(FAQ)
-class FAQAdmin(JalaliDateAdminMixin, AuditAdmin):
+class FAQAdmin(
+    JalaliDateAdminMixin,
+    AuditAdmin,
+):
+
     object_name = "FAQ"
 
     list_display = (
@@ -330,64 +578,126 @@ class FAQAdmin(JalaliDateAdminMixin, AuditAdmin):
     )
 
     fieldsets = (
-        ("سؤال", {
-            "fields": (
-                "question",
-                "answer",
-            )
-        }),
-        ("تنظیمات", {
-            "fields": (
-                "order",
-                "is_active",
-            )
-        }),
-        ("تاریخ‌ها", {
-            "fields": (
-                "jalali_created_date",
-                "jalali_updated_date",
-            )
-        }),
+        (
+            "سؤال",
+            {
+                "fields": (
+                    "question",
+                    "answer",
+                )
+            },
+        ),
+        (
+            "تنظیمات",
+            {
+                "fields": (
+                    "order",
+                    "is_active",
+                )
+            },
+        ),
+        (
+            "تاریخ‌ها",
+            {
+                "fields": (
+                    "jalali_created_date",
+                    "jalali_updated_date",
+                )
+            },
+        ),
     )
 
-    # فیلد ها موقع add
-    def get_fieldsets(self, request, obj=None):
-        if obj is None:  # صفحه Add
+    # =====================================================
+    # Add Form
+    # =====================================================
+
+    def get_fieldsets(
+        self,
+        request,
+        obj=None,
+    ):
+
+        if obj is None:
+
             return (
-                ("سؤال", {
-                    "fields": (
-                        "question",
-                        "answer",
-                    )
-                }),
-                ("تنظیمات", {
-                    "fields": (
-                        "order",
-                        "is_active",
-                    )
-                }),
+                (
+                    "سؤال",
+                    {
+                        "fields": (
+                            "question",
+                            "answer",
+                        )
+                    },
+                ),
+                (
+                    "تنظیمات",
+                    {
+                        "fields": (
+                            "order",
+                            "is_active",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(request, obj)
+        return super().get_fieldsets(
+            request,
+            obj,
+        )
 
-    def has_add_permission(self, request):
+    # =====================================================
+    # Permissions
+    # =====================================================
+
+    def has_add_permission(
+        self,
+        request,
+    ):
+
         return request.user.is_superuser
 
-    def has_delete_permission(self, request, obj=None):
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_change_permission(self, request, obj=None):
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_view_permission(self, request, obj=None):
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_module_permission(self, request):
+    def has_module_permission(
+        self,
+        request,
+    ):
+
         return request.user.is_superuser
 
+
+# =========================================================
+# Social Media
+# =========================================================
 
 @admin.register(SocialMedia)
-class SocialMediaAdmin(JalaliDateAdminMixin, AuditAdmin):
+class SocialMediaAdmin(
+    JalaliDateAdminMixin,
+    AuditAdmin,
+):
+
     object_name = "SOCIAL_MEDIA"
 
     list_display = (
@@ -415,59 +725,113 @@ class SocialMediaAdmin(JalaliDateAdminMixin, AuditAdmin):
     )
 
     fieldsets = (
-        ("شبکه اجتماعی", {
-            "fields": (
-                "platform",
-                "url",
-                "icon",
-            )
-        }),
-        ("تنظیمات", {
-            "fields": (
-                "order",
-                "is_active",
-            )
-        }),
-        ("تاریخ‌ها", {
-            "fields": (
-                "jalali_created_date",
-                "jalali_updated_date",
-            )
-        }),
+        (
+            "شبکه اجتماعی",
+            {
+                "fields": (
+                    "platform",
+                    "url",
+                    "icon",
+                )
+            },
+        ),
+        (
+            "تنظیمات",
+            {
+                "fields": (
+                    "order",
+                    "is_active",
+                )
+            },
+        ),
+        (
+            "تاریخ‌ها",
+            {
+                "fields": (
+                    "jalali_created_date",
+                    "jalali_updated_date",
+                )
+            },
+        ),
     )
 
-    # فیلد ها موقع add
-    def get_fieldsets(self, request, obj=None):
-        if obj is None:  # صفحه Add
+    # =====================================================
+    # Add Form
+    # =====================================================
+
+    def get_fieldsets(
+        self,
+        request,
+        obj=None,
+    ):
+
+        if obj is None:
+
             return (
-                ("شبکه اجتماعی", {
-                    "fields": (
-                        "platform",
-                        "url",
-                        "icon",
-                    )
-                }),
-                ("تنظیمات", {
-                    "fields": (
-                        "order",
-                        "is_active",
-                    )
-                }),
+                (
+                    "شبکه اجتماعی",
+                    {
+                        "fields": (
+                            "platform",
+                            "url",
+                            "icon",
+                        )
+                    },
+                ),
+                (
+                    "تنظیمات",
+                    {
+                        "fields": (
+                            "order",
+                            "is_active",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(request, obj)
+        return super().get_fieldsets(
+            request,
+            obj,
+        )
 
-    def has_add_permission(self, request):
+    # =====================================================
+    # Permissions
+    # =====================================================
+
+    def has_add_permission(
+        self,
+        request,
+    ):
+
         return request.user.is_superuser
 
-    def has_delete_permission(self, request, obj=None):
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_change_permission(self, request, obj=None):
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_view_permission(self, request, obj=None):
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_module_permission(self, request):
+    def has_module_permission(
+        self,
+        request,
+    ):
+
         return request.user.is_superuser

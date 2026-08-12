@@ -1,23 +1,67 @@
-from django.shortcuts import get_object_or_404, render
-from rest_framework.generics import ListCreateAPIView, RetrieveAPIView, CreateAPIView
-from rest_framework.exceptions import ValidationError
-from . import serializers
-from .models import ContactMessage, Ticket, TicketStatus
-from django.contrib.auth import get_user_model
-from rest_framework.permissions import IsAuthenticated
-from . import custom_permissions
-from common.utils.logger import log_communication
-from common.pagination import DefaultNumberPagination, DefaultCursorPagination
-from common.mixins import BaseResponseMixin
+from django.shortcuts import get_object_or_404
+
+from django.contrib.auth import (
+    get_user_model,
+)
+
+from rest_framework.exceptions import (
+    ValidationError,
+)
+
+from rest_framework.generics import (
+    CreateAPIView,
+    ListCreateAPIView,
+    RetrieveAPIView,
+)
+
+from rest_framework.permissions import (
+    IsAuthenticated,
+)
+
+from common.mixins import (
+    BaseResponseMixin,
+)
+
+from common.pagination import (
+    DefaultCursorPagination,
+    DefaultNumberPagination,
+)
+
+from common.utils.logger import (
+    log_communication,
+)
+
+from . import (
+    custom_permissions,
+    serializers,
+)
+
+from .models import (
+    ContactMessage,
+    Ticket,
+    TicketStatus,
+)
+
 
 User = get_user_model()
 
 
-class ContactMessageListCreateAPIView(BaseResponseMixin, ListCreateAPIView):
+# =========================================================
+# Contact Message
+# =========================================================
+
+class ContactMessageListCreateAPIView(
+    BaseResponseMixin,
+    ListCreateAPIView,
+):
 
     success_details = {
-        "GET": ".پیام های کاربران با موفقیت دریافت شدند",
-        "POST": ".پیام کاربر با موفقیت ایجاد شد",
+        "GET": (
+            ".پیام های کاربران با موفقیت دریافت شدند"
+        ),
+        "POST": (
+            ".پیام کاربر با موفقیت ایجاد شد"
+        ),
     }
 
     permission_classes = [
@@ -25,24 +69,53 @@ class ContactMessageListCreateAPIView(BaseResponseMixin, ListCreateAPIView):
         custom_permissions.IsNormalUser,
     ]
 
-    pagination_class = DefaultCursorPagination
+    pagination_class = (
+        DefaultCursorPagination
+    )
+
+    # =====================================================
+    # Queryset
+    # =====================================================
 
     def get_queryset(self):
 
-        user = self.request.user
+        return (
+            ContactMessage.objects
+            .filter(
+                user=self.request.user,
+            )
+            .order_by(
+                "-created_date",
+            )
+        )
 
-        return ContactMessage.objects.filter(
-            user=user
-        ).order_by('-created_date')
+    # =====================================================
+    # Serializer
+    # =====================================================
 
     def get_serializer_class(self):
-        if self.request.method == "GET":
-            return serializers.ContactMessageListSerializer
-        return serializers.ContactMessageCreateSerializer
 
-    def perform_create(self, serializer):
+        if self.request.method == "GET":
+
+            return (
+                serializers.ContactMessageListSerializer
+            )
+
+        return (
+            serializers.ContactMessageCreateSerializer
+        )
+
+    # =====================================================
+    # Create
+    # =====================================================
+
+    def perform_create(
+        self,
+        serializer,
+    ):
+
         contact = serializer.save(
-            user=self.request.user
+            user=self.request.user,
         )
 
         log_communication(
@@ -54,11 +127,22 @@ class ContactMessageListCreateAPIView(BaseResponseMixin, ListCreateAPIView):
         )
 
 
-class TicketListCreateAPIView(BaseResponseMixin, ListCreateAPIView):
+# =========================================================
+# Ticket List / Create
+# =========================================================
+
+class TicketListCreateAPIView(
+    BaseResponseMixin,
+    ListCreateAPIView,
+):
 
     success_details = {
-        "GET": ".تیکت‌ها با موفقیت دریافت شدند",
-        "POST": ".تیکت با موفقیت ایجاد شد",
+        "GET": (
+            ".تیکت‌ها با موفقیت دریافت شدند"
+        ),
+        "POST": (
+            ".تیکت با موفقیت ایجاد شد"
+        ),
     }
 
     permission_classes = [
@@ -66,26 +150,53 @@ class TicketListCreateAPIView(BaseResponseMixin, ListCreateAPIView):
         custom_permissions.IsNormalUser,
     ]
 
-    pagination_class = DefaultCursorPagination
+    pagination_class = (
+        DefaultCursorPagination
+    )
+
+    # =====================================================
+    # Queryset
+    # =====================================================
 
     def get_queryset(self):
 
-        user = self.request.user
-
-        return Ticket.objects.filter(
-            user=user
-        ).order_by(
-            '-created_date',
+        return (
+            Ticket.objects
+            .filter(
+                user=self.request.user,
+            )
+            .order_by(
+                "-created_date",
+            )
         )
 
-    def get_serializer_class(self):
-        if self.request.method == "GET":
-            return serializers.TicketListSerializer
-        return serializers.TicketCreateSerializer
+    # =====================================================
+    # Serializer
+    # =====================================================
 
-    def perform_create(self, serializer):
+    def get_serializer_class(self):
+
+        if self.request.method == "GET":
+
+            return (
+                serializers.TicketListSerializer
+            )
+
+        return (
+            serializers.TicketCreateSerializer
+        )
+
+    # =====================================================
+    # Create
+    # =====================================================
+
+    def perform_create(
+        self,
+        serializer,
+    ):
+
         ticket = serializer.save(
-            user=self.request.user
+            user=self.request.user,
         )
 
         log_communication(
@@ -98,40 +209,81 @@ class TicketListCreateAPIView(BaseResponseMixin, ListCreateAPIView):
         )
 
 
-class TicketDetailAPIView(BaseResponseMixin, RetrieveAPIView):
+# =========================================================
+# Ticket Detail
+# =========================================================
 
-    success_detail = ".تیکت با موفقیت دریافت شد"
+class TicketDetailAPIView(
+    BaseResponseMixin,
+    RetrieveAPIView,
+):
 
-    serializer_class = serializers.TicketDetailSerializer
+    success_detail = (
+        ".تیکت با موفقیت دریافت شد"
+    )
+
+    serializer_class = (
+        serializers.TicketDetailSerializer
+    )
+
     permission_classes = [
         IsAuthenticated,
         custom_permissions.IsNormalUser,
     ]
 
     def get_queryset(self):
-        return Ticket.objects.filter(
-            user=self.request.user
-        ).prefetch_related(
-            "replies"
+
+        return (
+            Ticket.objects
+            .filter(
+                user=self.request.user,
+            )
+            .prefetch_related(
+                "replies",
+            )
         )
 
 
-class TicketReplyCreateAPIView(BaseResponseMixin, CreateAPIView):
+# =========================================================
+# Ticket Reply Create
+# =========================================================
 
-    success_detail = ".تیکت پاسخ با موفقیت ایجاد شد"
+class TicketReplyCreateAPIView(
+    BaseResponseMixin,
+    CreateAPIView,
+):
 
-    serializer_class = serializers.TicketReplyCreateSerializer
+    success_detail = (
+        ".تیکت پاسخ با موفقیت ایجاد شد"
+    )
+
+    serializer_class = (
+        serializers.TicketReplyCreateSerializer
+    )
+
     permission_classes = [
         IsAuthenticated,
         custom_permissions.IsNormalUser,
     ]
 
-    def perform_create(self, serializer):
+    # =====================================================
+    # Create
+    # =====================================================
+
+    def perform_create(
+        self,
+        serializer,
+    ):
+
         ticket = get_object_or_404(
             Ticket,
             pk=self.kwargs["pk"],
             user=self.request.user,
         )
+
+        # -------------------------------------------------
+        # Closed Ticket
+        # -------------------------------------------------
 
         if ticket.status == TicketStatus.CLOSED:
 
@@ -148,7 +300,15 @@ class TicketReplyCreateAPIView(BaseResponseMixin, CreateAPIView):
                 ".این تیکت بسته شده است"
             )
 
+        # -------------------------------------------------
+        # Change Status
+        # -------------------------------------------------
+
         ticket.wait_for_admin()
+
+        # -------------------------------------------------
+        # Create Reply
+        # -------------------------------------------------
 
         reply = serializer.save(
             sender=self.request.user,

@@ -34,6 +34,12 @@ urlpatterns = [
     ),
 
     path(
+        "registration/send-otp/",
+        views.SendPhoneOTPView.as_view(),
+        name="registration-send-otp",
+    ),
+
+    path(
         "registration/",
         views.CustomRegisterView.as_view(),
         name="registration",

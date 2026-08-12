@@ -1,0 +1,18 @@
+WARNING | 2026-08-10 13:38:05,988 | admin | logger:197 | 
+EVENT:
+USER_DEACTIVATE_DENIED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/admin/accounts/user/1/deactivate/",
+    "method": "GET",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "user": {
+        "id": 1,
+        "email": "moeindeymasi@gmail.com"
+    },
+    "object_id": 1,
+    "correlation_id": "a2633166-8b31-46f0-931b-a523ac88f1c6"
+}
+

@@ -1,0 +1,146 @@
+INFO | 2026-08-09 14:56:35,054 | admin | logger:197 | 
+EVENT:
+PRODUCT_CREATED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/admin/products/product/add/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "user": {
+        "id": 1,
+        "email": "moeindeymasi@gmail.com"
+    },
+    "object_id": 1,
+    "object_repr": "محصول: محصول 1",
+    "changes": null,
+    "correlation_id": "d0d51f69-342f-4a20-8bf8-c76e450f2bfc"
+}
+
+INFO | 2026-08-09 14:56:35,067 | admin | logger:197 | 
+EVENT:
+PRODUCT_INLINE_UPDATED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/admin/products/product/add/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "user": {
+        "id": 1,
+        "email": "moeindeymasi@gmail.com"
+    },
+    "object_id": 1,
+    "object_repr": "محصول: محصول 1",
+    "changes": {
+        "productimage": {
+            "added": [
+                {
+                    "id": 1,
+                    "repr": "عکس محصول: محصول 1"
+                }
+            ],
+            "changed": [],
+            "deleted": []
+        }
+    },
+    "correlation_id": "d0d51f69-342f-4a20-8bf8-c76e450f2bfc"
+}
+
+INFO | 2026-08-09 14:58:58,971 | admin | logger:197 | 
+EVENT:
+PRODUCT_UPDATED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/admin/products/product/1/change/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "user": {
+        "id": 1,
+        "email": "moeindeymasi@gmail.com"
+    },
+    "object_id": 1,
+    "object_repr": "محصول: محصول 1",
+    "changes": {
+        "is_active": {
+            "old": "True",
+            "new": "False"
+        }
+    },
+    "correlation_id": "1fa0365f-3e62-4150-b9ce-dc499dfcf54c"
+}
+
+INFO | 2026-08-09 14:59:40,267 | admin | logger:197 | 
+EVENT:
+PRODUCT_UPDATED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/admin/products/product/1/change/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "user": {
+        "id": 1,
+        "email": "moeindeymasi@gmail.com"
+    },
+    "object_id": 1,
+    "object_repr": "محصول: محصول 1",
+    "changes": {
+        "is_active": {
+            "old": "False",
+            "new": "True"
+        }
+    },
+    "correlation_id": "7d912aff-3065-4859-adfe-031fe3ec4402"
+}
+
+INFO | 2026-08-09 15:46:51,605 | admin | logger:197 | 
+EVENT:
+SERVICE_CATEGORY_CREATED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/admin/services/servicecategory/add/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "user": {
+        "id": 1,
+        "email": "moeindeymasi@gmail.com"
+    },
+    "object_id": 1,
+    "object_repr": "دسته بندی سرویس: دسته بندی سرویس1",
+    "changes": null,
+    "correlation_id": "485cc5d5-fc74-4f40-a046-f24c403af912"
+}
+
+INFO | 2026-08-09 15:54:14,948 | admin | logger:197 | 
+EVENT:
+PRODUCT_UPDATED
+
+DETAILS:
+{
+    "ip": "127.0.0.1",
+    "path": "/admin/products/product/1/change/",
+    "method": "POST",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "user": {
+        "id": 1,
+        "email": "moeindeymasi@gmail.com"
+    },
+    "object_id": 1,
+    "object_repr": "محصول: محصول 1",
+    "changes": {
+        "description": {
+            "old": "<p>این محصول 1 برای تست بک اند است</p><figure class=\"image\"><img style=\"aspect-ratio:2560/1600;\" src=\"/media/halo_infinite_video_game_2020_2021-wallpaper-2560x1600.jpg\" width=\"2560\" height=\"1600\"></figure>",
+            "new": "<p>این محصول 1 برای تست بک اند است</p><figure class=\"image\"><img style=\"aspect-ratio:2560/1600;\" src=\"/media/ckeditor/exploring_new_worlds-wallpaper-2560x1600.jpg\" width=\"2560\" height=\"1600\"></figure>"
+        }
+    },
+    "correlation_id": "e0257f62-6286-4449-b7d5-9627541a93c5"
+}
+

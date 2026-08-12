@@ -1,43 +1,116 @@
+from django.contrib.auth import get_user_model
 from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-from django.contrib.auth import get_user_model
+
 
 User = get_user_model()
 
 
+# =========================================================
+# Profile
+# =========================================================
+
 class Profile(models.Model):
+
     user = models.OneToOneField(
         User,
         verbose_name="کاربر",
-        on_delete=models.CASCADE
+        on_delete=models.CASCADE,
     )
+
     first_name = models.CharField(
-        verbose_name="نام", max_length=250, blank=True, null=True)
+        verbose_name="نام",
+        max_length=50,
+        blank=True,
+        null=True,
+    )
+
     last_name = models.CharField(
-        verbose_name="نام خانوادگی", max_length=250, blank=True, null=True)
+        verbose_name="نام خانوادگی",
+        max_length=50,
+        blank=True,
+        null=True,
+    )
+
     image = models.ImageField(
         verbose_name="عکس",
-        upload_to='accounts/avatars/',
+        upload_to="accounts/avatars/",
         null=True,
-        blank=True
+        blank=True,
     )
+
     description = models.TextField(
-        verbose_name="توضیحات", blank=True, null=True)
+        verbose_name="توضیحات",
+        blank=True,
+        null=True,
+    )
+
+    province = models.CharField(
+        verbose_name="استان",
+        max_length=100,
+        blank=True,
+        null=True,
+    )
+
+    city = models.CharField(
+        verbose_name="شهر",
+        max_length=100,
+        blank=True,
+        null=True,
+    )
+
+    postal_code = models.CharField(
+        verbose_name="کد پستی",
+        max_length=10,
+        blank=True,
+        null=True,
+    )
+
+    birth_date = models.DateField(
+        verbose_name="تاریخ تولد",
+        blank=True,
+        null=True,
+    )
+
     created_date = models.DateTimeField(
-        verbose_name="تاریخ ایجاد", auto_now_add=True)
+        verbose_name="تاریخ ایجاد",
+        auto_now_add=True,
+    )
+
     updated_date = models.DateTimeField(
-        verbose_name="تاریخ بروزرسانی", auto_now=True)
+        verbose_name="تاریخ بروزرسانی",
+        auto_now=True,
+    )
 
     class Meta:
         verbose_name = "پروفایل"
         verbose_name_plural = "پروفایل ها"
 
     def __str__(self):
-        return f"پروفایل : {self.user.email}"
+
+        return (
+            f"پروفایل : {self.user.email}"
+        )
 
 
-@receiver(post_save, sender=User)
-def save_profile(sender, instance, created, **kwargs):
+# =========================================================
+# Signals
+# =========================================================
+
+@receiver(
+    post_save,
+    sender=User,
+)
+def save_profile(
+    sender,
+    instance,
+    created,
+    **kwargs,
+):
+
     if created:
-        Profile.objects.create(user=instance)
+
+        Profile.objects.create(
+            user=instance,
+        )

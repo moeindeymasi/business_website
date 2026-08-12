@@ -20,6 +20,7 @@ REST_FRAMEWORK = {
         # Auth
         "login": "5/min",
         "register": "3/min",
+        "send_otp": "5/min",
         "password_reset": "5/hour",
         "password_change": "10/hour",
         "verify_email": "10/hour",

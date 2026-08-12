@@ -1,118 +1,192 @@
+from . import (
+    custom_permissions,
+    serializers,
+)
+from common.utils.logger import (
+    log_communication,
+)
+from common.pagination import (
+    DefaultCursorPagination,
+)
+from common.mixins import (
+    BaseResponseMixin,
+)
+from rest_framework.permissions import (
+    IsAuthenticated,
+)
+from rest_framework.generics import (
+    CreateAPIView,
+    ListCreateAPIView,
+    RetrieveAPIView,
+)
+from rest_framework.exceptions import (
+    ValidationError,
+)
+from django.shortcuts import (
+    get_object_or_404,
+)
+from .models import (
+    ContactMessage,
+    Ticket,
+    TicketReply,
+)
 from rest_framework import serializers
-from .models import ContactMessage, Ticket, TicketReply
 
 
-class ContactMessageCreateSerializer(serializers.ModelSerializer):
+# =========================================================
+# Contact Message Create
+# =========================================================
+
+class ContactMessageCreateSerializer(
+    serializers.ModelSerializer,
+):
 
     class Meta:
+
         model = ContactMessage
-        fields = [
-            'subject',
-            'content',
-        ]
 
-    # def create(self, validated_data):
-
-    #     request = self.context['request']
-
-    #     validated_data['user'] = (
-    #         request.user
-    #     )
-
-    #     return super().create(validated_data)
+        fields = (
+            "subject",
+            "content",
+        )
 
 
-class ContactMessageListSerializer(serializers.ModelSerializer):
+# =========================================================
+# Contact Message List
+# =========================================================
+
+class ContactMessageListSerializer(
+    serializers.ModelSerializer,
+):
 
     class Meta:
+
         model = ContactMessage
-        fields = [
-            'id',
-            'subject',
-            'content',
-            'created_date',
-        ]
+
+        fields = (
+            "id",
+            "subject",
+            "content",
+            "created_date",
+        )
 
 
-class TicketCreateSerializer(serializers.ModelSerializer):
+# =========================================================
+# Ticket Create
+# =========================================================
+
+class TicketCreateSerializer(
+    serializers.ModelSerializer,
+):
 
     class Meta:
+
         model = Ticket
-        fields = [
-            'subject',
-            'content',
-            'attachment',
-        ]
 
-    # def create(self, validated_data):
-
-    #     request = self.context['request']
-
-    #     validated_data['user'] = (
-    #         request.user
-    #     )
-
-    #     return super().create(validated_data)
+        fields = (
+            "subject",
+            "content",
+            "attachment",
+        )
 
 
-class TicketListSerializer(serializers.ModelSerializer):
+# =========================================================
+# Ticket List
+# =========================================================
+
+class TicketListSerializer(
+    serializers.ModelSerializer,
+):
+
     url = serializers.SerializerMethodField()
 
     class Meta:
+
         model = Ticket
-        fields = [
-            'id',
-            'subject',
-            'status',
-            'created_date',
-            'url',
-        ]
 
-    def get_url(self, obj):
-        request = self.context.get('request')
-        return request.build_absolute_uri(obj.get_absolute_url())
+        fields = (
+            "id",
+            "subject",
+            "status",
+            "created_date",
+            "url",
+        )
+
+    def get_url(
+        self,
+        obj,
+    ):
+
+        request = self.context.get(
+            "request"
+        )
+
+        return request.build_absolute_uri(
+            obj.get_absolute_url()
+        )
 
 
-class TicketReplySerializer(serializers.ModelSerializer):
+# =========================================================
+# Ticket Reply
+# =========================================================
 
-    # sender = serializers.StringRelatedField()
+class TicketReplySerializer(
+    serializers.ModelSerializer,
+):
 
     class Meta:
+
         model = TicketReply
-        fields = [
-            'id',
-            # 'sender',
-            'content',
-            'attachment',
-            'created_date',
-        ]
+
+        fields = (
+            "id",
+            "content",
+            "attachment",
+            "created_date",
+        )
 
 
-class TicketDetailSerializer(serializers.ModelSerializer):
+# =========================================================
+# Ticket Detail
+# =========================================================
+
+class TicketDetailSerializer(
+    serializers.ModelSerializer,
+):
 
     replies = TicketReplySerializer(
         many=True,
-        read_only=True
+        read_only=True,
     )
 
     class Meta:
+
         model = Ticket
-        fields = [
-            'id',
-            'subject',
-            'content',
-            'attachment',
-            'status',
-            'created_date',
-            'replies',
-        ]
+
+        fields = (
+            "id",
+            "subject",
+            "content",
+            "attachment",
+            "status",
+            "created_date",
+            "replies",
+        )
 
 
-class TicketReplyCreateSerializer(serializers.ModelSerializer):
+# =========================================================
+# Ticket Reply Create
+# =========================================================
+
+class TicketReplyCreateSerializer(
+    serializers.ModelSerializer,
+):
 
     class Meta:
+
         model = TicketReply
-        fields = [
-            'content',
-            'attachment',
-        ]
+
+        fields = (
+            "content",
+            "attachment",
+        )

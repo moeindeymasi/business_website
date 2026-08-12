@@ -14,6 +14,12 @@ urlpatterns = [
         views.PostDetailAPIView.as_view(),
         name="post-detail",
     ),
+    # دیدن کامنت های پست
+    path(
+        "posts/<str:slug>/comments/",
+        views.PostCommentListAPIView.as_view(),
+        name="post-comment-list",
+    ),
     # ایجاد کامنت
     path(
         "posts/<str:slug>/comments/",

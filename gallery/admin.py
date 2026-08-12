@@ -1,184 +1,346 @@
+from .models import (
+    GalleryCategory,
+    GalleryImage,
+)
+from common.admin.mixins import (
+    JalaliDateAdminMixin,
+)
+from common.admin.audit import (
+    AuditAdmin,
+)
+from django.utils.html import (
+    format_html,
+)
 from django.contrib import admin
-from .models import GalleryCategory, GalleryImage
-from django.utils.html import format_html
-from common.admin.audit import AuditAdmin
-from common.admin.mixins import JalaliDateAdminMixin
 
+
+# =========================================================
+# Gallery Category
+# =========================================================
 
 @admin.register(GalleryCategory)
-class GalleryCategoryAdmin(JalaliDateAdminMixin, AuditAdmin):
+class GalleryCategoryAdmin(
+    JalaliDateAdminMixin,
+    AuditAdmin,
+):
+
     object_name = "GALLERY_CATEGORY"
 
     list_display = (
         "id",
-        'name',
-        'slug'
+        "name",
+        "slug",
     )
+
     search_fields = (
-        'name',
-        'slug'
+        "name",
+        "slug",
     )
+
     ordering = (
-        'name',
+        "name",
     )
 
     readonly_fields = (
-        'slug',
-        'jalali_created_date',
-        'jalali_updated_date',
+        "slug",
+        "jalali_created_date",
+        "jalali_updated_date",
     )
 
     fieldsets = (
-        ('اطلاعات', {
-            'fields': (
-                'name',
-                'slug',
-            )
-        }),
-        ('تاریخ ها', {
-            'fields': (
-                'jalali_created_date',
-                'jalali_updated_date',
-            )
-        }),
+        (
+            "اطلاعات",
+            {
+                "fields": (
+                    "name",
+                    "slug",
+                )
+            },
+        ),
+        (
+            "تاریخ ها",
+            {
+                "fields": (
+                    "jalali_created_date",
+                    "jalali_updated_date",
+                )
+            },
+        ),
     )
 
-    # فیلد ها موقع add
-    def get_fieldsets(self, request, obj=None):
-        if obj is None:  # صفحه Add
+    # =====================================================
+    # Fields on Add
+    # =====================================================
+
+    def get_fieldsets(
+        self,
+        request,
+        obj=None,
+    ):
+
+        if obj is None:
+
             return (
-                ('اطلاعات', {
-                    'fields': (
-                        'name',
-                    )
-                }),
+                (
+                    "اطلاعات",
+                    {
+                        "fields": (
+                            "name",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(request, obj)
+        return super().get_fieldsets(
+            request,
+            obj,
+        )
 
-    def has_add_permission(self, request):
+    # =====================================================
+    # Permissions
+    # =====================================================
+
+    def has_add_permission(
+        self,
+        request,
+    ):
+
         return request.user.is_superuser
 
-    def has_delete_permission(self, request, obj=None):
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_change_permission(self, request, obj=None):
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_view_permission(self, request, obj=None):
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_module_permission(self, request):
+    def has_module_permission(
+        self,
+        request,
+    ):
+
         return request.user.is_superuser
 
+
+# =========================================================
+# Gallery Image
+# =========================================================
 
 @admin.register(GalleryImage)
-class GalleryImageAdmin(JalaliDateAdminMixin, AuditAdmin):
+class GalleryImageAdmin(
+    JalaliDateAdminMixin,
+    AuditAdmin,
+):
+
     object_name = "GALLERY_IMAGE"
 
     list_display = (
         "id",
-        'alt',
-        'image_preview',
-        'is_active',
-        'jalali_created_date',
+        "alt",
+        "image_preview",
+        "is_active",
+        "jalali_created_date",
     )
+
     search_fields = (
-        'alt',
+        "alt",
     )
+
     ordering = (
-        '-created_date',
+        "-created_date",
     )
+
+    filter_horizontal = (
+        "categories",
+    )
+
     list_filter = (
-        'is_active',
-        'categories',
+        "is_active",
+        "categories",
     )
+
     readonly_fields = (
-        'jalali_created_date',
-        'jalali_updated_date',
-        'image_preview',
-        'large_image_preview',
+        "jalali_created_date",
+        "jalali_updated_date",
+        "image_preview",
+        "large_image_preview",
     )
 
     fieldsets = (
-        ('دسته بندی', {
-            'fields': (
-                'categories',
-            )
-        }),
-        ('اطلاعات', {
-            'fields': (
-                'large_image_preview',
-                'image',
-                'alt',
-                'is_active',
-            )
-        }),
-        ('تاریخ ها', {
-            'fields': (
-                'jalali_created_date',
-                'jalali_updated_date',
-            )
-        }),
+        (
+            "دسته بندی",
+            {
+                "fields": (
+                    "categories",
+                )
+            },
+        ),
+        (
+            "اطلاعات",
+            {
+                "fields": (
+                    "large_image_preview",
+                    "image",
+                    "alt",
+                    "is_active",
+                )
+            },
+        ),
+        (
+            "تاریخ ها",
+            {
+                "fields": (
+                    "jalali_created_date",
+                    "jalali_updated_date",
+                )
+            },
+        ),
     )
 
-    @admin.display(description="عکس")
-    def image_preview(self, obj):
+    # =====================================================
+    # Image Preview
+    # =====================================================
+
+    @admin.display(
+        description="عکس",
+    )
+    def image_preview(
+        self,
+        obj,
+    ):
+
         if obj.image:
+
             return format_html(
                 '<img src="{}" width="80">',
-                obj.image.url
+                obj.image.url,
             )
+
         return "-"
 
-    @admin.display(description="پیش نمایش")
-    def large_image_preview(self, obj):
+    @admin.display(
+        description="پیش نمایش",
+    )
+    def large_image_preview(
+        self,
+        obj,
+    ):
+
         image = obj.image
 
         if not image:
+
             return "-"
 
         return format_html(
-            '''
+            """
             <a href="{0}" target="_blank">
-                <img src="{0}" width="240"
-                    style="border:1px solid #ddd;border-radius:8px;">
+                <img
+                    src="{0}"
+                    width="240"
+                    style="
+                        border:1px solid #ddd;
+                        border-radius:8px;
+                    "
+                >
             </a>
-            ''',
+            """,
             image.url,
         )
 
-    # فیلد ها موقع add
-    def get_fieldsets(self, request, obj=None):
-        if obj is None:  # صفحه Add
+    # =====================================================
+    # Fields on Add
+    # =====================================================
+
+    def get_fieldsets(
+        self,
+        request,
+        obj=None,
+    ):
+
+        if obj is None:
+
             return (
-                ('دسته بندی', {
-                    'fields': (
-                        'categories',
-                    )
-                }),
-                ('اطلاعات', {
-                    'fields': (
-                        'image',
-                        'alt',
-                        'is_active',
-                    )
-                }),
+                (
+                    "دسته بندی",
+                    {
+                        "fields": (
+                            "categories",
+                        )
+                    },
+                ),
+                (
+                    "اطلاعات",
+                    {
+                        "fields": (
+                            "image",
+                            "alt",
+                            "is_active",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(request, obj)
+        return super().get_fieldsets(
+            request,
+            obj,
+        )
 
-    def has_add_permission(self, request):
+    # =====================================================
+    # Permissions
+    # =====================================================
+
+    def has_add_permission(
+        self,
+        request,
+    ):
+
         return request.user.is_superuser
 
-    def has_delete_permission(self, request, obj=None):
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_change_permission(self, request, obj=None):
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_view_permission(self, request, obj=None):
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
         return request.user.is_superuser
 
-    def has_module_permission(self, request):
+    def has_module_permission(
+        self,
+        request,
+    ):
+
         return request.user.is_superuser

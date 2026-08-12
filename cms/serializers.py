@@ -1,11 +1,24 @@
+from .models import (
+    FAQ,
+    HeroSlider,
+    SiteSetting,
+    SocialMedia,
+    StaticPage,
+)
 from rest_framework import serializers
-from .models import SiteSetting, HeroSlider, StaticPage, FAQ, SocialMedia
 
 
-class SiteSettingDetailSerializer(serializers.ModelSerializer):
+# =========================================================
+# Site Setting
+# =========================================================
+
+class SiteSettingDetailSerializer(
+    serializers.ModelSerializer,
+):
 
     class Meta:
         model = SiteSetting
+
         fields = (
             "site_name",
             "logo",
@@ -18,10 +31,17 @@ class SiteSettingDetailSerializer(serializers.ModelSerializer):
         )
 
 
-class HeroSliderSerializer(serializers.ModelSerializer):
+# =========================================================
+# Hero Slider
+# =========================================================
+
+class HeroSliderSerializer(
+    serializers.ModelSerializer,
+):
 
     class Meta:
         model = HeroSlider
+
         fields = (
             "id",
             "title",
@@ -35,26 +55,50 @@ class HeroSliderSerializer(serializers.ModelSerializer):
         )
 
 
-class StaticPageListSerializer(serializers.ModelSerializer):
+# =========================================================
+# Static Page List
+# =========================================================
+
+class StaticPageListSerializer(
+    serializers.ModelSerializer,
+):
+
     url = serializers.SerializerMethodField()
 
     class Meta:
         model = StaticPage
+
         fields = (
             "title",
             "slug",
             "url",
         )
 
-    def get_url(self, obj):
-        request = self.context.get('request')
-        return request.build_absolute_uri(obj.get_absolute_url())
+    def get_url(
+        self,
+        obj,
+    ):
+
+        request = self.context.get(
+            "request"
+        )
+
+        return request.build_absolute_uri(
+            obj.get_absolute_url()
+        )
 
 
-class StaticPageDetailSerializer(serializers.ModelSerializer):
+# =========================================================
+# Static Page Detail
+# =========================================================
+
+class StaticPageDetailSerializer(
+    serializers.ModelSerializer,
+):
 
     class Meta:
         model = StaticPage
+
         fields = (
             "title",
             "slug",
@@ -62,10 +106,17 @@ class StaticPageDetailSerializer(serializers.ModelSerializer):
         )
 
 
-class FAQSerializer(serializers.ModelSerializer):
+# =========================================================
+# FAQ
+# =========================================================
+
+class FAQSerializer(
+    serializers.ModelSerializer,
+):
 
     class Meta:
         model = FAQ
+
         fields = (
             "id",
             "question",
@@ -74,10 +125,17 @@ class FAQSerializer(serializers.ModelSerializer):
         )
 
 
-class SocialMediaSerializer(serializers.ModelSerializer):
+# =========================================================
+# Social Media
+# =========================================================
+
+class SocialMediaSerializer(
+    serializers.ModelSerializer,
+):
 
     class Meta:
         model = SocialMedia
+
         fields = (
             "id",
             "platform",

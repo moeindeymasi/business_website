@@ -1,229 +1,389 @@
 from django.contrib import admin
-from .models import PostCategory, Post, Comment, CommentStatus
-from django.urls import reverse
-from django.utils.html import format_html
-from django.http import HttpResponseRedirect
-from django.urls import path
 from django.contrib import messages
+from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
+from django.urls import path, reverse
+from django.utils.html import format_html
+
 from common.admin.audit import AuditAdmin
 from common.admin.mixins import JalaliDateAdminMixin
 from common.utils.logger import log_admin
 
+from .models import (
+    Comment,
+    CommentStatus,
+    Post,
+    PostCategory,
+)
+
+
+# =========================================================
+# Post Category Admin
+# =========================================================
 
 @admin.register(PostCategory)
-class PostCategoryAdmin(JalaliDateAdminMixin, AuditAdmin):
+class PostCategoryAdmin(
+    JalaliDateAdminMixin,
+    AuditAdmin,
+):
+
     object_name = "POST_CATEGORY"
 
     list_display = (
         "id",
-        'name',
-        'slug'
+        "name",
+        "slug",
     )
+
     search_fields = (
-        'name',
-        'slug'
+        "name",
+        "slug",
     )
+
     ordering = (
-        'name',
+        "name",
     )
 
     readonly_fields = (
-        'slug',
-        'jalali_created_date',
-        'jalali_updated_date',
+        "slug",
+        "jalali_created_date",
+        "jalali_updated_date",
     )
 
     fieldsets = (
-        ('اطلاعات', {
-            'fields': (
-                'name',
-                'slug',
-            )
-        }),
-        ('تاریخ ها', {
-            'fields': (
-                'jalali_created_date',
-                'jalali_updated_date',
-            )
-        }),
+        (
+            "اطلاعات",
+            {
+                "fields": (
+                    "name",
+                    "slug",
+                )
+            },
+        ),
+        (
+            "تاریخ ها",
+            {
+                "fields": (
+                    "jalali_created_date",
+                    "jalali_updated_date",
+                )
+            },
+        ),
     )
 
-    # فیلد ها موقع add
-    def get_fieldsets(self, request, obj=None):
-        if obj is None:  # صفحه Add
+    # =====================================================
+    # Add Form
+    # =====================================================
+
+    def get_fieldsets(
+        self,
+        request,
+        obj=None,
+    ):
+
+        if obj is None:
+
             return (
-                ('اطلاعات', {
-                    'fields': (
-                        'name',
-                    )
-                }),
+                (
+                    "اطلاعات",
+                    {
+                        "fields": (
+                            "name",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(request, obj)
+        return super().get_fieldsets(
+            request,
+            obj,
+        )
 
-    def has_add_permission(self, request):
+    # =====================================================
+    # Permissions
+    # =====================================================
+
+    def has_add_permission(
+        self,
+        request,
+    ):
         return request.user.is_superuser
 
-    def has_delete_permission(self, request, obj=None):
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
         return request.user.is_superuser
 
-    def has_change_permission(self, request, obj=None):
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
         return request.user.is_superuser
 
-    def has_view_permission(self, request, obj=None):
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
         return request.user.is_superuser
 
-    def has_module_permission(self, request):
+    def has_module_permission(
+        self,
+        request,
+    ):
         return request.user.is_superuser
 
 
-class CommentInline(admin.TabularInline):
+# =========================================================
+# Comment Inline
+# =========================================================
+
+class CommentInline(
+    JalaliDateAdminMixin,
+    admin.TabularInline,
+):
+
     model = Comment
+
     extra = 0
+
     can_delete = False
+
     show_change_link = True
 
     fields = (
         "author",
         "content",
         "status",
-        'jalali_created_date',
+        "jalali_created_date",
     )
 
     readonly_fields = (
         "author",
         "content",
         "status",
-        'created_date',
+        "jalali_created_date",
     )
 
-    # چون has_change_permission => False
-    # readonly_fields = (
-    #     "author",
-    #     "post",
-    #     "jalali_created_date",
-    # )
+    # =====================================================
+    # Permissions
+    # =====================================================
 
-    def has_add_permission(self, request, obj=None):
+    def has_add_permission(
+        self,
+        request,
+        obj=None,
+    ):
         return False
 
-    def has_change_permission(self, request, obj=None):
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
         return False
 
-    def has_delete_permission(self, request, obj=None):
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
         return False
 
-    def has_view_permission(self, request, obj=None):
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
         return request.user.is_superuser
 
 
+# =========================================================
+# Post Admin
+# =========================================================
+
 @admin.register(Post)
-class PostAdmin(JalaliDateAdminMixin, AuditAdmin):
+class PostAdmin(
+    JalaliDateAdminMixin,
+    AuditAdmin,
+):
+
     object_name = "POST"
 
     list_display = (
         "id",
-        'author',
-        'title',
-        'is_published',
-        'jalali_created_date',
+        "author",
+        "title",
+        "is_published",
+        "jalali_created_date",
     )
+
     search_fields = (
-        'title',
-        'short_content',
-        'content',
+        "title",
+        "short_content",
+        "content",
     )
+
     list_filter = (
-        'is_published',
-        'categories',
+        "is_published",
+        "categories",
     )
+
     ordering = (
-        '-created_date',
+        "-created_date",
     )
+
+    filter_horizontal = (
+        "categories",
+    )
+
     inlines = (
         CommentInline,
     )
 
     readonly_fields = (
-        'author',
-        'slug',
-        'views',
-        'jalali_created_date',
-        'jalali_updated_date',
-        'published_date',
+        "author",
+        "slug",
+        "views",
+        "jalali_created_date",
+        "jalali_updated_date",
+        "published_date",
     )
 
     fieldsets = (
-        ('دسته بندی', {
-            'fields': (
-                'categories',
-            )
-        }),
-        ('اطلاعات', {
-            'fields': (
-                'author',
-                'slug',
-                'views',
-                'image',
-                'is_published',
-            )
-        }),
-        ('عنوان و متن', {
-            'fields': (
-                'title',
-                'short_content',
-                'content',
-            )
-        }),
-        ('تاریخ ها', {
-            'fields': (
-                'jalali_created_date',
-                'jalali_updated_date',
-                'published_date',
-            )
-        }),
+        (
+            "دسته بندی",
+            {
+                "fields": (
+                    "categories",
+                )
+            },
+        ),
+        (
+            "اطلاعات",
+            {
+                "fields": (
+                    "author",
+                    "slug",
+                    "views",
+                    "image",
+                    "is_published",
+                )
+            },
+        ),
+        (
+            "عنوان و متن",
+            {
+                "fields": (
+                    "title",
+                    "short_content",
+                    "content",
+                )
+            },
+        ),
+        (
+            "تاریخ ها",
+            {
+                "fields": (
+                    "jalali_created_date",
+                    "jalali_updated_date",
+                    "published_date",
+                )
+            },
+        ),
     )
 
-    # فیلد ها موقع add
-    def get_fieldsets(self, request, obj=None):
-        if obj is None:  # صفحه Add
+    # =====================================================
+    # Add Form
+    # =====================================================
+
+    def get_fieldsets(
+        self,
+        request,
+        obj=None,
+    ):
+
+        if obj is None:
+
             return (
-                ('دسته بندی', {
-                    'fields': (
-                        'categories',
-                    )
-                }),
-                ('اطلاعات', {
-                    'fields': (
-                        'image',
-                        'is_published',
-                    )
-                }),
-                ('عنوان و متن', {
-                    'fields': (
-                        'title',
-                        'short_content',
-                        'content',
-                    )
-                }),
+                (
+                    "دسته بندی",
+                    {
+                        "fields": (
+                            "categories",
+                        )
+                    },
+                ),
+                (
+                    "اطلاعات",
+                    {
+                        "fields": (
+                            "image",
+                            "is_published",
+                        )
+                    },
+                ),
+                (
+                    "عنوان و متن",
+                    {
+                        "fields": (
+                            "title",
+                            "short_content",
+                            "content",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(request, obj)
+        return super().get_fieldsets(
+            request,
+            obj,
+        )
 
-    def save_model(self, request, obj, form, change):
-        # if not obj.pk:
+    # =====================================================
+    # Save
+    # =====================================================
+
+    def save_model(
+        self,
+        request,
+        obj,
+        form,
+        change,
+    ):
+
         if not change:
             obj.author = request.user
-        super().save_model(request, obj, form, change)
 
-    def get_deleted_objects(self, objs, request):
+        super().save_model(
+            request,
+            obj,
+            form,
+            change,
+        )
+
+    # =====================================================
+    # Delete Dependencies
+    # =====================================================
+
+    def get_deleted_objects(
+        self,
+        objs,
+        request,
+    ):
+
         (
             deleted_objects,
             model_count,
             perms_needed,
             protected,
-        ) = super().get_deleted_objects(objs, request)
+        ) = super().get_deleted_objects(
+            objs,
+            request,
+        )
 
         perms_needed.discard(
             Comment._meta.verbose_name
@@ -236,95 +396,142 @@ class PostAdmin(JalaliDateAdminMixin, AuditAdmin):
             protected,
         )
 
-    def has_add_permission(self, request):
+    # =====================================================
+    # Permissions
+    # =====================================================
+
+    def has_add_permission(
+        self,
+        request,
+    ):
         return request.user.is_superuser
 
-    def has_delete_permission(self, request, obj=None):
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
         return request.user.is_superuser
 
-    def has_change_permission(self, request, obj=None):
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
         return request.user.is_superuser
 
-    def has_view_permission(self, request, obj=None):
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
         return request.user.is_superuser
 
-    def has_module_permission(self, request):
+    def has_module_permission(
+        self,
+        request,
+    ):
         return request.user.is_superuser
 
+
+# =========================================================
+# Comment Admin
+# =========================================================
 
 @admin.register(Comment)
-class CommentAdmin(JalaliDateAdminMixin, AuditAdmin):
+class CommentAdmin(
+    JalaliDateAdminMixin,
+    AuditAdmin,
+):
+
     object_name = "COMMENT"
 
     list_display = (
         "id",
-        'author',
-        'post',
-        'status',
-        'jalali_created_date',
+        "author",
+        "post",
+        "status",
+        "jalali_created_date",
     )
+
     search_fields = (
-        'content',
+        "content",
     )
+
     list_filter = (
-        'status',
+        "status",
     )
+
     ordering = (
-        '-created_date',
+        "-created_date",
     )
+
     actions = (
-        'mark_as_approved',
-        'mark_as_rejected',
+        "mark_as_approved",
+        "mark_as_rejected",
     )
 
     readonly_fields = (
-        'author',
-        'post',
-        'content',
+        "author",
+        "post",
+        "content",
         "status",
-        'jalali_created_date',
+        "jalali_created_date",
         "comment_actions",
     )
 
     fieldsets = (
-        ('اطلاعات', {
-            'fields': (
-                'author',
-                'post',
-                'status',
-            )
-        }),
-        ('متن', {
-            'fields': (
-                'content',
-            )
-        }),
-        ('تاریخ ها', {
-            'fields': (
-                'jalali_created_date',
-            )
-        }),
-        ("لینک ها", {
-            "fields": (
-                "comment_actions",
-            )
-        }),
+        (
+            "اطلاعات",
+            {
+                "fields": (
+                    "author",
+                    "post",
+                    "status",
+                )
+            },
+        ),
+        (
+            "متن",
+            {
+                "fields": (
+                    "content",
+                )
+            },
+        ),
+        (
+            "تاریخ ها",
+            {
+                "fields": (
+                    "jalali_created_date",
+                )
+            },
+        ),
+        (
+            "لینک ها",
+            {
+                "fields": (
+                    "comment_actions",
+                )
+            },
+        ),
     )
 
-    @admin.action(description="علامت گذاری به عنوان تایید شده")
-    def mark_as_approved(modeladmin, request, queryset):
-        # ids = list(queryset.values_list("id", flat=True))
+    # =====================================================
+    # Actions
+    # =====================================================
 
-        # queryset.update(status=CommentStatus.APPROVED)
+    @admin.action(
+        description="علامت گذاری به عنوان تایید شده",
+    )
+    def mark_as_approved(
+        modeladmin,
+        request,
+        queryset,
+    ):
 
-        # log_admin(
-        #     event="COMMENT_BULK_APPROVED",
-        #     request=request,
-        #     user=request.user,
-        #     object_ids=ids,
-        #     total=len(ids),
-        # )
         for comment in queryset:
+
             old = comment.status
 
             comment.approve()
@@ -343,20 +550,17 @@ class CommentAdmin(JalaliDateAdminMixin, AuditAdmin):
                 },
             )
 
-    @admin.action(description="علامت کذاری به عنوان رد شده")
-    def mark_as_rejected(modeladmin, request, queryset):
-        # ids = list(queryset.values_list("id", flat=True))
+    @admin.action(
+        description="علامت گذاری به عنوان رد شده",
+    )
+    def mark_as_rejected(
+        modeladmin,
+        request,
+        queryset,
+    ):
 
-        # queryset.update(status=CommentStatus.REJECTED)
-
-        # log_admin(
-        #     event="COMMENT_BULK_REJECTED",
-        #     request=request,
-        #     user=request.user,
-        #     object_ids=ids,
-        #     total=len(ids),
-        # )
         for comment in queryset:
+
             old = comment.status
 
             comment.reject()
@@ -375,7 +579,16 @@ class CommentAdmin(JalaliDateAdminMixin, AuditAdmin):
                 },
             )
 
-    def response_change(self, request, obj):
+    # =====================================================
+    # Redirect
+    # =====================================================
+
+    def response_change(
+        self,
+        request,
+        obj,
+    ):
+
         return HttpResponseRedirect(
             reverse(
                 "admin:blog_post_change",
@@ -383,26 +596,44 @@ class CommentAdmin(JalaliDateAdminMixin, AuditAdmin):
             )
         )
 
+    # =====================================================
+    # Custom URLs
+    # =====================================================
+
     def get_urls(self):
+
         urls = super().get_urls()
 
         custom_urls = [
             path(
                 "<int:comment_id>/approve/",
-                self.admin_site.admin_view(self.approve_comment),
+                self.admin_site.admin_view(
+                    self.approve_comment
+                ),
                 name="blog_comment_approve",
             ),
             path(
                 "<int:comment_id>/reject/",
-                self.admin_site.admin_view(self.reject_comment),
+                self.admin_site.admin_view(
+                    self.reject_comment
+                ),
                 name="blog_comment_reject",
             ),
         ]
 
         return custom_urls + urls
 
-    @admin.display(description="مدیریت کامنت")
-    def comment_actions(self, obj):
+    # =====================================================
+    # Comment Actions
+    # =====================================================
+
+    @admin.display(
+        description="مدیریت کامنت",
+    )
+    def comment_actions(
+        self,
+        obj,
+    ):
 
         approve_url = reverse(
             "admin:blog_comment_approve",
@@ -415,28 +646,54 @@ class CommentAdmin(JalaliDateAdminMixin, AuditAdmin):
         )
 
         if obj.status == CommentStatus.APPROVED:
+
             return format_html(
-                '<span style="color:green;font-weight:bold;">تایید شده</span> | '
-                '<a class="button" href="{}">رد کردن</a>',
+                '<span style="color:green;font-weight:bold;">'
+                "تایید شده"
+                "</span> | "
+                '<a class="button" href="{}">'
+                "رد کردن"
+                "</a>",
                 reject_url,
             )
 
         if obj.status == CommentStatus.REJECTED:
+
             return format_html(
-                '<a class="button" href="{}">تایید کردن</a> | '
-                '<span style="color:red;font-weight:bold;">رد شده</span>',
+                '<a class="button" href="{}">'
+                "تایید کردن"
+                "</a> | "
+                '<span style="color:red;font-weight:bold;">'
+                "رد شده"
+                "</span>",
                 approve_url,
             )
 
         return format_html(
-            '<a class="button" href="{}">تایید</a> '
-            '<a class="button" href="{}">رد</a>',
+            '<a class="button" href="{}">'
+            "تایید"
+            "</a> "
+            '<a class="button" href="{}">'
+            "رد"
+            "</a>",
             approve_url,
             reject_url,
         )
 
-    def approve_comment(self, request, comment_id):
-        comment = get_object_or_404(Comment, pk=comment_id)
+    # =====================================================
+    # Approve Comment
+    # =====================================================
+
+    def approve_comment(
+        self,
+        request,
+        comment_id,
+    ):
+
+        comment = get_object_or_404(
+            Comment,
+            pk=comment_id,
+        )
 
         comment.approve()
 
@@ -448,15 +705,30 @@ class CommentAdmin(JalaliDateAdminMixin, AuditAdmin):
             object_repr=str(comment),
         )
 
-        messages.success(request, "کامنت تایید شد.")
+        messages.success(
+            request,
+            "کامنت تایید شد.",
+        )
 
         return redirect(
             "admin:blog_comment_change",
             comment.pk,
         )
 
-    def reject_comment(self, request, comment_id):
-        comment = get_object_or_404(Comment, pk=comment_id)
+    # =====================================================
+    # Reject Comment
+    # =====================================================
+
+    def reject_comment(
+        self,
+        request,
+        comment_id,
+    ):
+
+        comment = get_object_or_404(
+            Comment,
+            pk=comment_id,
+        )
 
         comment.reject()
 
@@ -468,25 +740,49 @@ class CommentAdmin(JalaliDateAdminMixin, AuditAdmin):
             object_repr=str(comment),
         )
 
-        messages.success(request, "کامنت رد شد.")
+        messages.success(
+            request,
+            "کامنت رد شد.",
+        )
 
         return redirect(
             "admin:blog_comment_change",
             comment.pk,
         )
 
-    def has_add_permission(self, request):
+    # =====================================================
+    # Permissions
+    # =====================================================
+
+    def has_add_permission(
+        self,
+        request,
+    ):
         return False
 
-    def has_delete_permission(self, request, obj=None):
-        # return request.user.is_superuser
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
         return False
 
-    def has_change_permission(self, request, obj=None):
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
         return request.user.is_superuser
 
-    def has_view_permission(self, request, obj=None):
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
         return request.user.is_superuser
 
-    def has_module_permission(self, request):
+    def has_module_permission(
+        self,
+        request,
+    ):
         return False

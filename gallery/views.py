@@ -1,57 +1,121 @@
-from django.shortcuts import render
-from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.filters import SearchFilter
-from rest_framework.generics import ListAPIView
-from .models import GalleryImage
-from .serializers import GalleryImageSerializer
-from django_filters import rest_framework as filters
-from common.pagination import DefaultNumberPagination, DefaultCursorPagination
-from rest_framework_extensions.cache.mixins import CacheResponseMixin
+from django_filters import (
+    rest_framework as filters,
+)
+
+from django_filters.rest_framework import (
+    DjangoFilterBackend,
+)
+
+from rest_framework.filters import (
+    SearchFilter,
+)
+
+from rest_framework.generics import (
+    ListAPIView,
+)
+
+from rest_framework_extensions.cache.mixins import (
+    CacheResponseMixin,
+)
+
+from common.mixins import (
+    BaseResponseMixin,
+)
+
+from common.pagination import (
+    DefaultCursorPagination,
+)
+
 from .key_constructors import (
     GalleryListKeyConstructor,
 )
-from common.mixins import BaseResponseMixin
+
+from .models import (
+    GalleryImage,
+)
+
+from .serializers import (
+    GalleryImageSerializer,
+)
 
 
-class GalleryImageFilter(filters.FilterSet):
+# =========================================================
+# Filters
+# =========================================================
+
+class GalleryImageFilter(
+    filters.FilterSet,
+):
+
     category = filters.CharFilter(
-        field_name="categories__slug"
+        field_name="categories__slug",
     )
 
     class Meta:
-        model = GalleryImage
-        fields = ["category"]
 
+        model = GalleryImage
+
+        fields = [
+            "category",
+        ]
+
+
+# =========================================================
+# Gallery Image List
+# =========================================================
 
 class GalleryImageListAPIView(
     BaseResponseMixin,
     CacheResponseMixin,
-    ListAPIView
+    ListAPIView,
 ):
+
     list_cache_timeout = 60 * 15
-    list_cache_key_func = GalleryListKeyConstructor()
 
-    success_detail = ".عکس های گالری با موفقیت دریافت شدند"
+    list_cache_key_func = (
+        GalleryListKeyConstructor()
+    )
 
-    serializer_class = GalleryImageSerializer
+    success_detail = (
+        ".عکس های گالری با موفقیت دریافت شدند"
+    )
 
-    pagination_class = DefaultCursorPagination
+    serializer_class = (
+        GalleryImageSerializer
+    )
+
+    pagination_class = (
+        DefaultCursorPagination
+    )
 
     filter_backends = [
         DjangoFilterBackend,
         SearchFilter,
     ]
 
-    filterset_class = GalleryImageFilter
+    filterset_class = (
+        GalleryImageFilter
+    )
 
     search_fields = [
         "alt",
     ]
 
+    # =====================================================
+    # Queryset
+    # =====================================================
+
     def get_queryset(self):
+
         return (
             GalleryImage.objects
-            .filter(is_active=True)
-            .prefetch_related("categories")
-            .order_by("-created_date")
+            .filter(
+                is_active=True,
+            )
+            .prefetch_related(
+                "categories",
+            )
+            .order_by(
+                "-created_date",
+            )
         )

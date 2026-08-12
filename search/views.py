@@ -1,131 +1,402 @@
-from django.db.models import Q
-from rest_framework.generics import GenericAPIView
-from rest_framework.response import Response
-from drf_spectacular.utils import extend_schema
-from common.pagination import DefaultNumberPagination, DefaultCursorPagination
-from blog.models import Post
-from products.models import Product
-from services.models import Service
-from blog.serializers import PostListSerializer
-from products.serializers import ProductListSerializer
-from services.serializers import ServiceListSerializer
-from .serializers import SearchQuerySerializer
+from django.db.models import (
+    Q,
+)
 
+from drf_spectacular.utils import (
+    extend_schema,
+)
+
+from rest_framework.generics import (
+    GenericAPIView,
+)
+
+from rest_framework.response import (
+    Response,
+)
+
+from blog.models import (
+    Post,
+)
+
+from blog.serializers import (
+    PostListSerializer,
+)
+
+from common.pagination import (
+    DefaultNumberPagination,
+    DefaultCursorPagination,
+)
+
+from products.models import (
+    Product,
+)
+
+from products.serializers import (
+    ProductListSerializer,
+)
+
+from services.models import (
+    Service,
+)
+
+from services.serializers import (
+    ServiceListSerializer,
+)
+
+from .serializers import (
+    SearchQuerySerializer,
+)
+
+
+# =========================================================
+# Search
+# =========================================================
 
 @extend_schema(
-    parameters=[SearchQuerySerializer],
+    parameters=[
+        SearchQuerySerializer,
+    ],
 )
-class SearchAPIView(GenericAPIView):
+class SearchAPIView(
+    GenericAPIView,
+):
 
-    pagination_class = DefaultCursorPagination
+    pagination_class = (
+        DefaultNumberPagination
+    )
 
-    # فقط برای جلوگیری از خطای GenericAPIView
-    def get_queryset(self):
+    # =====================================================
+    # Queryset
+    # =====================================================
+
+    def get_queryset(
+        self,
+    ):
+
         return Product.objects.none()
 
-    def get(self, request, *args, **kwargs):
+    # =====================================================
+    # GET
+    # =====================================================
 
-        query_serializer = SearchQuerySerializer(
-            data=request.query_params
+    def get(
+        self,
+        request,
+        *args,
+        **kwargs,
+    ):
+
+        query_serializer = (
+            SearchQuerySerializer(
+                data=request.query_params,
+            )
         )
-        query_serializer.is_valid(raise_exception=True)
 
-        query = query_serializer.validated_data.get("q", "").strip()
-        search_type = query_serializer.validated_data.get("type")
-        ordering = query_serializer.validated_data.get("ordering", "newest")
+        query_serializer.is_valid(
+            raise_exception=True,
+        )
+
+        query = (
+            query_serializer
+            .validated_data
+            .get(
+                "q",
+                "",
+            )
+            .strip()
+        )
+
+        search_type = (
+            query_serializer
+            .validated_data
+            .get(
+                "type",
+            )
+        )
+
+        ordering = (
+            query_serializer
+            .validated_data
+            .get(
+                "ordering",
+                "newest",
+            )
+        )
+
+        # =================================================
+        # Empty Query
+        # =================================================
 
         if not query:
-            page = self.paginate_queryset([])
+
+            page = self.paginate_queryset(
+                []
+            )
 
             if page is not None:
-                return self.get_paginated_response(page)
 
-            return Response([])
+                return (
+                    self
+                    .get_paginated_response(
+                        page,
+                    )
+                )
+
+            return Response(
+                []
+            )
 
         results = []
 
-        # ---------------- Products ----------------
+        # =================================================
+        # Products
+        # =================================================
 
-        if search_type in [None, "product"]:
+        if search_type in [
+            None,
+            "product",
+        ]:
 
-            products = Product.objects.filter(
-                is_active=True
-            ).filter(
-                Q(title__icontains=query) |
-                Q(short_description__icontains=query) |
-                Q(description__icontains=query)
-            ).prefetch_related(
-                "images"
+            products = (
+                Product.objects
+                .filter(
+                    is_active=True,
+                )
+                .filter(
+                    Q(
+                        title__icontains=query,
+                    )
+                    |
+                    Q(
+                        short_description__icontains=query,
+                    )
+                    |
+                    Q(
+                        description__icontains=query,
+                    )
+                    |
+                    Q(
+                        categories__name__icontains=query,
+                    )
+                    |
+                    Q(
+                        variants__sku__icontains=query,
+                    )
+                    |
+                    Q(
+                        variants__option_values__value__icontains=query,
+                    )
+                )
+                .distinct()
+                .prefetch_related(
+                    "images",
+                )
             )
 
+            # ---------------------------------------------
+            # Ordering
+            # ---------------------------------------------
+
             if ordering == "newest":
-                products = products.order_by("-created_date")
+
+                products = (
+                    products
+                    .order_by(
+                        "-created_date",
+                    )
+                )
+
             else:
-                products = products.order_by("created_date")
+
+                products = (
+                    products
+                    .order_by(
+                        "created_date",
+                    )
+                )
+
+            # ---------------------------------------------
+            # Serialize
+            # ---------------------------------------------
 
             for product in ProductListSerializer(
                 products,
                 many=True,
-                context={"request": request},
+                context={
+                    "request": request,
+                },
             ).data:
-                product["type"] = "product"
-                results.append(product)
 
-        # ---------------- Services ----------------
+                product["type"] = (
+                    "product"
+                )
 
-        if search_type in [None, "service"]:
+                results.append(
+                    product
+                )
 
-            services = Service.objects.filter(
-                is_active=True
-            ).filter(
-                Q(title__icontains=query) |
-                Q(short_description__icontains=query) |
-                Q(description__icontains=query)
-            ).prefetch_related(
-                "images"
+        # =================================================
+        # Services
+        # =================================================
+
+        if search_type in [
+            None,
+            "service",
+        ]:
+
+            services = (
+                Service.objects
+                .filter(
+                    is_active=True,
+                )
+                .filter(
+                    Q(
+                        title__icontains=query,
+                    )
+                    |
+                    Q(
+                        short_description__icontains=query,
+                    )
+                    |
+                    Q(
+                        description__icontains=query,
+                    )
+                )
+                .prefetch_related(
+                    "images",
+                )
             )
 
+            # ---------------------------------------------
+            # Ordering
+            # ---------------------------------------------
+
             if ordering == "newest":
-                services = services.order_by("-created_date")
+
+                services = (
+                    services
+                    .order_by(
+                        "-created_date",
+                    )
+                )
+
             else:
-                services = services.order_by("created_date")
+
+                services = (
+                    services
+                    .order_by(
+                        "created_date",
+                    )
+                )
+
+            # ---------------------------------------------
+            # Serialize
+            # ---------------------------------------------
 
             for service in ServiceListSerializer(
                 services,
                 many=True,
-                context={"request": request},
+                context={
+                    "request": request,
+                },
             ).data:
-                service["type"] = "service"
-                results.append(service)
 
-        # ---------------- Posts ----------------
+                service["type"] = (
+                    "service"
+                )
 
-        if search_type in [None, "post"]:
+                results.append(
+                    service
+                )
 
-            posts = Post.objects.filter(
-                is_published=True
-            ).filter(
-                Q(title__icontains=query) |
-                Q(short_content__icontains=query) |
-                Q(content__icontains=query)
+        # =================================================
+        # Posts
+        # =================================================
+
+        if search_type in [
+            None,
+            "post",
+        ]:
+
+            posts = (
+                Post.objects
+                .filter(
+                    is_published=True,
+                )
+                .filter(
+                    Q(
+                        title__icontains=query,
+                    )
+                    |
+                    Q(
+                        short_content__icontains=query,
+                    )
+                    |
+                    Q(
+                        content__icontains=query,
+                    )
+                )
             )
 
+            # ---------------------------------------------
+            # Ordering
+            # ---------------------------------------------
+
             if ordering == "newest":
-                posts = posts.order_by("-published_date")
+
+                posts = (
+                    posts
+                    .order_by(
+                        "-published_date",
+                    )
+                )
+
             else:
-                posts = posts.order_by("published_date")
+
+                posts = (
+                    posts
+                    .order_by(
+                        "published_date",
+                    )
+                )
+
+            # ---------------------------------------------
+            # Serialize
+            # ---------------------------------------------
 
             for post in PostListSerializer(
                 posts,
                 many=True,
-                context={"request": request},
+                context={
+                    "request": request,
+                },
             ).data:
-                post["type"] = "post"
-                results.append(post)
 
-        page = self.paginate_queryset(results)
+                post["type"] = (
+                    "post"
+                )
+
+                results.append(
+                    post
+                )
+
+        # =================================================
+        # Pagination
+        # =================================================
+
+        page = self.paginate_queryset(
+            results
+        )
 
         if page is not None:
-            return self.get_paginated_response(page)
 
-        return Response(results)
+            return (
+                self
+                .get_paginated_response(
+                    page,
+                )
+            )
+
+        return Response(
+            results
+        )

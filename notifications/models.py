@@ -1,10 +1,22 @@
-from django.db import models
-from django.contrib.auth import get_user_model
+from django.contrib.auth import (
+    get_user_model,
+)
+
+from django.db import (
+    models,
+)
+
 
 User = get_user_model()
 
 
-class SMSLog(models.Model):
+# =========================================================
+# SMS Log
+# =========================================================
+
+class SMSLog(
+    models.Model,
+):
 
     sender = models.ForeignKey(
         User,
@@ -39,15 +51,33 @@ class SMSLog(models.Model):
     )
 
     class Meta:
-        ordering = ["-created_date"]
-        verbose_name = "گزارش پیامک"
-        verbose_name_plural = "گزارش پیامک‌ها"
+
+        ordering = [
+            "-created_date",
+        ]
+
+        verbose_name = (
+            "گزارش پیامک"
+        )
+
+        verbose_name_plural = (
+            "گزارش پیامک‌ها"
+        )
 
     def __str__(self):
-        return f"SMS #{self.pk}"
+
+        return (
+            f"SMS #{self.pk}"
+        )
 
 
-class SMSLogItem(models.Model):
+# =========================================================
+# SMS Log Item
+# =========================================================
+
+class SMSLogItem(
+    models.Model,
+):
 
     log = models.ForeignKey(
         SMSLog,
@@ -75,8 +105,15 @@ class SMSLogItem(models.Model):
     )
 
     class Meta:
-        verbose_name = "جزئیات پیامک"
-        verbose_name_plural = "جزئیات پیامک‌ها"
+
+        verbose_name = (
+            "جزئیات پیامک"
+        )
+
+        verbose_name_plural = (
+            "جزئیات پیامک‌ها"
+        )
 
     def __str__(self):
+
         return self.phone
