@@ -13,6 +13,9 @@ from common.models import (
     TimeStampedModel,
 )
 
+from .utils import (
+    post_image_upload_path,
+)
 
 User = get_user_model()
 
@@ -133,7 +136,7 @@ class Post(
 
     image = models.ImageField(
         verbose_name="عکس",
-        upload_to="blog/covers/",
+        upload_to=post_image_upload_path,
         blank=True,
         null=True,
     )

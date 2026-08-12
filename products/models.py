@@ -30,6 +30,10 @@ from common.models import (
     TimeStampedModel,
 )
 
+from .utils import (
+    product_image_upload_path,
+)
+
 
 User = get_user_model()
 
@@ -292,7 +296,7 @@ class ProductImage(
 
     image = models.ImageField(
         verbose_name="عکس",
-        upload_to="products/images/",
+        upload_to=product_image_upload_path,
     )
 
     alt = models.CharField(

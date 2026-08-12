@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+from ..utils import profile_image_upload_path
 
 
 User = get_user_model()
@@ -35,7 +36,7 @@ class Profile(models.Model):
 
     image = models.ImageField(
         verbose_name="عکس",
-        upload_to="accounts/avatars/",
+        upload_to=profile_image_upload_path,
         null=True,
         blank=True,
     )

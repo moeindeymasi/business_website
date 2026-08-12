@@ -22,6 +22,10 @@ from common.models import (
     TimeStampedModel,
 )
 
+from .utils import (
+    service_image_upload_path,
+)
+
 
 # =========================================================
 # Service Category
@@ -276,7 +280,7 @@ class ServiceImage(
 
     image = models.ImageField(
         verbose_name="عکس",
-        upload_to="services/images/",
+        upload_to=service_image_upload_path,
     )
 
     alt = models.CharField(
