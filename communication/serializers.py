@@ -8,7 +8,7 @@ from common.utils.logger import (
 from common.pagination import (
     DefaultCursorPagination,
 )
-from common.mixins import (
+from common.mixins.responses import (
     BaseResponseMixin,
 )
 from rest_framework.permissions import (

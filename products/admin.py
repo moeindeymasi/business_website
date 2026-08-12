@@ -1,23 +1,27 @@
+from urllib.parse import (
+    urlencode,
+)
+
 from django import forms
-
 from django.contrib import admin
-
+from django.contrib.admin import (
+    display,
+)
+from django.shortcuts import (
+    redirect,
+)
 from django.core.exceptions import (
     ValidationError,
 )
-
 from django.forms.models import (
     BaseInlineFormSet,
 )
-
 from django.http import (
     HttpResponseRedirect,
 )
-
 from django.urls import (
     reverse,
 )
-
 from django.utils.html import (
     format_html,
 )
@@ -25,8 +29,7 @@ from django.utils.html import (
 from common.admin.audit import (
     AuditAdmin,
 )
-
-from common.admin.mixins import (
+from common.mixins.admin import (
     JalaliDateAdminMixin,
 )
 
@@ -134,7 +137,15 @@ class ProductCategoryAdmin(
         request,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.add_productcategory",
+                )
+            )
+        )
 
     def has_delete_permission(
         self,
@@ -142,7 +153,15 @@ class ProductCategoryAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.delete_productcategory",
+                )
+            )
+        )
 
     def has_change_permission(
         self,
@@ -150,7 +169,15 @@ class ProductCategoryAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.change_productcategory",
+                )
+            )
+        )
 
     def has_view_permission(
         self,
@@ -158,14 +185,30 @@ class ProductCategoryAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_productcategory",
+                )
+            )
+        )
 
     def has_module_permission(
         self,
         request,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_productcategory",
+                )
+            )
+        )
 
 
 # =========================================================
@@ -230,7 +273,15 @@ class ProductImageInline(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.add_productimage",
+                )
+            )
+        )
 
     def has_delete_permission(
         self,
@@ -238,7 +289,15 @@ class ProductImageInline(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.delete_productimage",
+                )
+            )
+        )
 
     def has_change_permission(
         self,
@@ -246,7 +305,15 @@ class ProductImageInline(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.change_productimage",
+                )
+            )
+        )
 
     def has_view_permission(
         self,
@@ -254,7 +321,15 @@ class ProductImageInline(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_productimage",
+                )
+            )
+        )
 
 
 # =========================================================
@@ -325,7 +400,9 @@ class ProductVariantInlineForm(
     # Option Values Validation
     # =====================================================
 
-    def clean_option_values(self):
+    def clean_option_values(
+        self,
+    ):
 
         values = self.cleaned_data.get(
             "option_values"
@@ -394,7 +471,9 @@ class ProductVariantInlineForm(
     # Validation
     # =====================================================
 
-    def clean(self):
+    def clean(
+        self,
+    ):
 
         cleaned_data = (
             super().clean()
@@ -468,7 +547,9 @@ class ProductVariantInlineFormSet(
     # Validation
     # =====================================================
 
-    def clean(self):
+    def clean(
+        self,
+    ):
 
         super().clean()
 
@@ -613,7 +694,12 @@ class ProductVariantInline(
 
         return (
             request.user.is_superuser
-            and obj is not None
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.add_productvariant",
+                )
+            )
         )
 
     def has_delete_permission(
@@ -622,7 +708,15 @@ class ProductVariantInline(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.delete_productvariant",
+                )
+            )
+        )
 
     def has_change_permission(
         self,
@@ -630,7 +724,15 @@ class ProductVariantInline(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.change_productvariant",
+                )
+            )
+        )
 
     def has_view_permission(
         self,
@@ -638,7 +740,15 @@ class ProductVariantInline(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_productvariant",
+                )
+            )
+        )
 
 
 # =========================================================
@@ -658,6 +768,8 @@ class ProductAdmin(
         "title",
         "image_preview",
         "is_active",
+        "review_count",
+        "question_count",
         "jalali_created_date",
     )
 
@@ -693,6 +805,10 @@ class ProductAdmin(
         "jalali_updated_date",
         "image_preview",
         "large_image_preview",
+        "reviews_admin_link",
+        "questions_admin_link",
+        "review_count",
+        "question_count",
     )
 
     fieldsets = (
@@ -729,6 +845,17 @@ class ProductAdmin(
                     "title",
                     "short_description",
                     "description",
+                )
+            },
+        ),
+        (
+            "نظرات و پرسش‌ها",
+            {
+                "fields": (
+                    "review_count",
+                    "question_count",
+                    "reviews_admin_link",
+                    "questions_admin_link",
                 )
             },
         ),
@@ -821,6 +948,10 @@ class ProductAdmin(
             image.image.url,
         )
 
+    # =====================================================
+    # Large Image Preview
+    # =====================================================
+
     @admin.display(
         description="عکس اصلی",
     )
@@ -852,6 +983,147 @@ class ProductAdmin(
         )
 
     # =====================================================
+    # Reviews Link
+    # =====================================================
+
+    @admin.display(
+        description="نظرات محصول",
+    )
+    def reviews_admin_link(
+        self,
+        obj,
+    ):
+
+        if not obj or not obj.pk:
+
+            return "-"
+
+        url = reverse(
+            "admin:products_productreview_changelist",
+        )
+
+        query = urlencode(
+            {
+                "product__id__exact": obj.pk,
+            }
+        )
+
+        return format_html(
+            '<a class="button" href="{}?{}">'
+            "مشاهده و مدیریت نظرات این محصول"
+            "</a>",
+            url,
+            query,
+        )
+
+    # =====================================================
+    # Questions Link
+    # =====================================================
+
+    @admin.display(
+        description="پرسش‌های محصول",
+    )
+    def questions_admin_link(
+        self,
+        obj,
+    ):
+
+        if not obj or not obj.pk:
+
+            return "-"
+
+        url = reverse(
+            "admin:products_productquestion_changelist",
+        )
+
+        query = urlencode(
+            {
+                "product__id__exact": obj.pk,
+            }
+        )
+
+        return format_html(
+            '<a class="button" href="{}?{}">'
+            "مشاهده و مدیریت پرسش‌های این محصول"
+            "</a>",
+            url,
+            query,
+        )
+
+    # =====================================================
+    # Review Count
+    # =====================================================
+
+    @admin.display(
+        description="تعداد نظرات",
+        ordering="reviews__count",
+    )
+    def review_count(
+        self,
+        obj,
+    ):
+
+        return obj.reviews.count()
+
+    # =====================================================
+    # Question Count
+    # =====================================================
+
+    @admin.display(
+        description="تعداد سوالات",
+        ordering="questions__count",
+    )
+    def question_count(
+        self,
+        obj,
+    ):
+
+        return obj.questions.count()
+
+    # =====================================================
+    # Delete Dependencies
+    # =====================================================
+
+    def get_deleted_objects(
+        self,
+        objs,
+        request,
+    ):
+
+        (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
+        ) = super().get_deleted_objects(
+            objs,
+            request,
+        )
+
+        perms_needed.discard(
+            ProductImage._meta.verbose_name
+        )
+
+        perms_needed.discard(
+            ProductVariant._meta.verbose_name
+        )
+
+        perms_needed.discard(
+            ProductReview._meta.verbose_name
+        )
+
+        perms_needed.discard(
+            ProductQuestion._meta.verbose_name
+        )
+
+        return (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
+        )
+
+    # =====================================================
     # Permissions
     # =====================================================
 
@@ -860,7 +1132,15 @@ class ProductAdmin(
         request,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.add_product",
+                )
+            )
+        )
 
     def has_delete_permission(
         self,
@@ -868,7 +1148,15 @@ class ProductAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.delete_product",
+                )
+            )
+        )
 
     def has_change_permission(
         self,
@@ -876,7 +1164,15 @@ class ProductAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.change_product",
+                )
+            )
+        )
 
     def has_view_permission(
         self,
@@ -884,14 +1180,30 @@ class ProductAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_product",
+                )
+            )
+        )
 
     def has_module_permission(
         self,
         request,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_product",
+                )
+            )
+        )
 
 
 # =========================================================
@@ -926,6 +1238,7 @@ class ProductImageAdmin(
 
     list_filter = (
         "is_primary",
+        "product",
     )
 
     readonly_fields = (
@@ -1134,7 +1447,15 @@ class ProductImageAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.delete_productimage",
+                )
+            )
+        )
 
     def has_change_permission(
         self,
@@ -1142,7 +1463,15 @@ class ProductImageAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.change_productimage",
+                )
+            )
+        )
 
     def has_view_permission(
         self,
@@ -1150,7 +1479,15 @@ class ProductImageAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_productimage",
+                )
+            )
+        )
 
     def has_module_permission(
         self,
@@ -1190,7 +1527,15 @@ class ProductOptionValueInline(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.add_productoptionvalue",
+                )
+            )
+        )
 
     def has_delete_permission(
         self,
@@ -1198,7 +1543,15 @@ class ProductOptionValueInline(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.delete_productoptionvalue",
+                )
+            )
+        )
 
     def has_change_permission(
         self,
@@ -1206,7 +1559,15 @@ class ProductOptionValueInline(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.change_productoptionvalue",
+                )
+            )
+        )
 
     def has_view_permission(
         self,
@@ -1214,7 +1575,15 @@ class ProductOptionValueInline(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_productoptionvalue",
+                )
+            )
+        )
 
 
 # =========================================================
@@ -1299,6 +1668,37 @@ class ProductOptionAdmin(
         return obj.products.count()
 
     # =====================================================
+    # Delete Dependencies
+    # =====================================================
+
+    def get_deleted_objects(
+        self,
+        objs,
+        request,
+    ):
+
+        (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
+        ) = super().get_deleted_objects(
+            objs,
+            request,
+        )
+
+        perms_needed.discard(
+            ProductOptionValue._meta.verbose_name
+        )
+
+        return (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
+        )
+
+    # =====================================================
     # Permissions
     # =====================================================
 
@@ -1307,7 +1707,15 @@ class ProductOptionAdmin(
         request,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.add_productoption",
+                )
+            )
+        )
 
     def has_delete_permission(
         self,
@@ -1315,7 +1723,15 @@ class ProductOptionAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.delete_productoption",
+                )
+            )
+        )
 
     def has_change_permission(
         self,
@@ -1323,7 +1739,15 @@ class ProductOptionAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.change_productoption",
+                )
+            )
+        )
 
     def has_view_permission(
         self,
@@ -1331,14 +1755,30 @@ class ProductOptionAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_productoption",
+                )
+            )
+        )
 
     def has_module_permission(
         self,
         request,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_productoption",
+                )
+            )
+        )
 
 
 # =========================================================
@@ -1460,7 +1900,15 @@ class ProductVariantAdmin(
         request,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.add_productvariant",
+                )
+            )
+        )
 
     def has_delete_permission(
         self,
@@ -1468,7 +1916,15 @@ class ProductVariantAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.delete_productvariant",
+                )
+            )
+        )
 
     def has_change_permission(
         self,
@@ -1476,7 +1932,15 @@ class ProductVariantAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.change_productvariant",
+                )
+            )
+        )
 
     def has_view_permission(
         self,
@@ -1484,35 +1948,49 @@ class ProductVariantAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_productvariant",
+                )
+            )
+        )
 
     def has_module_permission(
         self,
         request,
     ):
 
-        return request.user.is_superuser
+        return False
+
 
 # =========================================================
 # Product Review
 # =========================================================
 
-
 @admin.register(ProductReview)
 class ProductReviewAdmin(
-    admin.ModelAdmin,
+    JalaliDateAdminMixin,
+    AuditAdmin,
 ):
+
+    object_name = "PRODUCT_REVIEW"
 
     list_display = (
         "id",
         "product",
         "user",
-        "rating",
+        "rating_display",
         "is_approved",
-        "created_at",
+        "like_count",
+        "dislike_count",
+        "jalali_created_date",
     )
 
     list_filter = (
+        "product",
         "is_approved",
         "rating",
         "created_at",
@@ -1533,48 +2011,130 @@ class ProductReviewAdmin(
         "user",
         "rating",
         "comment",
-        "created_at",
-        "updated_at",
+        "like_count",
+        "dislike_count",
+        "jalali_created_date",
+        "jalali_updated_date",
     )
 
     list_editable = (
         "is_approved",
     )
 
-
-# =========================================================
-# Product Question Reply Inline
-# =========================================================
-
-class ProductQuestionReplyInline(
-    admin.TabularInline,
-):
-
-    model = ProductQuestionReply
-
-    extra = 1
-
-    fields = (
-        "sender",
-        "content",
-        "created_at",
+    fieldsets = (
+        (
+            "اطلاعات نظر",
+            {
+                "fields": (
+                    "product",
+                    "user",
+                    "rating",
+                    "comment",
+                )
+            },
+        ),
+        (
+            "واکنش‌ها",
+            {
+                "fields": (
+                    "like_count",
+                    "dislike_count",
+                )
+            },
+        ),
+        (
+            "وضعیت",
+            {
+                "fields": (
+                    "is_approved",
+                )
+            },
+        ),
+        (
+            "تاریخ‌ها",
+            {
+                "fields": (
+                    "jalali_created_date",
+                    "jalali_updated_date",
+                )
+            },
+        ),
     )
 
-    readonly_fields = (
-        "sender",
-        "created_at",
+    # =====================================================
+    # Rating
+    # =====================================================
+
+    @admin.display(
+        description="امتیاز",
+        ordering="rating",
     )
+    def rating_display(
+        self,
+        obj,
+    ):
+
+        return (
+            f"{obj.rating} / 5"
+        )
+
+    # =====================================================
+    # Permissions
+    # =====================================================
 
     def has_add_permission(
+        self,
+        request,
+    ):
+
+        return False
+
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return False
+
+    def has_change_permission(
         self,
         request,
         obj=None,
     ):
 
         return (
-            request.user.is_staff
-            or request.user.is_superuser
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.change_productreview",
+                )
+            )
         )
+
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_productreview",
+                )
+            )
+        )
+
+    def has_module_permission(
+        self,
+        request,
+    ):
+
+        return False
 
 
 # =========================================================
@@ -1582,21 +2142,28 @@ class ProductQuestionReplyInline(
 # =========================================================
 
 @admin.register(
-    ProductQuestion
+    ProductQuestion,
 )
 class ProductQuestionAdmin(
-    admin.ModelAdmin,
+    JalaliDateAdminMixin,
+    AuditAdmin,
 ):
+
+    object_name = "PRODUCT_QUESTION"
 
     list_display = (
         "id",
         "product",
         "user",
         "status",
-        "created_at",
+        "replies_count",
+        "like_count",
+        "dislike_count",
+        "jalali_created_date",
     )
 
     list_filter = (
+        "product",
         "status",
         "created_at",
     )
@@ -1615,10 +2182,461 @@ class ProductQuestionAdmin(
         "product",
         "user",
         "content",
-        "created_at",
-        "updated_at",
+        "status",
+        "replies_count",
+        "like_count",
+        "dislike_count",
+        "jalali_created_date",
+        "jalali_updated_date",
+        "reply_button",
     )
 
-    inlines = (
-        ProductQuestionReplyInline,
+    fieldsets = (
+        (
+            "اطلاعات سؤال",
+            {
+                "fields": (
+                    "product",
+                    "user",
+                    "status",
+                    "replies_count",
+                )
+            },
+        ),
+        (
+            "واکنش‌ها",
+            {
+                "fields": (
+                    "like_count",
+                    "dislike_count",
+                )
+            },
+        ),
+        (
+            "متن سؤال",
+            {
+                "fields": (
+                    "content",
+                )
+            },
+        ),
+        (
+            "پاسخ",
+            {
+                "fields": (
+                    "reply_button",
+                )
+            },
+        ),
+        (
+            "تاریخ ها",
+            {
+                "fields": (
+                    "jalali_created_date",
+                    "jalali_updated_date",
+                )
+            },
+        ),
     )
+
+    # =====================================================
+    # Replies Count
+    # =====================================================
+
+    @admin.display(
+        description="تعداد پاسخ",
+    )
+    def replies_count(
+        self,
+        obj,
+    ):
+
+        return obj.replies.count()
+
+    # =====================================================
+    # Reply Button
+    # =====================================================
+
+    @admin.display(
+        description="ایجاد پاسخ",
+    )
+    def reply_button(
+        self,
+        obj,
+    ):
+
+        if not obj or not obj.pk:
+
+            return "-"
+
+        url = (
+            reverse(
+                "admin:products_productquestionreply_add",
+            )
+            + f"?question={obj.pk}"
+        )
+
+        return format_html(
+            '<a class="button" href="{}">'
+            "اضافه کردن پاسخ"
+            "</a>",
+            url,
+        )
+
+    # =====================================================
+    # Delete Dependencies
+    # =====================================================
+
+    def get_deleted_objects(
+        self,
+        objs,
+        request,
+    ):
+
+        (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
+        ) = super().get_deleted_objects(
+            objs,
+            request,
+        )
+
+        perms_needed.discard(
+            ProductQuestionReply._meta.verbose_name
+        )
+
+        return (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
+        )
+
+    # =====================================================
+    # Permissions
+    # =====================================================
+
+    def has_add_permission(
+        self,
+        request,
+    ):
+
+        return False
+
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return False
+
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return False
+
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_productquestion",
+                )
+            )
+        )
+
+    def has_module_permission(
+        self,
+        request,
+    ):
+
+        return False
+
+
+# =========================================================
+# Product Question Reply
+# =========================================================
+
+@admin.register(
+    ProductQuestionReply,
+)
+class ProductQuestionReplyAdmin(
+    JalaliDateAdminMixin,
+    AuditAdmin,
+):
+
+    object_name = "PRODUCT_QUESTION_REPLY"
+
+    list_display = (
+        "id",
+        "question",
+        "sender",
+        "created_at",
+    )
+
+    search_fields = (
+        "content",
+        "question__content",
+        "question__product__title",
+        "sender__email",
+    )
+
+    list_filter = (
+        "question__product",
+        "created_at",
+    )
+
+    ordering = (
+        "-created_at",
+    )
+
+    fieldsets = (
+        (
+            "اطلاعات",
+            {
+                "fields": (
+                    "question",
+                    "sender",
+                )
+            },
+        ),
+        (
+            "متن پاسخ",
+            {
+                "fields": (
+                    "content",
+                )
+            },
+        ),
+        (
+            "تاریخ",
+            {
+                "fields": (
+                    "created_at",
+                )
+            },
+        ),
+        (
+            "لینک ها",
+            {
+                "fields": (
+                    "back_to_question",
+                )
+            },
+        ),
+    )
+
+    readonly_fields = (
+        "sender",
+        "created_at",
+        "back_to_question",
+    )
+
+    # =====================================================
+    # Question Link
+    # =====================================================
+
+    @admin.display(
+        description="لینک سؤال",
+    )
+    def back_to_question(
+        self,
+        obj,
+    ):
+
+        if not obj:
+
+            return "-"
+
+        url = reverse(
+            "admin:products_productquestion_change",
+            args=[
+                obj.question.pk,
+            ],
+        )
+
+        return format_html(
+            '<a class="button" href="{}">'
+            "→ رفتن به سؤال"
+            "</a>",
+            url,
+        )
+
+    # =====================================================
+    # Add Form
+    # =====================================================
+
+    def get_fieldsets(
+        self,
+        request,
+        obj=None,
+    ):
+
+        if obj is None:
+
+            return (
+                (
+                    "اطلاعات",
+                    {
+                        "fields": (
+                            "question",
+                        )
+                    },
+                ),
+                (
+                    "متن پاسخ",
+                    {
+                        "fields": (
+                            "content",
+                        )
+                    },
+                ),
+            )
+
+        return super().get_fieldsets(
+            request,
+            obj,
+        )
+
+    # =====================================================
+    # Initial Question
+    # =====================================================
+
+    def get_changeform_initial_data(
+        self,
+        request,
+    ):
+
+        initial = (
+            super()
+            .get_changeform_initial_data(
+                request,
+            )
+        )
+
+        question = request.GET.get(
+            "question",
+        )
+
+        if question:
+
+            initial["question"] = question
+
+        return initial
+
+    # =====================================================
+    # Save
+    # =====================================================
+
+    def save_model(
+        self,
+        request,
+        obj,
+        form,
+        change,
+    ):
+
+        if not change:
+
+            obj.sender = request.user
+
+        super().save_model(
+            request,
+            obj,
+            form,
+            change,
+        )
+
+        if not change:
+
+            obj.question.answer()
+
+    # =====================================================
+    # Redirect
+    # =====================================================
+
+    def response_add(
+        self,
+        request,
+        obj,
+        post_url_continue=None,
+    ):
+
+        return redirect(
+            reverse(
+                "admin:products_productquestion_change",
+                args=[
+                    obj.question.pk,
+                ],
+            )
+        )
+
+    # =====================================================
+    # Permissions
+    # =====================================================
+
+    def has_add_permission(
+        self,
+        request,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.add_productquestionreply",
+                )
+            )
+        )
+
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return False
+
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return False
+
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_productquestionreply",
+                )
+            )
+        )
+
+    def has_module_permission(
+        self,
+        request,
+    ):
+
+        return False

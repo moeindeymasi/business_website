@@ -4,7 +4,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 
 from common.admin.audit import AuditAdmin
-from common.admin.mixins import JalaliDateAdminMixin
+from common.mixins.admin import JalaliDateAdminMixin
 
 from .models import (
     Service,
@@ -104,7 +104,15 @@ class ServiceCategoryAdmin(
         request,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.add_servicecategory"
+                )
+            )
+        )
 
     def has_delete_permission(
         self,
@@ -112,7 +120,15 @@ class ServiceCategoryAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.delete_servicecategory"
+                )
+            )
+        )
 
     def has_change_permission(
         self,
@@ -120,7 +136,15 @@ class ServiceCategoryAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.change_servicecategory"
+                )
+            )
+        )
 
     def has_view_permission(
         self,
@@ -128,14 +152,30 @@ class ServiceCategoryAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.view_servicecategory"
+                )
+            )
+        )
 
     def has_module_permission(
         self,
         request,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.view_servicecategory"
+                )
+            )
+        )
 
 
 # =========================================================
@@ -201,7 +241,15 @@ class ServiceImageInline(
         obj,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.add_serviceimage"
+                )
+            )
+        )
 
     def has_delete_permission(
         self,
@@ -209,7 +257,15 @@ class ServiceImageInline(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.delete_serviceimage"
+                )
+            )
+        )
 
     def has_change_permission(
         self,
@@ -217,7 +273,15 @@ class ServiceImageInline(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.change_serviceimage"
+                )
+            )
+        )
 
     def has_view_permission(
         self,
@@ -225,7 +289,15 @@ class ServiceImageInline(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.view_serviceimage"
+                )
+            )
+        )
 
 
 # =========================================================
@@ -417,6 +489,37 @@ class ServiceAdmin(
         )
 
     # =====================================================
+    # Delete Dependencies
+    # =====================================================
+
+    def get_deleted_objects(
+        self,
+        objs,
+        request,
+    ):
+
+        (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
+        ) = super().get_deleted_objects(
+            objs,
+            request,
+        )
+
+        perms_needed.discard(
+            ServiceImage._meta.verbose_name
+        )
+
+        return (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
+        )
+
+    # =====================================================
     # Permissions
     # =====================================================
 
@@ -425,7 +528,15 @@ class ServiceAdmin(
         request,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.add_service"
+                )
+            )
+        )
 
     def has_delete_permission(
         self,
@@ -433,7 +544,15 @@ class ServiceAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.delete_service"
+                )
+            )
+        )
 
     def has_change_permission(
         self,
@@ -441,7 +560,15 @@ class ServiceAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.change_service"
+                )
+            )
+        )
 
     def has_view_permission(
         self,
@@ -449,14 +576,30 @@ class ServiceAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.view_service"
+                )
+            )
+        )
 
     def has_module_permission(
         self,
         request,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.view_service"
+                )
+            )
+        )
 
 
 # =========================================================
@@ -698,7 +841,15 @@ class ServiceImageAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.delete_serviceimage"
+                )
+            )
+        )
 
     def has_change_permission(
         self,
@@ -706,7 +857,15 @@ class ServiceImageAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.change_serviceimage"
+                )
+            )
+        )
 
     def has_view_permission(
         self,
@@ -714,7 +873,15 @@ class ServiceImageAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "services.view_serviceimage"
+                )
+            )
+        )
 
     def has_module_permission(
         self,

@@ -6,7 +6,7 @@ from .models import (
     StaticPage,
 )
 from . import serializers
-from common.mixins import (
+from common.mixins.responses import (
     BaseResponseMixin,
 )
 from rest_framework.generics import (

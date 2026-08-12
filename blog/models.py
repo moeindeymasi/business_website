@@ -13,6 +13,10 @@ from common.models import (
     TimeStampedModel,
 )
 
+from common.mixins.reactions import (
+    ReactionMixin,
+)
+
 from .utils import (
     post_image_upload_path,
 )
@@ -113,7 +117,8 @@ class Post(
     author = models.ForeignKey(
         User,
         verbose_name="نویسنده",
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
         related_name="posts",
     )
 
@@ -259,13 +264,15 @@ class CommentStatus(
 # =========================================================
 
 class Comment(
+    ReactionMixin,
     models.Model,
 ):
 
     author = models.ForeignKey(
         User,
         verbose_name="نویسنده",
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
         related_name="comments",
     )
 
@@ -290,6 +297,16 @@ class Comment(
     created_date = models.DateTimeField(
         verbose_name="تاریخ ایجاد",
         auto_now_add=True,
+    )
+
+    like_count = models.PositiveIntegerField(
+        verbose_name="تعداد لایک",
+        default=0,
+    )
+
+    dislike_count = models.PositiveIntegerField(
+        verbose_name="تعداد دیسلایک",
+        default=0,
     )
 
     class Meta:

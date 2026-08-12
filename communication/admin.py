@@ -22,7 +22,7 @@ from common.admin.audit import (
     AuditAdmin,
 )
 
-from common.admin.mixins import (
+from common.mixins.admin import (
     JalaliDateAdminMixin,
 )
 
@@ -680,6 +680,37 @@ class TicketAdmin(
                     ticket.pk,
                 ],
             )
+        )
+
+    # =====================================================
+    # Delete Dependencies
+    # =====================================================
+
+    def get_deleted_objects(
+        self,
+        objs,
+        request,
+    ):
+
+        (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
+        ) = super().get_deleted_objects(
+            objs,
+            request,
+        )
+
+        perms_needed.discard(
+            TicketReply._meta.verbose_name
+        )
+
+        return (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
         )
 
     # =====================================================

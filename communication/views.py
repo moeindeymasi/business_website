@@ -18,7 +18,7 @@ from rest_framework.permissions import (
     IsAuthenticated,
 )
 
-from common.mixins import (
+from common.mixins.responses import (
     BaseResponseMixin,
 )
 

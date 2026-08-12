@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.db.models import Q
 
 from common.admin.audit import AuditAdmin
-from common.admin.mixins import JalaliDateAdminMixin
+from common.mixins.admin import JalaliDateAdminMixin
 
 from .forms import SmsForm
 from .models import (
@@ -110,16 +110,39 @@ class SMSLogAdmin(
     )
 
     # =====================================================
-    # Permissions
+    # Delete Dependencies
     # =====================================================
 
-    def has_change_permission(
+    def get_deleted_objects(
         self,
+        objs,
         request,
-        obj=None,
     ):
 
-        return False
+        (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
+        ) = super().get_deleted_objects(
+            objs,
+            request,
+        )
+
+        perms_needed.discard(
+            SMSLogItem._meta.verbose_name
+        )
+
+        return (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
+        )
+
+    # =====================================================
+    # Permissions
+    # =====================================================
 
     def has_add_permission(
         self,
@@ -129,6 +152,14 @@ class SMSLogAdmin(
         return request.user.is_superuser
 
     def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return False
+
+    def has_change_permission(
         self,
         request,
         obj=None,

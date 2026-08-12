@@ -185,6 +185,7 @@ INSTALLED_APPS = [
     "accounts.apps.AccountsConfig",
     "blog.apps.BlogConfig",
     "cms.apps.CmsConfig",
+    "common.apps.CommonConfig",
     "communication.apps.CommunicationConfig",
     "gallery.apps.GalleryConfig",
     "notifications.apps.NotificationsConfig",

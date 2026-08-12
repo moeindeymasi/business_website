@@ -38,7 +38,7 @@ from rest_framework_extensions.cache.mixins import (
     CacheResponseMixin,
 )
 
-from common.mixins import (
+from common.mixins.responses import (
     BaseResponseMixin,
 )
 

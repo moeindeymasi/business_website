@@ -27,7 +27,8 @@ class ContactMessage(
     user = models.ForeignKey(
         User,
         verbose_name="کاربر",
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
         related_name="contact_messages",
     )
 
@@ -244,7 +245,8 @@ class TicketReply(
     sender = models.ForeignKey(
         User,
         verbose_name="فرستنده",
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
         related_name="ticket_replies",
     )
 

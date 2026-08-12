@@ -2,7 +2,7 @@ from .models import (
     GalleryCategory,
     GalleryImage,
 )
-from common.admin.mixins import (
+from common.mixins.admin import (
     JalaliDateAdminMixin,
 )
 from common.admin.audit import (
@@ -105,7 +105,15 @@ class GalleryCategoryAdmin(
         request,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "gallery.add_gallerycategory"
+                )
+            )
+        )
 
     def has_delete_permission(
         self,
@@ -113,7 +121,15 @@ class GalleryCategoryAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "gallery.delete_gallerycategory"
+                )
+            )
+        )
 
     def has_change_permission(
         self,
@@ -121,7 +137,15 @@ class GalleryCategoryAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "gallery.change_gallerycategory"
+                )
+            )
+        )
 
     def has_view_permission(
         self,
@@ -129,14 +153,30 @@ class GalleryCategoryAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "gallery.view_gallerycategory"
+                )
+            )
+        )
 
     def has_module_permission(
         self,
         request,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "gallery.view_gallerycategory"
+                )
+            )
+        )
 
 
 # =========================================================
@@ -312,7 +352,15 @@ class GalleryImageAdmin(
         request,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "gallery.add_galleryimage"
+                )
+            )
+        )
 
     def has_delete_permission(
         self,
@@ -320,7 +368,15 @@ class GalleryImageAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "gallery.delete_galleryimage"
+                )
+            )
+        )
 
     def has_change_permission(
         self,
@@ -328,7 +384,15 @@ class GalleryImageAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "gallery.change_galleryimage"
+                )
+            )
+        )
 
     def has_view_permission(
         self,
@@ -336,11 +400,27 @@ class GalleryImageAdmin(
         obj=None,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "gallery.view_galleryimage"
+                )
+            )
+        )
 
     def has_module_permission(
         self,
         request,
     ):
 
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "gallery.view_galleryimage"
+                )
+            )
+        )

@@ -10,10 +10,11 @@ from django.utils.html import format_html
 from allauth.account.models import EmailAddress
 
 from common.admin.audit import AuditAdmin
-from common.admin.mixins import JalaliDateAdminMixin
+from common.mixins.admin import JalaliDateAdminMixin
 from common.utils.logger import log_admin
 
 from .models import Profile
+from communication.models import Ticket
 
 
 User = get_user_model()
@@ -392,6 +393,41 @@ class CustomUserAdmin(
                 "primary": True,
                 "verified": True,
             },
+        )
+
+    # =====================================================
+    # Delete Dependencies
+    # =====================================================
+
+    def get_deleted_objects(
+        self,
+        objs,
+        request,
+    ):
+
+        (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
+        ) = super().get_deleted_objects(
+            objs,
+            request,
+        )
+
+        perms_needed.discard(
+            Profile._meta.verbose_name
+        )
+
+        perms_needed.discard(
+            Ticket._meta.verbose_name
+        )
+
+        return (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
         )
 
     # =====================================================

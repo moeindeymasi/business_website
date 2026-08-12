@@ -5,7 +5,7 @@ from .models import (
     SocialMedia,
     StaticPage,
 )
-from common.admin.mixins import JalaliDateAdminMixin
+from common.mixins.admin import JalaliDateAdminMixin
 from common.admin.audit import AuditAdmin
 from django.utils.html import format_html
 from django.contrib import admin

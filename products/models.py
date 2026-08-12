@@ -30,6 +30,10 @@ from common.models import (
     TimeStampedModel,
 )
 
+from common.mixins.reactions import (
+    ReactionMixin,
+)
+
 from .utils import (
     product_image_upload_path,
 )
@@ -310,8 +314,8 @@ class ProductImage(
     )
 
     is_primary = models.BooleanField(
-        default=False,
         verbose_name="عکس اصلی",
+        default=False,
     )
 
     class Meta:
@@ -572,20 +576,24 @@ class ProductVariant(
 # =========================================================
 
 
-class ProductReview(models.Model):
+class ProductReview(
+    ReactionMixin,
+    models.Model,
+):
 
     product = models.ForeignKey(
         Product,
+        verbose_name="محصول",
         on_delete=models.CASCADE,
         related_name="reviews",
-        verbose_name="محصول",
     )
 
     user = models.ForeignKey(
         User,
-        on_delete=models.CASCADE,
-        related_name="product_reviews",
         verbose_name="کاربر",
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="product_reviews",
     )
 
     rating = models.PositiveSmallIntegerField(
@@ -601,18 +609,23 @@ class ProductReview(models.Model):
     )
 
     is_approved = models.BooleanField(
-        default=False,
         verbose_name="تایید شده",
+        default=False,
     )
 
     created_at = models.DateTimeField(
-        auto_now_add=True,
         verbose_name="تاریخ ایجاد",
+        auto_now_add=True,
     )
 
-    updated_at = models.DateTimeField(
-        auto_now=True,
-        verbose_name="تاریخ بروزرسانی",
+    like_count = models.PositiveIntegerField(
+        verbose_name="تعداد لایک",
+        default=0,
+    )
+
+    dislike_count = models.PositiveIntegerField(
+        verbose_name="تعداد دیسلایک",
+        default=0,
     )
 
     class Meta:
@@ -668,21 +681,23 @@ class ProductQuestionStatus(
 # =========================================================
 
 class ProductQuestion(
+    ReactionMixin,
     models.Model,
 ):
 
     product = models.ForeignKey(
         Product,
+        verbose_name="محصول",
         on_delete=models.CASCADE,
         related_name="questions",
-        verbose_name="محصول",
     )
 
     user = models.ForeignKey(
-        "accounts.User",
-        on_delete=models.CASCADE,
-        related_name="product_questions",
+        User,
         verbose_name="کاربر",
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="product_questions",
     )
 
     content = models.TextField(
@@ -690,20 +705,25 @@ class ProductQuestion(
     )
 
     status = models.CharField(
+        verbose_name="وضعیت",
         max_length=20,
         choices=ProductQuestionStatus.choices,
         default=ProductQuestionStatus.OPEN,
-        verbose_name="وضعیت",
     )
 
     created_at = models.DateTimeField(
-        auto_now_add=True,
         verbose_name="تاریخ ایجاد",
+        auto_now_add=True,
     )
 
-    updated_at = models.DateTimeField(
-        auto_now=True,
-        verbose_name="آخرین بروزرسانی",
+    like_count = models.PositiveIntegerField(
+        verbose_name="تعداد لایک",
+        default=0,
+    )
+
+    dislike_count = models.PositiveIntegerField(
+        verbose_name="تعداد دیسلایک",
+        default=0,
     )
 
     class Meta:
@@ -750,21 +770,23 @@ class ProductQuestion(
 # =========================================================
 
 class ProductQuestionReply(
+    ReactionMixin,
     models.Model,
 ):
 
     question = models.ForeignKey(
         ProductQuestion,
+        verbose_name="سؤال",
         on_delete=models.CASCADE,
         related_name="replies",
-        verbose_name="سؤال",
     )
 
     sender = models.ForeignKey(
-        "accounts.User",
-        on_delete=models.CASCADE,
-        related_name="product_question_replies",
+        User,
         verbose_name="پاسخ‌دهنده",
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="product_question_replies",
     )
 
     content = models.TextField(
@@ -772,8 +794,18 @@ class ProductQuestionReply(
     )
 
     created_at = models.DateTimeField(
-        auto_now_add=True,
         verbose_name="تاریخ ایجاد",
+        auto_now_add=True,
+    )
+
+    like_count = models.PositiveIntegerField(
+        verbose_name="تعداد لایک",
+        default=0,
+    )
+
+    dislike_count = models.PositiveIntegerField(
+        verbose_name="تعداد دیسلایک",
+        default=0,
     )
 
     class Meta:
@@ -787,7 +819,7 @@ class ProductQuestionReply(
         )
 
         ordering = (
-            "created_at",
+            "-created_at",
         )
 
     def save(

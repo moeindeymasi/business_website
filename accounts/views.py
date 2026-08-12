@@ -34,7 +34,7 @@ from rest_framework_simplejwt.views import (
     TokenVerifyView,
 )
 
-from common.mixins import (
+from common.mixins.responses import (
     BaseResponseMixin,
 )
 

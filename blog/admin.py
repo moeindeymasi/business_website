@@ -6,7 +6,7 @@ from django.urls import path, reverse
 from django.utils.html import format_html
 
 from common.admin.audit import AuditAdmin
-from common.admin.mixins import JalaliDateAdminMixin
+from common.mixins.admin import JalaliDateAdminMixin
 from common.utils.logger import log_admin
 
 from .models import (
@@ -107,103 +107,80 @@ class PostCategoryAdmin(
         self,
         request,
     ):
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "blog.add_postcategory"
+                )
+            )
+        )
 
     def has_delete_permission(
         self,
         request,
         obj=None,
     ):
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "blog.delete_postcategory"
+                )
+            )
+        )
 
     def has_change_permission(
         self,
         request,
         obj=None,
     ):
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "blog.change_postcategory"
+                )
+            )
+        )
 
     def has_view_permission(
         self,
         request,
         obj=None,
     ):
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "blog.view_postcategory"
+                )
+            )
+        )
 
     def has_module_permission(
         self,
         request,
     ):
-        return request.user.is_superuser
-
-
-# =========================================================
-# Comment Inline
-# =========================================================
-
-class CommentInline(
-    JalaliDateAdminMixin,
-    admin.TabularInline,
-):
-
-    model = Comment
-
-    extra = 0
-
-    can_delete = False
-
-    show_change_link = True
-
-    fields = (
-        "author",
-        "content",
-        "status",
-        "jalali_created_date",
-    )
-
-    readonly_fields = (
-        "author",
-        "content",
-        "status",
-        "jalali_created_date",
-    )
-
-    # =====================================================
-    # Permissions
-    # =====================================================
-
-    def has_add_permission(
-        self,
-        request,
-        obj=None,
-    ):
-        return False
-
-    def has_change_permission(
-        self,
-        request,
-        obj=None,
-    ):
-        return False
-
-    def has_delete_permission(
-        self,
-        request,
-        obj=None,
-    ):
-        return False
-
-    def has_view_permission(
-        self,
-        request,
-        obj=None,
-    ):
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "blog.view_postcategory"
+                )
+            )
+        )
 
 
 # =========================================================
 # Post Admin
 # =========================================================
+
 
 @admin.register(Post)
 class PostAdmin(
@@ -218,6 +195,8 @@ class PostAdmin(
         "author",
         "title",
         "is_published",
+        "comment_count",
+        "comment_actions",
         "jalali_created_date",
     )
 
@@ -240,14 +219,11 @@ class PostAdmin(
         "categories",
     )
 
-    inlines = (
-        CommentInline,
-    )
-
     readonly_fields = (
         "author",
         "slug",
         "views",
+        "comment_count",
         "jalali_created_date",
         "jalali_updated_date",
         "published_date",
@@ -269,7 +245,6 @@ class PostAdmin(
                     "author",
                     "slug",
                     "views",
-                    "image",
                     "is_published",
                 )
             },
@@ -281,6 +256,15 @@ class PostAdmin(
                     "title",
                     "short_content",
                     "content",
+                )
+            },
+        ),
+        (
+            "کامنت ها",
+            {
+                "fields": (
+                    "comment_count",
+                    "comment_actions",
                 )
             },
         ),
@@ -356,6 +340,7 @@ class PostAdmin(
     ):
 
         if not change:
+
             obj.author = request.user
 
         super().save_model(
@@ -363,6 +348,47 @@ class PostAdmin(
             obj,
             form,
             change,
+        )
+
+    # =====================================================
+    # Comment Count
+    # =====================================================
+
+    @admin.display(
+        description="تعداد کامنت",
+        ordering="comments__count",
+    )
+    def comment_count(
+        self,
+        obj,
+    ):
+
+        return obj.comments.count()
+
+    # =====================================================
+    # Comment Actions
+    # =====================================================
+
+    @admin.display(
+        description="کامنت‌های پست",
+    )
+    def comment_actions(
+        self,
+        obj,
+    ):
+
+        url = (
+            reverse(
+                "admin:blog_comment_changelist"
+            )
+            + f"?post__id__exact={obj.pk}"
+        )
+
+        return format_html(
+            '<a class="button" href="{}">'
+            "مشاهده و مدیریت کامنت‌های این پست"
+            "</a>",
+            url,
         )
 
     # =====================================================
@@ -404,34 +430,79 @@ class PostAdmin(
         self,
         request,
     ):
-        return request.user.is_superuser
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "blog.add_post"
+                )
+            )
+        )
 
     def has_delete_permission(
         self,
         request,
         obj=None,
     ):
-        return request.user.is_superuser
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "blog.delete_post"
+                )
+            )
+        )
 
     def has_change_permission(
         self,
         request,
         obj=None,
     ):
-        return request.user.is_superuser
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "blog.change_post"
+                )
+            )
+        )
 
     def has_view_permission(
         self,
         request,
         obj=None,
     ):
-        return request.user.is_superuser
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "blog.view_post"
+                )
+            )
+        )
 
     def has_module_permission(
         self,
         request,
     ):
-        return request.user.is_superuser
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "blog.view_post"
+                )
+            )
+        )
 
 
 # =========================================================
@@ -456,10 +527,13 @@ class CommentAdmin(
 
     search_fields = (
         "content",
+        "author__email",
+        "post__title",
     )
 
     list_filter = (
         "status",
+        "post",
     )
 
     ordering = (
@@ -508,7 +582,7 @@ class CommentAdmin(
             },
         ),
         (
-            "لینک ها",
+            "لینک‌ها",
             {
                 "fields": (
                     "comment_actions",
@@ -525,7 +599,7 @@ class CommentAdmin(
         description="علامت گذاری به عنوان تایید شده",
     )
     def mark_as_approved(
-        modeladmin,
+        self,
         request,
         queryset,
     ):
@@ -554,7 +628,7 @@ class CommentAdmin(
         description="علامت گذاری به عنوان رد شده",
     )
     def mark_as_rejected(
-        modeladmin,
+        self,
         request,
         queryset,
     ):
@@ -591,16 +665,18 @@ class CommentAdmin(
 
         return HttpResponseRedirect(
             reverse(
-                "admin:blog_post_change",
-                args=[obj.post.pk],
+                "admin:blog_comment_changelist"
             )
+            + f"?post__id__exact={obj.post.pk}"
         )
 
     # =====================================================
     # Custom URLs
     # =====================================================
 
-    def get_urls(self):
+    def get_urls(
+        self,
+    ):
 
         urls = super().get_urls()
 
@@ -711,8 +787,7 @@ class CommentAdmin(
         )
 
         return redirect(
-            "admin:blog_comment_change",
-            comment.pk,
+            "admin:blog_comment_changelist",
         )
 
     # =====================================================
@@ -746,8 +821,7 @@ class CommentAdmin(
         )
 
         return redirect(
-            "admin:blog_comment_change",
-            comment.pk,
+            "admin:blog_comment_changelist",
         )
 
     # =====================================================
@@ -758,6 +832,7 @@ class CommentAdmin(
         self,
         request,
     ):
+
         return False
 
     def has_delete_permission(
@@ -765,6 +840,7 @@ class CommentAdmin(
         request,
         obj=None,
     ):
+
         return False
 
     def has_change_permission(
@@ -772,17 +848,36 @@ class CommentAdmin(
         request,
         obj=None,
     ):
-        return request.user.is_superuser
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "blog.change_comment"
+                )
+            )
+        )
 
     def has_view_permission(
         self,
         request,
         obj=None,
     ):
-        return request.user.is_superuser
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "blog.view_comment"
+                )
+            )
+        )
 
     def has_module_permission(
         self,
         request,
     ):
+
         return False
