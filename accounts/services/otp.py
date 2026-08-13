@@ -1,12 +1,24 @@
 import hashlib
+
 import hmac
+
 import secrets
 
-from datetime import timedelta
+from datetime import (
+    timedelta,
+)
 
-from django.conf import settings
-from django.core.cache import cache
-from django.utils import timezone
+from django.conf import (
+    settings,
+)
+
+from django.core.cache import (
+    cache,
+)
+
+from django.utils import (
+    timezone,
+)
 
 
 OTP_KEY_PREFIX = "auth:phone_otp"

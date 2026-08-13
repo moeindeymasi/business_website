@@ -1,0 +1,377 @@
+from django.contrib import (
+    admin,
+)
+
+from django.utils.html import (
+    format_html,
+)
+
+from common.mixins.admin import (
+    JalaliDateAdminMixin,
+)
+
+from ..models.product_relations import (
+    ProductImage,
+    ProductVariant,
+)
+
+from ..models.options import (
+    ProductOptionValue,
+)
+
+from .forms import (
+    ProductVariantInlineForm,
+    ProductVariantInlineFormSet
+)
+
+# =========================================================
+# Product Image Inline
+# =========================================================
+
+
+class ProductImageInline(
+    JalaliDateAdminMixin,
+    admin.TabularInline,
+):
+
+    model = ProductImage
+
+    extra = 0
+
+    show_change_link = True
+
+    fields = (
+        "image_preview",
+        "image",
+        "option_value",
+        "alt",
+        "is_primary",
+        "jalali_created_date",
+        "jalali_updated_date",
+    )
+
+    readonly_fields = (
+        "image_preview",
+        "jalali_created_date",
+        "jalali_updated_date",
+    )
+
+    # =====================================================
+    # Image Preview
+    # =====================================================
+
+    @admin.display(
+        description="پیش نمایش",
+    )
+    def image_preview(
+        self,
+        obj,
+    ):
+
+        if obj.pk and obj.image:
+
+            return format_html(
+                '<img src="{}" width="120" '
+                'style="border-radius:6px;">',
+                obj.image.url,
+            )
+
+        return "-"
+
+    # =====================================================
+    # Permissions
+    # =====================================================
+
+    def has_add_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.add_productimage",
+                )
+            )
+        )
+
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.delete_productimage",
+                )
+            )
+        )
+
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.change_productimage",
+                )
+            )
+        )
+
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_productimage",
+                )
+            )
+        )
+
+
+# =========================================================
+# Product Variant Inline
+# =========================================================
+
+class ProductVariantInline(
+    admin.TabularInline,
+):
+
+    model = ProductVariant
+
+    form = ProductVariantInlineForm
+
+    formset = ProductVariantInlineFormSet
+
+    extra = 0
+
+    show_change_link = True
+
+    fields = (
+        "option_values",
+        "sku",
+        "price",
+        "stock",
+        "is_active",
+    )
+
+    filter_horizontal = (
+        "option_values",
+    )
+
+    # =====================================================
+    # Formset
+    # =====================================================
+
+    def get_formset(
+        self,
+        request,
+        obj=None,
+        **kwargs,
+    ):
+
+        formset = super().get_formset(
+            request,
+            obj,
+            **kwargs,
+        )
+
+        original_init = (
+            formset.form.__init__
+        )
+
+        product = obj
+
+        def form_init(
+            form_self,
+            *args,
+            **form_kwargs,
+        ):
+
+            original_init(
+                form_self,
+                *args,
+                product=product,
+                **form_kwargs,
+            )
+
+        formset.form.__init__ = (
+            form_init
+        )
+
+        return formset
+
+    # =====================================================
+    # Permissions
+    # =====================================================
+
+    def has_add_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.add_productvariant",
+                )
+            )
+        )
+
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.delete_productvariant",
+                )
+            )
+        )
+
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.change_productvariant",
+                )
+            )
+        )
+
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_productvariant",
+                )
+            )
+        )
+
+
+# =========================================================
+# Product Option Value Inline
+# =========================================================
+
+class ProductOptionValueInline(
+    admin.TabularInline,
+):
+
+    model = ProductOptionValue
+
+    extra = 0
+
+    fields = (
+        "value",
+    )
+
+    ordering = (
+        "id",
+    )
+
+    # =====================================================
+    # Permissions
+    # =====================================================
+
+    def has_add_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.add_productoptionvalue",
+                )
+            )
+        )
+
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.delete_productoptionvalue",
+                )
+            )
+        )
+
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.change_productoptionvalue",
+                )
+            )
+        )
+
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_productoptionvalue",
+                )
+            )
+        )

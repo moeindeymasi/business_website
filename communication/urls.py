@@ -1,5 +1,10 @@
-from django.urls import path
-from . import views
+from django.urls import (
+    path,
+)
+
+from . import (
+    views,
+)
 
 urlpatterns = [
     # دیدن لیست پیام های ارتباط و ایجاد آن ها

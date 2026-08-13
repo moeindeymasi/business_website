@@ -1,3 +1,24 @@
+from . import (
+    serializers,
+)
+
+from common.mixins.responses import (
+    BaseResponseMixin,
+)
+
+from rest_framework.generics import (
+    ListAPIView,
+    RetrieveAPIView,
+)
+
+from rest_framework.filters import (
+    SearchFilter,
+)
+
+from django.shortcuts import (
+    get_object_or_404,
+)
+
 from .models import (
     FAQ,
     HeroSlider,
@@ -5,23 +26,11 @@ from .models import (
     SocialMedia,
     StaticPage,
 )
-from . import serializers
-from common.mixins.responses import (
-    BaseResponseMixin,
-)
-from rest_framework.generics import (
-    ListAPIView,
-    RetrieveAPIView,
-)
-from rest_framework.filters import (
-    SearchFilter,
-)
-from django.shortcuts import get_object_or_404
-
 
 # =========================================================
 # Site Setting Detail
 # =========================================================
+
 
 class SiteSettingDetailAPIView(
     BaseResponseMixin,

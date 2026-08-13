@@ -1,3 +1,19 @@
+from django.contrib import (
+    admin,
+)
+
+from django.utils.html import (
+    format_html,
+)
+
+from common.admin.audit import (
+    AuditAdmin,
+)
+
+from common.mixins.admin import (
+    JalaliDateAdminMixin,
+)
+
 from .models import (
     FAQ,
     HeroSlider,
@@ -5,11 +21,6 @@ from .models import (
     SocialMedia,
     StaticPage,
 )
-from common.mixins.admin import JalaliDateAdminMixin
-from common.admin.audit import AuditAdmin
-from django.utils.html import format_html
-from django.contrib import admin
-
 
 # =========================================================
 # Admin Site

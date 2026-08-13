@@ -1,25 +1,33 @@
-from .models import (
-    Product,
+from ..models import (
     ProductImage,
-    ProductOption,
-    ProductOptionValue,
     ProductVariant,
     ProductReview,
     ProductQuestion,
     ProductQuestionReply,
 )
+
 from rest_framework import (
     serializers,
 )
 
+from .options import (
+    ProductOptionValueSerializer,
+)
 
 # =========================================================
 # Image
 # =========================================================
 
+
 class ProductImageSerializer(
     serializers.ModelSerializer,
 ):
+
+    option_value = (
+        ProductOptionValueSerializer(
+            read_only=True,
+        )
+    )
 
     class Meta:
 
@@ -29,48 +37,8 @@ class ProductImageSerializer(
             "id",
             "image",
             "alt",
-        ]
-
-
-# =========================================================
-# Option Value
-# =========================================================
-
-class ProductOptionValueSerializer(
-    serializers.ModelSerializer,
-):
-
-    class Meta:
-
-        model = ProductOptionValue
-
-        fields = [
-            "id",
-            "value",
-        ]
-
-
-# =========================================================
-# Option
-# =========================================================
-
-class ProductOptionSerializer(
-    serializers.ModelSerializer,
-):
-
-    values = ProductOptionValueSerializer(
-        many=True,
-        read_only=True,
-    )
-
-    class Meta:
-
-        model = ProductOption
-
-        fields = [
-            "id",
-            "name",
-            "values",
+            "option_value",
+            "is_primary",
         ]
 
 
@@ -102,105 +70,6 @@ class ProductVariantSerializer(
             "is_active",
         ]
 
-
-# =========================================================
-# Product List
-# =========================================================
-
-class ProductListSerializer(
-    serializers.ModelSerializer,
-):
-
-    url = serializers.SerializerMethodField()
-
-    image = ProductImageSerializer(
-        source="primary_image",
-        read_only=True,
-    )
-
-    class Meta:
-
-        model = Product
-
-        fields = [
-            "id",
-            "title",
-            "slug",
-            "short_description",
-            "image",
-            "url",
-        ]
-
-    # =====================================================
-    # URL
-    # =====================================================
-
-    def get_url(
-        self,
-        obj,
-    ):
-
-        request = self.context.get(
-            "request"
-        )
-
-        if not request:
-
-            return obj.get_absolute_url()
-
-        return request.build_absolute_uri(
-            obj.get_absolute_url()
-        )
-
-
-# =========================================================
-# Product Detail
-# =========================================================
-
-class ProductDetailSerializer(
-    serializers.ModelSerializer,
-):
-
-    images = ProductImageSerializer(
-        many=True,
-        read_only=True,
-    )
-
-    options = ProductOptionSerializer(
-        many=True,
-        read_only=True,
-    )
-
-    variants = ProductVariantSerializer(
-        many=True,
-        read_only=True,
-    )
-
-    average_rating = serializers.FloatField(
-        read_only=True,
-    )
-
-    reviews_count = serializers.IntegerField(
-        read_only=True,
-    )
-
-    class Meta:
-
-        model = Product
-
-        fields = [
-            "id",
-            "title",
-            "slug",
-            "short_description",
-            "description",
-            "images",
-            "categories",
-            "options",
-            "variants",
-            "average_rating",
-            "reviews_count",
-        ]
 
 # =========================================================
 # Product Review

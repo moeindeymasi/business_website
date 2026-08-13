@@ -1,5 +1,10 @@
-from pathlib import Path
-from uuid import uuid4
+from pathlib import (
+    Path,
+)
+
+from uuid import (
+    uuid4,
+)
 
 
 def product_image_upload_path(

@@ -1,7 +1,15 @@
-from django.db.models import F
-from django.shortcuts import get_object_or_404
+from django.db.models import (
+    F,
+)
 
-from django_filters import rest_framework as filters
+from django.shortcuts import (
+    get_object_or_404,
+)
+
+from django_filters import (
+    rest_framework as filters,
+)
+
 from django_filters.rest_framework import (
     DjangoFilterBackend,
 )
@@ -40,8 +48,10 @@ from common.utils.logger import (
     log_blog,
 )
 
-from . import custom_permissions
-from . import serializers
+from . import (
+    custom_permissions,
+    serializers,
+)
 
 from .key_constructors import (
     PostDetailKeyConstructor,

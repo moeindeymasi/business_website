@@ -1,6 +1,10 @@
-from django.db import transaction
+from django.db import (
+    transaction,
+)
 
-from rest_framework import serializers
+from rest_framework import (
+    serializers,
+)
 
 from rest_framework_simplejwt.exceptions import (
     AuthenticationFailed,

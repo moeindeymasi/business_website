@@ -1,8 +1,5 @@
-from django.contrib.auth import get_user_model
-from django.db.models import Avg
-
-from django.core.exceptions import (
-    ValidationError,
+from django.contrib.auth import (
+    get_user_model,
 )
 
 from django.core.validators import (
@@ -14,18 +11,6 @@ from django.db import (
     models,
 )
 
-from django.urls import (
-    reverse,
-)
-
-from django.utils.text import (
-    slugify,
-)
-
-from django_ckeditor_5.fields import (
-    CKEditor5Field,
-)
-
 from common.models import (
     TimeStampedModel,
 )
@@ -34,258 +19,24 @@ from common.mixins.reactions import (
     ReactionMixin,
 )
 
-from .utils import (
+from ..utils import (
     product_image_upload_path,
 )
 
+from .products import (
+    Product,
+)
+
+from .options import (
+    ProductOptionValue,
+)
 
 User = get_user_model()
-
-
-# =========================================================
-# Product Category
-# =========================================================
-
-class ProductCategory(
-    TimeStampedModel,
-):
-
-    name = models.CharField(
-        verbose_name="نام دسته بندی",
-        max_length=100,
-    )
-
-    slug = models.SlugField(
-        verbose_name="اسلاگ",
-        unique=True,
-        editable=False,
-        allow_unicode=True,
-    )
-
-    class Meta:
-
-        verbose_name = (
-            "دسته بندی محصول"
-        )
-
-        verbose_name_plural = (
-            "دسته بندی های محصول"
-        )
-
-    # =====================================================
-    # Validation
-    # =====================================================
-
-    def clean(self):
-
-        self.slug = slugify(
-            self.name,
-            allow_unicode=True,
-        )
-
-        if (
-            ProductCategory.objects
-            .filter(
-                slug=self.slug,
-            )
-            .exclude(
-                pk=self.pk,
-            )
-            .exists()
-        ):
-
-            raise ValidationError(
-                {
-                    "name": (
-                        ".دسته بندی با این نام وجود دارد"
-                    )
-                }
-            )
-
-    # =====================================================
-    # Save
-    # =====================================================
-
-    def save(
-        self,
-        *args,
-        **kwargs,
-    ):
-
-        self.full_clean()
-
-        return super().save(
-            *args,
-            **kwargs,
-        )
-
-    # =====================================================
-    # String
-    # =====================================================
-
-    def __str__(self):
-
-        return (
-            f"دسته بندی محصول: {self.name}"
-        )
-
-
-# =========================================================
-# Product
-# =========================================================
-
-class Product(
-    TimeStampedModel,
-):
-
-    categories = models.ManyToManyField(
-        ProductCategory,
-        verbose_name="دسته بندی ها",
-        related_name="products",
-        blank=True,
-    )
-
-    # گزینه هایی که این محصول استفاده می کند
-    options = models.ManyToManyField(
-        "ProductOption",
-        verbose_name="گزینه ها",
-        related_name="products",
-        blank=True,
-    )
-
-    title = models.CharField(
-        verbose_name="عنوان",
-        max_length=200,
-    )
-
-    slug = models.SlugField(
-        verbose_name="اسلاگ",
-        unique=True,
-        editable=False,
-        allow_unicode=True,
-    )
-
-    short_description = models.CharField(
-        verbose_name="توضیحات کوتاه",
-        max_length=255,
-    )
-
-    description = CKEditor5Field(
-        verbose_name="توضیحات",
-        config_name="default",
-    )
-
-    is_active = models.BooleanField(
-        verbose_name="فعال",
-        default=False,
-    )
-
-    class Meta:
-
-        verbose_name = "محصول"
-
-        verbose_name_plural = "محصولات"
-
-    # =====================================================
-    # Validation
-    # =====================================================
-
-    def clean(self):
-
-        self.slug = slugify(
-            self.title,
-            allow_unicode=True,
-        )
-
-        if (
-            Product.objects
-            .filter(
-                slug=self.slug,
-            )
-            .exclude(
-                pk=self.pk,
-            )
-            .exists()
-        ):
-
-            raise ValidationError(
-                {
-                    "title": (
-                        ".محصولی با این عنوان وجود دارد"
-                    )
-                }
-            )
-
-    # =====================================================
-    # Save
-    # =====================================================
-
-    def save(
-        self,
-        *args,
-        **kwargs,
-    ):
-
-        self.full_clean()
-
-        return super().save(
-            *args,
-            **kwargs,
-        )
-
-    # =====================================================
-    # Primary Image
-    # =====================================================
-
-    @property
-    def primary_image(self):
-
-        return (
-            self.images
-            .filter(
-                is_primary=True,
-            )
-            .first()
-        )
-
-    @property
-    def primary_image_url(self):
-
-        image = self.primary_image
-
-        if image:
-
-            return image.image.url
-
-        return None
-
-    # =====================================================
-    # URL
-    # =====================================================
-
-    def get_absolute_url(self):
-
-        return reverse(
-            "product-detail",
-            kwargs={
-                "slug": self.slug,
-            },
-        )
-
-    # =====================================================
-    # String
-    # =====================================================
-
-    def __str__(self):
-
-        return (
-            f"محصول: {self.title}"
-        )
-
 
 # =========================================================
 # Product Image
 # =========================================================
+
 
 class ProductImage(
     TimeStampedModel,
@@ -296,6 +47,15 @@ class ProductImage(
         verbose_name="محصول",
         on_delete=models.CASCADE,
         related_name="images",
+    )
+
+    option_value = models.ForeignKey(
+        ProductOptionValue,
+        verbose_name="مقدار گزینه",
+        on_delete=models.SET_NULL,
+        related_name="images",
+        null=True,
+        blank=True,
     )
 
     image = models.ImageField(
@@ -384,106 +144,10 @@ class ProductImage(
             f"{self.product.title}"
         )
 
-
-# =========================================================
-# Product Option
-# =========================================================
-
-class ProductOption(
-    TimeStampedModel,
-):
-
-    name = models.CharField(
-        verbose_name="نام گزینه",
-        max_length=100,
-        unique=True,
-    )
-
-    class Meta:
-
-        verbose_name = (
-            "گزینه محصول"
-        )
-
-        verbose_name_plural = (
-            "گزینه های محصول"
-        )
-
-        ordering = (
-            "name",
-        )
-
-    # =====================================================
-    # String
-    # =====================================================
-
-    def __str__(self):
-
-        return self.name
-
-
-# =========================================================
-# Product Option Value
-# =========================================================
-
-class ProductOptionValue(
-    TimeStampedModel,
-):
-
-    option = models.ForeignKey(
-        ProductOption,
-        verbose_name="گزینه",
-        on_delete=models.CASCADE,
-        related_name="values",
-    )
-
-    value = models.CharField(
-        verbose_name="مقدار",
-        max_length=100,
-    )
-
-    class Meta:
-
-        verbose_name = (
-            "مقدار گزینه"
-        )
-
-        verbose_name_plural = (
-            "مقادیر گزینه"
-        )
-
-        ordering = (
-            "option",
-            "id",
-        )
-
-        constraints = [
-            models.UniqueConstraint(
-                fields=(
-                    "option",
-                    "value",
-                ),
-                name=(
-                    "unique_option_value"
-                ),
-            ),
-        ]
-
-    # =====================================================
-    # String
-    # =====================================================
-
-    def __str__(self):
-
-        return (
-            f"{self.option.name}: "
-            f"{self.value}"
-        )
-
-
 # =========================================================
 # Product Variant
 # =========================================================
+
 
 class ProductVariant(
     TimeStampedModel,

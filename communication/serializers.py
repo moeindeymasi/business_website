@@ -1,36 +1,16 @@
 from . import (
-    custom_permissions,
     serializers,
 )
-from common.utils.logger import (
-    log_communication,
-)
-from common.pagination import (
-    DefaultCursorPagination,
-)
-from common.mixins.responses import (
-    BaseResponseMixin,
-)
-from rest_framework.permissions import (
-    IsAuthenticated,
-)
-from rest_framework.generics import (
-    CreateAPIView,
-    ListCreateAPIView,
-    RetrieveAPIView,
-)
-from rest_framework.exceptions import (
-    ValidationError,
-)
-from django.shortcuts import (
-    get_object_or_404,
-)
+
 from .models import (
     ContactMessage,
     Ticket,
     TicketReply,
 )
-from rest_framework import serializers
+
+from rest_framework import (
+    serializers,
+)
 
 
 # =========================================================

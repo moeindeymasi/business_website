@@ -1,22 +1,28 @@
+from django.contrib import (
+    admin,
+)
+
+from common.mixins.admin import (
+    JalaliDateAdminMixin,
+)
+
+from common.admin.audit import (
+    AuditAdmin,
+)
+
+from django.utils.html import (
+    format_html,
+)
+
 from .models import (
     GalleryCategory,
     GalleryImage,
 )
-from common.mixins.admin import (
-    JalaliDateAdminMixin,
-)
-from common.admin.audit import (
-    AuditAdmin,
-)
-from django.utils.html import (
-    format_html,
-)
-from django.contrib import admin
-
 
 # =========================================================
 # Gallery Category
 # =========================================================
+
 
 @admin.register(GalleryCategory)
 class GalleryCategoryAdmin(

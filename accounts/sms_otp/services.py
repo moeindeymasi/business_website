@@ -1,4 +1,6 @@
-from django.conf import settings
+from django.conf import (
+    settings,
+)
 
 from .providers.raygan import (
     RayganOtpSMSProvider,

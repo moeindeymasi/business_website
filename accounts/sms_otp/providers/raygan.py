@@ -2,7 +2,9 @@ import random
 
 import requests
 
-from django.conf import settings
+from django.conf import (
+    settings,
+)
 
 from requests.auth import (
     HTTPBasicAuth,

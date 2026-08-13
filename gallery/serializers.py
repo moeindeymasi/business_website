@@ -2,7 +2,10 @@ from .models import (
     GalleryCategory,
     GalleryImage,
 )
-from rest_framework import serializers
+
+from rest_framework import (
+    serializers,
+)
 
 
 # =========================================================

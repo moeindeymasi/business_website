@@ -31,7 +31,9 @@ from common.pagination import (
     DefaultCursorPagination,
 )
 
-from . import serializers
+from . import (
+    serializers,
+)
 
 from .key_constructors import (
     ServiceDetailKeyConstructor,
