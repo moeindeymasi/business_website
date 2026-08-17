@@ -14,6 +14,10 @@ from .services.automatic_discount import (
     AutomaticDiscountService,
 )
 
+from common.utils.logger import (
+    log_celery,
+)
+
 
 @shared_task
 def refresh_automatic_discounts():
@@ -36,6 +40,7 @@ def refresh_automatic_discounts():
     AutomaticDiscountService.sync_products(
         products=products,
         now=now,
+        logger=log_celery,
     )
 
     return (
@@ -63,6 +68,7 @@ def sync_products_discount(
 
     AutomaticDiscountService.sync_products(
         products=products,
+        logger=log_celery,
     )
 
     return (
@@ -85,7 +91,8 @@ def refresh_products_price(
     )
 
     AutomaticDiscountService.remove_from_products(
-        products
+        products,
+        logger=log_celery,
     )
 
     return (

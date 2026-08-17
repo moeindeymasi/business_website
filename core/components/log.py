@@ -224,6 +224,18 @@ LOGGING = {
             'interval': 1,
             'backupCount': 30,
         },
+
+        'discount_file': {
+            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'filename': LOG_DIR / 'discounts/discounts.log',
+            'formatter': 'detailed',
+            'level': 'INFO',
+            'encoding': 'utf-8',
+
+            'when': 'midnight',
+            'interval': 1,
+            'backupCount': 30,
+        },
     },
     'loggers': {
 
@@ -342,6 +354,14 @@ LOGGING = {
         'gallery': {
             'handlers': [
                 'gallery_file',
+            ],
+            'level': 'INFO',
+            'propagate': False,
+        },
+
+        'discounts': {
+            'handlers': [
+                'discounts_file',
             ],
             'level': 'INFO',
             'propagate': False,

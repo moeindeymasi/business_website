@@ -2,10 +2,6 @@ from decimal import (
     Decimal,
 )
 
-from django.db.models import (
-    F,
-)
-
 from django.utils import (
     timezone,
 )
@@ -100,6 +96,7 @@ class AutomaticDiscountService:
         cls,
         variant,
         now=None,
+        logger=None,
     ):
 
         if now is None:
@@ -151,9 +148,25 @@ class AutomaticDiscountService:
             != new_final_price
         ):
 
+            old_price = variant.final_price
+
             variant.final_price = (
                 new_final_price
             )
+
+            if logger:
+
+                logger(
+                    event="PRODUCT_VARIANT_PRICE_CHANGED",
+                    object_id=variant.pk,
+                    object_repr=str(variant),
+                    changes={
+                        "final_price": {
+                            "old": str(old_price),
+                            "new": str(new_final_price),
+                        }
+                    },
+                )
 
             variant.save(
                 update_fields=[
@@ -172,6 +185,7 @@ class AutomaticDiscountService:
         cls,
         product,
         now=None,
+        logger=None,
     ):
 
         if now is None:
@@ -187,6 +201,7 @@ class AutomaticDiscountService:
             cls.sync_variant(
                 variant=variant,
                 now=now,
+                logger=logger,
             )
 
     # =====================================================
@@ -198,6 +213,7 @@ class AutomaticDiscountService:
         cls,
         products,
         now=None,
+        logger=None,
     ):
 
         if now is None:
@@ -209,6 +225,7 @@ class AutomaticDiscountService:
             cls.sync_product(
                 product=product,
                 now=now,
+                logger=logger,
             )
 
     # =====================================================
@@ -218,28 +235,48 @@ class AutomaticDiscountService:
     @staticmethod
     def remove_from_product(
         product,
+        logger=None,
     ):
 
-        (
-            product.variants
-            .exclude(
-                final_price=F(
-                    "price"
+        for variant in product.variants.all():
+
+            if (
+                variant.final_price
+                != variant.price
+            ):
+
+                old_price = variant.final_price
+
+                if logger:
+
+                    logger(
+                        event="AUTOMATIC_DISCOUNT_REMOVED",
+                        object_id=variant.pk,
+                        object_repr=str(variant),
+                        changes={
+                            "final_price": {
+                                "old": str(old_price),
+                                "new": str(variant.price),
+                            }
+                        },
+                    )
+
+                variant.final_price = variant.price
+
+                variant.save(
+                    update_fields=[
+                        "final_price",
+                    ]
                 )
-            )
-            .update(
-                final_price=F(
-                    "price"
-                )
-            )
-        )
 
     @staticmethod
     def remove_from_products(
         products,
+        logger=None,
     ):
         for product in products:
 
             AutomaticDiscountService.remove_from_product(
-                product
+                product,
+                logger=logger,
             )

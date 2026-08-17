@@ -23,6 +23,10 @@ from discounts.models.discount_settings import (
     PurchaseAmountDiscountSettings,
 )
 
+from common.utils.logger import (
+    log_discount,
+)
+
 
 class PersonalDiscountService:
 
@@ -93,6 +97,15 @@ class PersonalDiscountService:
             )
         )
 
+        log_discount(
+            event="REFERRAL_PERSONAL_DISCOUNT_CREATED",
+            object_id=discount.pk,
+            object_repr=str(discount),
+            changes={
+                "user": user.email,
+            },
+        )
+
         return discount
 
     # =====================================================
@@ -141,6 +154,15 @@ class PersonalDiscountService:
                     days=matching_discount_setting.validity_days
                 ),
             )
+        )
+
+        log_discount(
+            event="PURCHASE_AMOUNT_PERSONAL_DISCOUNT_CREATED",
+            object_id=discount.pk,
+            object_repr=str(discount),
+            changes={
+                "user": user.email,
+            },
         )
 
         return discount

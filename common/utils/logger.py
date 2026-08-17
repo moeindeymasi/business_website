@@ -16,6 +16,7 @@ services_logger = logging.getLogger("services")
 communication_logger = logging.getLogger("communication")
 cms_logger = logging.getLogger("cms")
 gallery_logger = logging.getLogger("gallery")
+discounts_logger = logging.getLogger("discounts")
 
 
 def get_client_ip(request):
@@ -296,6 +297,14 @@ def log_cms(event, **kwargs):
 def log_gallery(event, **kwargs):
     write_log(
         logger=gallery_logger,
+        event=event,
+        **kwargs,
+    )
+
+
+def log_discount(event, **kwargs):
+    write_log(
+        logger=discounts_logger,
         event=event,
         **kwargs,
     )

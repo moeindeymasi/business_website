@@ -316,7 +316,8 @@ class AutomaticDiscountAdmin(
                     else:
 
                         AutomaticDiscountService.sync_products(
-                            products
+                            products,
+                            logger=log_admin,
                         )
 
                 request.session.pop(
@@ -489,7 +490,8 @@ class AutomaticDiscountAdmin(
         else:
 
             AutomaticDiscountService.sync_products(
-                products
+                products,
+                logger=log_admin,
             )
 
     # =====================================================
@@ -535,7 +537,8 @@ class AutomaticDiscountAdmin(
         else:
 
             AutomaticDiscountService.remove_from_products(
-                products
+                products,
+                logger=log_admin,
             )
 
         super().delete_model(
@@ -590,7 +593,8 @@ class AutomaticDiscountAdmin(
         else:
 
             AutomaticDiscountService.remove_from_products(
-                products
+                products,
+                logger=log_admin,
             )
 
         super().delete_queryset(

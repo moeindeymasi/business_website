@@ -42,6 +42,10 @@ from ..models import (
     ProductQuestion
 )
 
+from common.utils.logger import (
+    log_products,
+)
+
 
 # =========================================================
 # Product Review List
@@ -149,9 +153,26 @@ class ProductReviewCreateAPIView(
         serializer,
     ):
 
-        serializer.save(
-            product=self.get_product(),
+        product = self.get_product()
+
+        review = serializer.save(
+            product=product,
             user=self.request.user,
+        )
+
+        log_products(
+            event="PRODUCT_REVIEW_CREATED",
+            request=self.request,
+            user=self.request.user,
+            object_id=review.pk,
+            object_repr=str(review),
+            changes={
+                "product": {
+                    "id": product.pk,
+                    "repr": str(product),
+                },
+                "rating": review.rating,
+            },
         )
 
 # =========================================================
@@ -252,9 +273,23 @@ class ProductQuestionCreateAPIView(
             is_active=True,
         )
 
-        serializer.save(
+        question = serializer.save(
             product=product,
             user=self.request.user,
+        )
+
+        log_products(
+            event="PRODUCT_QUESTION_CREATED",
+            request=self.request,
+            user=self.request.user,
+            object_id=question.pk,
+            object_repr=str(question),
+            changes={
+                "product": {
+                    "id": product.pk,
+                    "repr": str(product),
+                }
+            },
         )
 
 # =========================================================
@@ -290,7 +325,21 @@ class ProductQuestionReplyCreateAPIView(
             product__is_active=True,
         )
 
-        serializer.save(
+        reply = serializer.save(
             question=question,
             sender=self.request.user,
+        )
+
+        log_products(
+            event="PRODUCT_QUESTION_REPLY_CREATED",
+            request=self.request,
+            user=self.request.user,
+            object_id=reply.pk,
+            object_repr=str(reply),
+            changes={
+                "question": {
+                    "id": question.pk,
+                    "repr": str(question),
+                }
+            },
         )
