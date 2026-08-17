@@ -24,7 +24,7 @@ class ProductCategory(
 ):
 
     name = models.CharField(
-        verbose_name="نام دسته بندی",
+        verbose_name="نام",
         max_length=100,
     )
 

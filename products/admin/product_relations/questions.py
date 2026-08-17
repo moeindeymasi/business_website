@@ -82,53 +82,72 @@ class ProductQuestionAdmin(
         "reply_button",
     )
 
-    fieldsets = (
-        (
-            "اطلاعات سؤال",
-            {
-                "fields": (
-                    "product",
-                    "user",
-                    "status",
-                    "replies_count",
-                )
-            },
-        ),
-        (
-            "واکنش‌ها",
-            {
-                "fields": (
-                    "like_count",
-                    "dislike_count",
-                )
-            },
-        ),
-        (
-            "متن سؤال",
-            {
-                "fields": (
-                    "content",
-                )
-            },
-        ),
-        (
-            "پاسخ",
-            {
-                "fields": (
-                    "reply_button",
-                )
-            },
-        ),
-        (
-            "تاریخ ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                )
-            },
-        ),
-    )
+    # =====================================================
+    # Fields
+    # =====================================================
+
+    def get_fieldsets(self, request, obj=None):
+
+        links = ()
+
+        if request.user.has_perm(
+            "products.questionreply"
+        ):
+            links += (
+                "reply_button",
+            )
+
+        fields = [
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "product",
+                        "user",
+                        "status",
+                        "replies_count",
+                    )
+                },
+            ),
+            (
+                "واکنش‌ها",
+                {
+                    "fields": (
+                        "like_count",
+                        "dislike_count",
+                    )
+                },
+            ),
+            (
+                "متن",
+                {
+                    "fields": (
+                        "content",
+                    )
+                },
+            ),
+            (
+                "تاریخ ها",
+                {
+                    "fields": (
+                        "jalali_created_date",
+                        "jalali_updated_date",
+                    )
+                },
+            ),
+        ]
+
+        if links:
+            fields.append(
+                (
+                    "لینک ها",
+                    {
+                        "fields": links
+                    },
+                ),
+            )
+
+        return tuple(fields)
 
     # =====================================================
     # Replies Count
@@ -145,7 +164,7 @@ class ProductQuestionAdmin(
         return obj.replies.count()
 
     # =====================================================
-    # Reply Button
+    # Buttons
     # =====================================================
 
     @admin.display(
@@ -293,80 +312,14 @@ class ProductQuestionReplyAdmin(
         "-created_at",
     )
 
-    fieldsets = (
-        (
-            "اطلاعات",
-            {
-                "fields": (
-                    "question",
-                    "sender",
-                )
-            },
-        ),
-        (
-            "متن پاسخ",
-            {
-                "fields": (
-                    "content",
-                )
-            },
-        ),
-        (
-            "تاریخ",
-            {
-                "fields": (
-                    "created_at",
-                )
-            },
-        ),
-        (
-            "لینک ها",
-            {
-                "fields": (
-                    "back_to_question",
-                )
-            },
-        ),
-    )
-
     readonly_fields = (
         "sender",
         "created_at",
-        "back_to_question",
+        "back_to_question_button",
     )
 
     # =====================================================
-    # Question Link
-    # =====================================================
-
-    @admin.display(
-        description="لینک سؤال",
-    )
-    def back_to_question(
-        self,
-        obj,
-    ):
-
-        if not obj:
-
-            return "-"
-
-        url = reverse(
-            "admin:products_productquestion_change",
-            args=[
-                obj.question.pk,
-            ],
-        )
-
-        return format_html(
-            '<a class="button" href="{}">'
-            "→ رفتن به سؤال"
-            "</a>",
-            url,
-        )
-
-    # =====================================================
-    # Add Form
+    # Fields
     # =====================================================
 
     def get_fieldsets(
@@ -375,34 +328,65 @@ class ProductQuestionReplyAdmin(
         obj=None,
     ):
 
-        if obj is None:
+        if obj:
 
-            return (
+            (
                 (
                     "اطلاعات",
                     {
                         "fields": (
                             "question",
+                            "sender",
                         )
                     },
                 ),
                 (
-                    "متن پاسخ",
+                    "متن",
                     {
                         "fields": (
                             "content",
                         )
                     },
                 ),
+                (
+                    "تاریخ",
+                    {
+                        "fields": (
+                            "created_at",
+                        )
+                    },
+                ),
+                (
+                    "لینک ها",
+                    {
+                        "fields": (
+                            "back_to_question_button",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(
-            request,
-            obj,
+        return (
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "question",
+                    )
+                },
+            ),
+            (
+                "متن",
+                {
+                    "fields": (
+                        "content",
+                    )
+                },
+            ),
         )
 
     # =====================================================
-    # Initial Question
+    # Initial Data
     # =====================================================
 
     def get_changeform_initial_data(
@@ -426,6 +410,36 @@ class ProductQuestionReplyAdmin(
             initial["question"] = question
 
         return initial
+
+    # =====================================================
+    # Buttons
+    # =====================================================
+
+    @admin.display(
+        description="لینک سؤال",
+    )
+    def back_to_question_button(
+        self,
+        obj,
+    ):
+
+        if not obj:
+
+            return "-"
+
+        url = reverse(
+            "admin:products_productquestion_change",
+            args=[
+                obj.question.pk,
+            ],
+        )
+
+        return format_html(
+            '<a class="button" href="{}">'
+            "→ رفتن به سؤال"
+            "</a>",
+            url,
+        )
 
     # =====================================================
     # Save

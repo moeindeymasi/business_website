@@ -45,9 +45,9 @@ class PostAdmin(
         "id",
         "author",
         "title",
+        "image_preview",
         "is_published",
         "comment_count",
-        "comment_actions",
         "jalali_created_date",
     )
 
@@ -75,64 +75,16 @@ class PostAdmin(
         "slug",
         "views",
         "comment_count",
+        "comment_list_button",
         "jalali_created_date",
         "jalali_updated_date",
         "published_date",
-    )
-
-    fieldsets = (
-        (
-            "دسته بندی",
-            {
-                "fields": (
-                    "categories",
-                )
-            },
-        ),
-        (
-            "اطلاعات",
-            {
-                "fields": (
-                    "author",
-                    "slug",
-                    "views",
-                    "is_published",
-                )
-            },
-        ),
-        (
-            "عنوان و متن",
-            {
-                "fields": (
-                    "title",
-                    "short_content",
-                    "content",
-                )
-            },
-        ),
-        (
-            "کامنت ها",
-            {
-                "fields": (
-                    "comment_count",
-                    "comment_actions",
-                )
-            },
-        ),
-        (
-            "تاریخ ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                    "published_date",
-                )
-            },
-        ),
+        "image_preview",
+        "large_image_preview",
     )
 
     # =====================================================
-    # Add Form
+    # Fields
     # =====================================================
 
     def get_fieldsets(
@@ -141,7 +93,7 @@ class PostAdmin(
         obj=None,
     ):
 
-        if obj is None:
+        if obj:
 
             return (
                 (
@@ -156,8 +108,12 @@ class PostAdmin(
                     "اطلاعات",
                     {
                         "fields": (
-                            "image",
+                            "author",
+                            "slug",
+                            "views",
                             "is_published",
+                            "large_image_preview",
+                            "image",
                         )
                     },
                 ),
@@ -171,11 +127,150 @@ class PostAdmin(
                         )
                     },
                 ),
+                (
+                    "کامنت ها",
+                    {
+                        "fields": (
+                            "comment_count",
+                            "comment_list_button",
+                        )
+                    },
+                ),
+                (
+                    "تاریخ ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                            "jalali_updated_date",
+                            "published_date",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(
-            request,
-            obj,
+        return (
+            (
+                "دسته بندی",
+                {
+                    "fields": (
+                        "categories",
+                    )
+                },
+            ),
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "is_published",
+                        "image",
+                    )
+                },
+            ),
+            (
+                "عنوان و متن",
+                {
+                    "fields": (
+                        "title",
+                        "short_content",
+                        "content",
+                    )
+                },
+            ),
+        )
+
+    # =====================================================
+    # Comment Count
+    # =====================================================
+
+    @admin.display(
+        description="تعداد کامنت",
+        ordering="comments__count",
+    )
+    def comment_count(
+        self,
+        obj,
+    ):
+
+        return obj.comments.count()
+
+    # =====================================================
+    # Buttons
+    # =====================================================
+
+    @admin.display(
+        description="کامنت‌های پست",
+    )
+    def comment_list_button(
+        self,
+        obj,
+    ):
+
+        url = (
+            reverse(
+                "admin:blog_comment_changelist"
+            )
+            + f"?post__id={obj.pk}"
+        )
+
+        return format_html(
+            '<a class="button" href="{}">'
+            "مشاهده و مدیریت کامنت‌های این پست"
+            "</a>",
+            url,
+        )
+
+    # =====================================================
+    # Image Preview
+    # =====================================================
+
+    @admin.display(
+        description="عکس",
+    )
+    def image_preview(
+        self,
+        obj,
+    ):
+
+        image = obj.image
+
+        if not image:
+
+            return "-"
+
+        return format_html(
+            '<img src="{}" width="80" '
+            'style="border-radius:6px;">',
+            image.url,
+        )
+
+    @admin.display(
+        description="پیش نمایش",
+    )
+    def large_image_preview(
+        self,
+        obj,
+    ):
+
+        image = obj.image
+
+        if not image:
+
+            return "-"
+
+        return format_html(
+            """
+            <a href="{0}" target="_blank">
+                <img
+                    src="{0}"
+                    width="240"
+                    style="
+                        border:1px solid #ddd;
+                        border-radius:8px;
+                    "
+                >
+            </a>
+            """,
+            image.url,
         )
 
     # =====================================================
@@ -199,47 +294,6 @@ class PostAdmin(
             obj,
             form,
             change,
-        )
-
-    # =====================================================
-    # Comment Count
-    # =====================================================
-
-    @admin.display(
-        description="تعداد کامنت",
-        ordering="comments__count",
-    )
-    def comment_count(
-        self,
-        obj,
-    ):
-
-        return obj.comments.count()
-
-    # =====================================================
-    # Comment Actions
-    # =====================================================
-
-    @admin.display(
-        description="کامنت‌های پست",
-    )
-    def comment_actions(
-        self,
-        obj,
-    ):
-
-        url = (
-            reverse(
-                "admin:blog_comment_changelist"
-            )
-            + f"?post__id__exact={obj.pk}"
-        )
-
-        return format_html(
-            '<a class="button" href="{}">'
-            "مشاهده و مدیریت کامنت‌های این پست"
-            "</a>",
-            url,
         )
 
     # =====================================================

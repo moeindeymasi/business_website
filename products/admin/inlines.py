@@ -169,8 +169,13 @@ class ProductVariantInline(
         "option_values",
         "sku",
         "price",
+        "final_price",
         "stock",
         "is_active",
+    )
+
+    readonly_fields = (
+        "final_price",
     )
 
     filter_horizontal = (

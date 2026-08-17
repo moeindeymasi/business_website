@@ -57,28 +57,45 @@ class ProductOptionAdmin(
         ProductOptionValueInline,
     )
 
-    fieldsets = (
-        (
-            "اطلاعات",
-            {
-                "fields": (
-                    "name",
-                )
-            },
-        ),
-        (
-            "تاریخ ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                )
-            },
-        ),
-    )
+    # =====================================================
+    # Fields
+    # =====================================================
+
+    def get_fieldsets(self, request, obj=None):
+        if obj:
+            return (
+                (
+                    "اطلاعات",
+                    {
+                        "fields": (
+                            "name",
+                        )
+                    },
+                ),
+                (
+                    "تاریخ ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                            "jalali_updated_date",
+                        )
+                    },
+                ),
+            )
+
+        return (
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "name",
+                    )
+                },
+            ),
+        )
 
     # =====================================================
-    # Counts
+    # Values Count
     # =====================================================
 
     @admin.display(
@@ -90,6 +107,10 @@ class ProductOptionAdmin(
     ):
 
         return obj.values.count()
+
+    # =====================================================
+    # Products Count
+    # =====================================================
 
     @admin.display(
         description="تعداد محصولات",

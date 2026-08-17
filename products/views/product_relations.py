@@ -8,7 +8,6 @@ from django.db.models import (
 
 from rest_framework.generics import (
     ListAPIView,
-    ListCreateAPIView,
     CreateAPIView,
 )
 
@@ -55,7 +54,7 @@ class ProductReviewListAPIView(
 ):
 
     serializer_class = (
-        serializers.ProductReviewSerializer
+        serializers.ProductReviewListSerializer
     )
 
     pagination_class = (
@@ -110,11 +109,11 @@ class ProductReviewListAPIView(
 
 class ProductReviewCreateAPIView(
     BaseResponseMixin,
-    ListCreateAPIView,
+    CreateAPIView,
 ):
 
     serializer_class = (
-        serializers.ProductReviewSerializer
+        serializers.ProductReviewCreateSerializer
     )
 
     permission_classes = [
@@ -144,12 +143,6 @@ class ProductReviewCreateAPIView(
         context["product"] = self.get_product()
 
         return context
-
-    def get_queryset(
-        self,
-    ):
-
-        return ProductReview.objects.none()
 
     def perform_create(
         self,

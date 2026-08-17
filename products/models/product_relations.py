@@ -98,10 +98,6 @@ class ProductImage(
 
         self.full_clean()
 
-        # -----------------------------------------------
-        # فقط یک عکس اصلی برای هر محصول
-        # -----------------------------------------------
-
         if self.is_primary:
 
             (
@@ -117,10 +113,6 @@ class ProductImage(
                     is_primary=False,
                 )
             )
-
-        # -----------------------------------------------
-        # Default Alt
-        # -----------------------------------------------
 
         if not self.alt:
 
@@ -174,9 +166,24 @@ class ProductVariant(
     )
 
     price = models.DecimalField(
-        verbose_name="قیمت",
+        verbose_name="قیمت (تومان)",
         max_digits=15,
         decimal_places=0,
+    )
+
+    final_price = models.DecimalField(
+        verbose_name="قیمت نهایی (تومان)",
+        max_digits=15,
+        decimal_places=0,
+        blank=True,
+    )
+
+    max_discount_amount = models.DecimalField(
+        verbose_name="حداکثر مبلغ تخفیف (تومان)",
+        max_digits=12,
+        decimal_places=0,
+        null=True,
+        blank=True,
     )
 
     stock = models.PositiveIntegerField(
@@ -200,7 +207,28 @@ class ProductVariant(
         )
 
         ordering = (
-            "id",
+            "-created_date",
+        )
+
+    # =====================================================
+    # Save
+    # =====================================================
+
+    def save(
+        self,
+        *args,
+        **kwargs,
+    ):
+
+        if self._state.adding:
+
+            self.final_price = (
+                self.price
+            )
+
+        return super().save(
+            *args,
+            **kwargs,
         )
 
     # =====================================================
@@ -236,6 +264,30 @@ class ProductVariant(
         )
 
 # =========================================================
+# Review Status
+# =========================================================
+
+
+class ReviewStatus(
+    models.TextChoices,
+):
+
+    PENDING = (
+        "pending",
+        "در انتظار",
+    )
+
+    APPROVED = (
+        "approved",
+        "تایید شده",
+    )
+
+    REJECTED = (
+        "rejected",
+        "رد شده",
+    )
+
+# =========================================================
 # Product Review
 # =========================================================
 
@@ -268,13 +320,15 @@ class ProductReview(
         ],
     )
 
-    comment = models.TextField(
-        verbose_name="متن نظر",
+    content = models.TextField(
+        verbose_name="متن",
     )
 
-    is_approved = models.BooleanField(
-        verbose_name="تایید شده",
-        default=False,
+    status = models.CharField(
+        verbose_name="وضعیت",
+        max_length=20,
+        choices=ReviewStatus.choices,
+        default=ReviewStatus.PENDING,
     )
 
     created_at = models.DateTimeField(
@@ -311,6 +365,48 @@ class ProductReview(
                 name="unique_product_review_per_user",
             ),
         ]
+
+    # =====================================================
+    # Status Methods
+    # =====================================================
+
+    def approve(self):
+
+        if (
+            self.status
+            != ReviewStatus.APPROVED
+        ):
+
+            self.status = (
+                ReviewStatus.APPROVED
+            )
+
+            self.save(
+                update_fields=[
+                    "status",
+                ]
+            )
+
+    def reject(self):
+
+        if (
+            self.status
+            != ReviewStatus.REJECTED
+        ):
+
+            self.status = (
+                ReviewStatus.REJECTED
+            )
+
+            self.save(
+                update_fields=[
+                    "status",
+                ]
+            )
+
+    # =====================================================
+    # String
+    # =====================================================
 
     def __str__(self):
 
@@ -365,7 +461,7 @@ class ProductQuestion(
     )
 
     content = models.TextField(
-        verbose_name="متن سؤال",
+        verbose_name="متن",
     )
 
     status = models.CharField(
@@ -404,6 +500,10 @@ class ProductQuestion(
             "-created_at",
         )
 
+    # =====================================================
+    # Status Methods
+    # =====================================================
+
     def answer(self):
 
         if self.status != (
@@ -420,6 +520,10 @@ class ProductQuestion(
                     "updated_at",
                 ]
             )
+
+    # =====================================================
+    # String
+    # =====================================================
 
     def __str__(self):
 
@@ -447,14 +551,14 @@ class ProductQuestionReply(
 
     sender = models.ForeignKey(
         User,
-        verbose_name="پاسخ‌دهنده",
+        verbose_name="فرستنده",
         on_delete=models.SET_NULL,
         null=True,
         related_name="product_question_replies",
     )
 
     content = models.TextField(
-        verbose_name="متن پاسخ",
+        verbose_name="متن",
     )
 
     created_at = models.DateTimeField(
@@ -486,6 +590,10 @@ class ProductQuestionReply(
             "-created_at",
         )
 
+    # =====================================================
+    # Save
+    # =====================================================
+
     def save(
         self,
         *args,
@@ -498,6 +606,10 @@ class ProductQuestionReply(
         )
 
         self.question.answer()
+
+    # =====================================================
+    # String
+    # =====================================================
 
     def __str__(self):
 

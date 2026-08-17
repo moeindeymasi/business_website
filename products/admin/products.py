@@ -6,6 +6,14 @@ from django.contrib import (
     admin,
 )
 
+from django.contrib import (
+    messages,
+)
+
+from django.shortcuts import (
+    redirect,
+)
+
 from django.urls import (
     reverse,
 )
@@ -71,10 +79,23 @@ class ProductAdmin(
         "is_active",
         "categories",
         "options",
+        "automatic_discount",
     )
 
     ordering = (
         "-created_date",
+    )
+
+    readonly_fields = (
+        "slug",
+        "jalali_created_date",
+        "jalali_updated_date",
+        "image_preview",
+        "large_image_preview",
+        "reviews_list_button",
+        "questions_list_button",
+        "review_count",
+        "question_count",
     )
 
     filter_horizontal = (
@@ -87,79 +108,12 @@ class ProductAdmin(
         ProductVariantInline,
     )
 
-    readonly_fields = (
-        "slug",
-        "jalali_created_date",
-        "jalali_updated_date",
-        "image_preview",
-        "large_image_preview",
-        "reviews_admin_link",
-        "questions_admin_link",
-        "review_count",
-        "question_count",
-    )
-
-    fieldsets = (
-        (
-            "دسته بندی",
-            {
-                "fields": (
-                    "categories",
-                )
-            },
-        ),
-        (
-            "گزینه های محصول",
-            {
-                "fields": (
-                    "options",
-                )
-            },
-        ),
-        (
-            "اطلاعات",
-            {
-                "fields": (
-                    "slug",
-                    "is_active",
-                    "large_image_preview",
-                )
-            },
-        ),
-        (
-            "عنوان و متن",
-            {
-                "fields": (
-                    "title",
-                    "short_description",
-                    "description",
-                )
-            },
-        ),
-        (
-            "نظرات و پرسش‌ها",
-            {
-                "fields": (
-                    "review_count",
-                    "question_count",
-                    "reviews_admin_link",
-                    "questions_admin_link",
-                )
-            },
-        ),
-        (
-            "تاریخ ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                )
-            },
-        ),
+    actions = (
+        "apply_automatic_discount",
     )
 
     # =====================================================
-    # Fields on Add
+    # Fields
     # =====================================================
 
     def get_fieldsets(
@@ -168,7 +122,7 @@ class ProductAdmin(
         obj=None,
     ):
 
-        if obj is None:
+        if obj:
 
             return (
                 (
@@ -191,7 +145,9 @@ class ProductAdmin(
                     "اطلاعات",
                     {
                         "fields": (
+                            "slug",
                             "is_active",
+                            "large_image_preview",
                         )
                     },
                 ),
@@ -205,137 +161,117 @@ class ProductAdmin(
                         )
                     },
                 ),
+                (
+                    "نظرات و پرسش‌ها",
+                    {
+                        "fields": (
+                            "review_count",
+                            "question_count",
+                            "reviews_list_button",
+                            "questions_list_button",
+                        )
+                    },
+                ),
+                (
+                    "تاریخ ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                            "jalali_updated_date",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(
-            request,
-            obj,
+        return (
+            (
+                "دسته بندی",
+                {
+                    "fields": (
+                        "categories",
+                    )
+                },
+            ),
+            (
+                "گزینه های محصول",
+                {
+                    "fields": (
+                        "options",
+                    )
+                },
+            ),
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "is_active",
+                    )
+                },
+            ),
+            (
+                "عنوان و متن",
+                {
+                    "fields": (
+                        "title",
+                        "short_description",
+                        "description",
+                    )
+                },
+            ),
         )
 
     # =====================================================
-    # Image Preview
+    # Actions
     # =====================================================
 
-    @admin.display(
-        description="عکس اصلی",
+    @admin.action(
+        description=(
+            "اعمال تخفیف خودکار روی محصولات انتخاب‌شده"
+        )
     )
-    def image_preview(
+    def apply_automatic_discount(
         self,
-        obj,
+        request,
+        queryset,
     ):
 
-        image = obj.primary_image
-
-        if not image:
-
-            return "-"
-
-        return format_html(
-            '<img src="{}" width="80" '
-            'style="border-radius:6px;">',
-            image.image.url,
+        product_ids = list(
+            queryset.values_list(
+                "id",
+                flat=True,
+            )
         )
 
-    # =====================================================
-    # Large Image Preview
-    # =====================================================
+        if not product_ids:
 
-    @admin.display(
-        description="عکس اصلی",
-    )
-    def large_image_preview(
-        self,
-        obj,
-    ):
+            self.message_user(
+                request,
+                (
+                    "هیچ محصولی انتخاب نشده است."
+                ),
+                level=messages.ERROR,
+            )
 
-        image = obj.primary_image
+            return
 
-        if not image:
+        # ---------------------------------------------
+        # ذخیره محصولات انتخاب‌شده
+        # ---------------------------------------------
 
-            return "-"
+        request.session[
+            "automatic_discount_product_ids"
+        ] = product_ids
 
-        return format_html(
-            """
-            <a href="{0}" target="_blank">
-                <img
-                    src="{0}"
-                    width="240"
-                    style="
-                        border:1px solid #ddd;
-                        border-radius:8px;
-                    "
-                >
-            </a>
-            """,
-            image.image.url,
-        )
+        request.session.modified = True
 
-    # =====================================================
-    # Reviews Link
-    # =====================================================
+        # ---------------------------------------------
+        # رفتن به فرم تخفیف
+        # ---------------------------------------------
 
-    @admin.display(
-        description="نظرات محصول",
-    )
-    def reviews_admin_link(
-        self,
-        obj,
-    ):
-
-        if not obj or not obj.pk:
-
-            return "-"
-
-        url = reverse(
-            "admin:products_productreview_changelist",
-        )
-
-        query = urlencode(
-            {
-                "product__id__exact": obj.pk,
-            }
-        )
-
-        return format_html(
-            '<a class="button" href="{}?{}">'
-            "مشاهده و مدیریت نظرات این محصول"
-            "</a>",
-            url,
-            query,
-        )
-
-    # =====================================================
-    # Questions Link
-    # =====================================================
-
-    @admin.display(
-        description="پرسش‌های محصول",
-    )
-    def questions_admin_link(
-        self,
-        obj,
-    ):
-
-        if not obj or not obj.pk:
-
-            return "-"
-
-        url = reverse(
-            "admin:products_productquestion_changelist",
-        )
-
-        query = urlencode(
-            {
-                "product__id__exact": obj.pk,
-            }
-        )
-
-        return format_html(
-            '<a class="button" href="{}?{}">'
-            "مشاهده و مدیریت پرسش‌های این محصول"
-            "</a>",
-            url,
-            query,
+        return redirect(
+            reverse(
+                "admin:discounts_automaticdiscount_apply"
+            )
         )
 
     # =====================================================
@@ -367,6 +303,124 @@ class ProductAdmin(
     ):
 
         return obj.questions.count()
+
+    # =====================================================
+    # Buttons
+    # =====================================================
+
+    @admin.display(
+        description="نظرات محصول",
+    )
+    def reviews_list_button(
+        self,
+        obj,
+    ):
+
+        if not obj or not obj.pk:
+
+            return "-"
+
+        url = reverse(
+            "admin:products_productreview_changelist",
+        )
+
+        query = urlencode(
+            {
+                "product__id": obj.pk,
+            }
+        )
+
+        return format_html(
+            '<a class="button" href="{}?{}">'
+            "مشاهده و مدیریت نظرات این محصول"
+            "</a>",
+            url,
+            query,
+        )
+
+    @admin.display(
+        description="پرسش‌های محصول",
+    )
+    def questions_list_button(
+        self,
+        obj,
+    ):
+
+        if not obj or not obj.pk:
+
+            return "-"
+
+        url = reverse(
+            "admin:products_productquestion_changelist",
+        )
+
+        query = urlencode(
+            {
+                "product__id": obj.pk,
+            }
+        )
+
+        return format_html(
+            '<a class="button" href="{}?{}">'
+            "مشاهده و مدیریت پرسش‌های این محصول"
+            "</a>",
+            url,
+            query,
+        )
+
+    # =====================================================
+    # Image Preview
+    # =====================================================
+
+    @admin.display(
+        description="عکس اصلی",
+    )
+    def image_preview(
+        self,
+        obj,
+    ):
+
+        image = obj.primary_image
+
+        if not image:
+
+            return "-"
+
+        return format_html(
+            '<img src="{}" width="80" '
+            'style="border-radius:6px;">',
+            image.image.url,
+        )
+
+    @admin.display(
+        description="عکس اصلی",
+    )
+    def large_image_preview(
+        self,
+        obj,
+    ):
+
+        image = obj.primary_image
+
+        if not image:
+
+            return "-"
+
+        return format_html(
+            """
+            <a href="{0}" target="_blank">
+                <img
+                    src="{0}"
+                    width="240"
+                    style="
+                        border:1px solid #ddd;
+                        border-radius:8px;
+                    "
+                >
+            </a>
+            """,
+            image.image.url,
+        )
 
     # =====================================================
     # Delete Dependencies

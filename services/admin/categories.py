@@ -48,29 +48,8 @@ class ServiceCategoryAdmin(
         "jalali_updated_date",
     )
 
-    fieldsets = (
-        (
-            "اطلاعات",
-            {
-                "fields": (
-                    "name",
-                    "slug",
-                )
-            },
-        ),
-        (
-            "تاریخ ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                )
-            },
-        ),
-    )
-
     # =====================================================
-    # Fields on Add
+    # Fields
     # =====================================================
 
     def get_fieldsets(
@@ -79,7 +58,7 @@ class ServiceCategoryAdmin(
         obj=None,
     ):
 
-        if obj is None:
+        if obj:
 
             return (
                 (
@@ -87,14 +66,30 @@ class ServiceCategoryAdmin(
                     {
                         "fields": (
                             "name",
+                            "slug",
+                        )
+                    },
+                ),
+                (
+                    "تاریخ ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                            "jalali_updated_date",
                         )
                     },
                 ),
             )
 
-        return super().get_fieldsets(
-            request,
-            obj,
+        return (
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "name",
+                    )
+                },
+            ),
         )
 
     # =====================================================

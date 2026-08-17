@@ -72,11 +72,11 @@ class ProductVariantSerializer(
 
 
 # =========================================================
-# Product Review
+# Product Review List
 # =========================================================
 
 
-class ProductReviewSerializer(
+class ProductReviewListSerializer(
     serializers.ModelSerializer,
 ):
 
@@ -92,18 +92,32 @@ class ProductReviewSerializer(
             "id",
             "user",
             "rating",
-            "comment",
-            "is_approved",
+            "content",
+            "status",
             "created_at",
             "updated_at",
         ]
 
-        read_only_fields = [
-            "id",
-            "user",
-            "is_approved",
-            "created_at",
-            "updated_at",
+
+# =========================================================
+# Product Review Create
+# =========================================================
+
+
+class ProductReviewCreateSerializer(
+    serializers.ModelSerializer,
+):
+
+    user = serializers.StringRelatedField(
+        read_only=True,
+    )
+
+    class Meta:
+
+        model = ProductReview
+
+        fields = [
+            "content",
         ]
 
     def validate_rating(
@@ -124,35 +138,29 @@ class ProductReviewSerializer(
         attrs,
     ):
 
-        request = self.context.get(
+        user = self.context.get(
             "request"
-        )
+        ).user
 
         product = self.context.get(
             "product"
         )
 
-        if (
-            request
-            and request.user.is_authenticated
-            and product
-        ):
+        exists = ProductReview.objects.filter(
+            product=product,
+            user=user,
+        ).exists()
 
-            exists = ProductReview.objects.filter(
-                product=product,
-                user=request.user,
-            ).exists()
+        if exists:
 
-            if exists:
-
-                raise serializers.ValidationError(
-                    {
-                        "detail": (
-                            "شما قبلاً برای این محصول "
-                            "نظر ثبت کرده‌اید."
-                        )
-                    }
-                )
+            raise serializers.ValidationError(
+                {
+                    "detail": (
+                        "شما قبلاً برای این محصول "
+                        "نظر ثبت کرده‌اید."
+                    )
+                }
+            )
 
         return attrs
 
@@ -177,12 +185,6 @@ class ProductQuestionReplySerializer(
             "id",
             "sender",
             "content",
-            "created_at",
-        ]
-
-        read_only_fields = [
-            "id",
-            "sender",
             "created_at",
         ]
 
@@ -211,14 +213,6 @@ class ProductQuestionListSerializer(
             "id",
             "user",
             "content",
-            "status",
-            "replies_count",
-            "created_at",
-        ]
-
-        read_only_fields = [
-            "id",
-            "user",
             "status",
             "replies_count",
             "created_at",

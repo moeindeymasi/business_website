@@ -187,6 +187,7 @@ INSTALLED_APPS = [
     "cms.apps.CmsConfig",
     "common.apps.CommonConfig",
     "communication.apps.CommunicationConfig",
+    "discounts.apps.DiscountsConfig",
     "gallery.apps.GalleryConfig",
     "notifications.apps.NotificationsConfig",
     "products.apps.ProductsConfig",
@@ -738,15 +739,6 @@ X_FRAME_OPTIONS = config(
     "X_FRAME_OPTIONS",
     default="DENY",
 )
-
-# ============================================================
-# PHONE OTP
-# ============================================================
-
-PHONE_OTP_LENGTH = 6
-PHONE_OTP_EXPIRE_SECONDS = 120
-PHONE_OTP_RESEND_COOLDOWN_SECONDS = 60
-PHONE_OTP_MAX_ATTEMPTS = 5
 
 # ============================================================
 # END OF SETTINGS

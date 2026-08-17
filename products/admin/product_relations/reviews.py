@@ -2,8 +2,30 @@ from django.contrib import (
     admin,
 )
 
+from django.contrib import (
+    messages,
+)
+
+from django.shortcuts import (
+    get_object_or_404,
+    redirect
+)
+
+from django.urls import (
+    path,
+    reverse,
+)
+
+from django.utils.html import (
+    format_html,
+)
+
 from common.admin.audit import (
     AuditAdmin,
+)
+
+from common.utils.logger import (
+    log_admin,
 )
 
 from common.mixins.admin import (
@@ -11,6 +33,7 @@ from common.mixins.admin import (
 )
 
 from ...models.product_relations import (
+    ReviewStatus,
     ProductReview,
 )
 
@@ -32,7 +55,7 @@ class ProductReviewAdmin(
         "product",
         "user",
         "rating_display",
-        "is_approved",
+        "status",
         "like_count",
         "dislike_count",
         "jalali_created_date",
@@ -40,7 +63,7 @@ class ProductReviewAdmin(
 
     list_filter = (
         "product",
-        "is_approved",
+        "status",
         "rating",
         "created_at",
     )
@@ -48,7 +71,7 @@ class ProductReviewAdmin(
     search_fields = (
         "product__title",
         "user__email",
-        "comment",
+        "content",
     )
 
     ordering = (
@@ -59,59 +82,144 @@ class ProductReviewAdmin(
         "product",
         "user",
         "rating",
-        "comment",
+        "content",
         "like_count",
         "dislike_count",
         "jalali_created_date",
         "jalali_updated_date",
     )
 
-    list_editable = (
-        "is_approved",
-    )
+    # =====================================================
+    # Fields
+    # =====================================================
 
-    fieldsets = (
-        (
-            "اطلاعات نظر",
-            {
-                "fields": (
-                    "product",
-                    "user",
-                    "rating",
-                    "comment",
-                )
-            },
-        ),
-        (
-            "واکنش‌ها",
-            {
-                "fields": (
-                    "like_count",
-                    "dislike_count",
-                )
-            },
-        ),
-        (
-            "وضعیت",
-            {
-                "fields": (
-                    "is_approved",
-                )
-            },
-        ),
-        (
-            "تاریخ‌ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                )
-            },
-        ),
-    )
+    def get_fieldsets(self, request, obj=None):
+
+        links = ()
+
+        if request.user.has_perm(
+            "products:change_productreview"
+        ):
+            links += (
+                "approve_reject_review_button",
+            )
+
+        fields = [
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "product",
+                        "user",
+                        "rating",
+                        "status",
+                    )
+                },
+            ),
+            (
+                "واکنش‌ها",
+                {
+                    "fields": (
+                        "like_count",
+                        "dislike_count",
+                    )
+                },
+            ),
+            (
+                "متن",
+                {
+                    "fields": (
+                        "content",
+                    )
+                },
+            ),
+            (
+                "تاریخ‌ها",
+                {
+                    "fields": (
+                        "jalali_created_date",
+                        "jalali_updated_date",
+                    )
+                },
+            ),
+        ]
+
+        if links:
+            fields.append(
+                (
+                    "لینک‌ها",
+                    {
+                        "fields": links
+                    },
+                ),
+            )
+
+        return tuple(fields)
 
     # =====================================================
-    # Rating
+    # Actions
+    # =====================================================
+
+    @admin.action(
+        description="علامت گذاری به عنوان تایید شده",
+    )
+    def mark_as_approved(
+        self,
+        request,
+        queryset,
+    ):
+
+        for review in queryset:
+
+            old = review.status
+
+            review.approve()
+
+            log_admin(
+                event="REVIEW_APPROVED",
+                request=request,
+                user=request.user,
+                object_id=review.pk,
+                object_repr=str(review),
+                changes={
+                    "status": {
+                        "old": old,
+                        "new": review.status,
+                    }
+                },
+            )
+
+    @admin.action(
+        description="علامت گذاری به عنوان رد شده",
+    )
+    def mark_as_rejected(
+        self,
+        request,
+        queryset,
+    ):
+
+        for review in queryset:
+
+            old = review.status
+
+            review.reject()
+
+            log_admin(
+                event="REVIEW_REJECTED",
+                request=request,
+                user=request.user,
+                object_id=review.pk,
+                object_repr=str(review),
+                changes={
+                    "status": {
+                        "old": old,
+                        "new": review.status,
+                    }
+                },
+            )
+
+    # =====================================================
+    # Rating Display
     # =====================================================
 
     @admin.display(
@@ -125,6 +233,160 @@ class ProductReviewAdmin(
 
         return (
             f"{obj.rating} / 5"
+        )
+
+    # =====================================================
+    # Approve Review
+    # =====================================================
+
+    def approve_review(
+        self,
+        request,
+        review_id,
+    ):
+
+        review = get_object_or_404(
+            ProductReview,
+            pk=review_id,
+        )
+
+        review.approve()
+
+        log_admin(
+            event="REVIEW_APPROVED",
+            request=request,
+            user=request.user,
+            object_id=review.pk,
+            object_repr=str(review),
+        )
+
+        messages.success(
+            request,
+            "نظر تایید شد.",
+        )
+
+        return redirect(
+            "admin:products_productreview_changelist",
+        )
+
+    # =====================================================
+    # Reject Review
+    # =====================================================
+
+    def reject_review(
+        self,
+        request,
+        review_id,
+    ):
+
+        review = get_object_or_404(
+            ProductReview,
+            pk=review_id,
+        )
+
+        review.reject()
+
+        log_admin(
+            event="REVIEW_REJECTED",
+            request=request,
+            user=request.user,
+            object_id=review.pk,
+            object_repr=str(review),
+        )
+
+        messages.success(
+            request,
+            "نظر رد شد.",
+        )
+
+        return redirect(
+            "admin:products_productreview_changelist",
+        )
+
+    # =====================================================
+    # Custom URLs
+    # =====================================================
+
+    def get_urls(
+        self,
+    ):
+
+        urls = super().get_urls()
+
+        custom_urls = [
+            path(
+                "<int:review_id>/approve/",
+                self.admin_site.admin_view(
+                    self.approve_review
+                ),
+                name="products_productreview_approve",
+            ),
+            path(
+                "<int:review_id>/reject/",
+                self.admin_site.admin_view(
+                    self.reject_review
+                ),
+                name="products_productreview_reject",
+            ),
+        ]
+
+        return custom_urls + urls
+
+    # =====================================================
+    # Buttons
+    # =====================================================
+
+    @admin.display(
+        description="مدیریت نظر",
+    )
+    def approve_reject_review_button(
+        self,
+        obj,
+    ):
+
+        approve_url = reverse(
+            "admin:products_productreview_approve",
+            args=[obj.pk],
+        )
+
+        reject_url = reverse(
+            "admin:products_productreview_reject",
+            args=[obj.pk],
+        )
+
+        if obj.status == ReviewStatus.APPROVED:
+
+            return format_html(
+                '<span style="color:green;font-weight:bold;">'
+                "تایید شده"
+                "</span> | "
+                '<a class="button" href="{}">'
+                "رد کردن"
+                "</a>",
+                reject_url,
+            )
+
+        if obj.status == ReviewStatus.REJECTED:
+
+            return format_html(
+                '<a class="button" href="{}">'
+                "تایید کردن"
+                "</a> | "
+                '<span style="color:red;font-weight:bold;">'
+                "رد شده"
+                "</span>",
+                approve_url,
+            )
+
+        return format_html(
+            '<a class="button" href="{}">'
+            "تایید"
+            "</a> "
+            '<a class="button" href="{}">'
+            "رد"
+            "</a>",
+            approve_url,
+            reject_url,
         )
 
     # =====================================================

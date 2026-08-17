@@ -16,7 +16,7 @@ class ProductOption(
 ):
 
     name = models.CharField(
-        verbose_name="نام گزینه",
+        verbose_name="نام",
         max_length=100,
         unique=True,
     )

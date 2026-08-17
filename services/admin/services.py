@@ -76,46 +76,6 @@ class ServiceAdmin(
         "large_image_preview",
     )
 
-    fieldsets = (
-        (
-            "دسته بندی",
-            {
-                "fields": (
-                    "categories",
-                )
-            },
-        ),
-        (
-            "اطلاعات",
-            {
-                "fields": (
-                    "slug",
-                    "is_active",
-                    "large_image_preview",
-                )
-            },
-        ),
-        (
-            "عنوان و متن",
-            {
-                "fields": (
-                    "title",
-                    "short_description",
-                    "description",
-                )
-            },
-        ),
-        (
-            "تاریخ ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                )
-            },
-        ),
-    )
-
     # =====================================================
     # Fields on Add
     # =====================================================
@@ -126,7 +86,7 @@ class ServiceAdmin(
         obj=None,
     ):
 
-        if obj is None:
+        if obj:
 
             return (
                 (
@@ -141,7 +101,9 @@ class ServiceAdmin(
                     "اطلاعات",
                     {
                         "fields": (
+                            "slug",
                             "is_active",
+                            "large_image_preview",
                         )
                     },
                 ),
@@ -155,11 +117,44 @@ class ServiceAdmin(
                         )
                     },
                 ),
+                (
+                    "تاریخ ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                            "jalali_updated_date",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(
-            request,
-            obj,
+        return (
+            (
+                "دسته بندی",
+                {
+                    "fields": (
+                        "categories",
+                    )
+                },
+            ),
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "is_active",
+                    )
+                },
+            ),
+            (
+                "عنوان و متن",
+                {
+                    "fields": (
+                        "title",
+                        "short_description",
+                        "description",
+                    )
+                },
+            ),
         )
 
     # =====================================================

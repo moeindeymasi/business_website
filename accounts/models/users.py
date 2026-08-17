@@ -254,6 +254,10 @@ class User(
         verbose_name = "کاربر"
         verbose_name_plural = "کاربران"
 
+    # =====================================================
+    # Save
+    # =====================================================
+
     def save(
         self,
         *args,
@@ -270,6 +274,10 @@ class User(
             *args,
             **kwargs,
         )
+
+    # =====================================================
+    # Is_active Methods
+    # =====================================================
 
     def activate(self):
 
@@ -313,6 +321,10 @@ class User(
 
             self.blacklist_user_refresh_tokens()
 
+    # =====================================================
+    # Phonenumber Methods
+    # =====================================================
+
     def verify_phonenumber(self):
 
         if not self.is_phone_verified:
@@ -325,74 +337,12 @@ class User(
                 ]
             )
 
+    # =====================================================
+    # String
+    # =====================================================
+
     def __str__(self):
 
         return (
             f"کاربر : {self.email}"
-        )
-
-
-# =========================================================
-# Referral Usage
-# =========================================================
-
-class ReferralUsage(models.Model):
-
-    referrer = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        related_name="referrals_made",
-        verbose_name="معرف",
-    )
-
-    referred_user = models.OneToOneField(
-        User,
-        on_delete=models.CASCADE,
-        related_name="referred_by",
-        verbose_name="کاربر معرفی شده",
-    )
-
-    used_date = models.DateTimeField(
-        verbose_name="تاریخ استفاده",
-        auto_now_add=True,
-    )
-
-    class Meta:
-        verbose_name = (
-            "استفاده از کد معرف"
-        )
-
-        verbose_name_plural = (
-            "استفاده‌های کد معرف"
-        )
-
-    def clean(self):
-
-        if (
-            self.referrer_id
-            == self.referred_user_id
-        ):
-
-            raise ValidationError(
-                "کاربر نمی‌تواند خودش را معرفی کند."
-            )
-
-    def save(
-        self,
-        *args,
-        **kwargs,
-    ):
-
-        self.full_clean()
-
-        return super().save(
-            *args,
-            **kwargs,
-        )
-
-    def __str__(self):
-
-        return (
-            f"{self.referrer.email} → "
-            f"{self.referred_user.email}"
         )

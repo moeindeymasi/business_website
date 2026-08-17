@@ -26,6 +26,8 @@ from .categories import (
     ProductCategory,
 )
 
+from discounts.models.automatic import AutomaticDiscount
+
 
 # =========================================================
 # Product
@@ -77,11 +79,46 @@ class Product(
         default=False,
     )
 
+    automatic_discount = models.ForeignKey(
+        AutomaticDiscount,
+        verbose_name="تخفیف خودکار",
+        on_delete=models.SET_NULL,
+        related_name="products",
+        null=True,
+        blank=True,
+    )
+
     class Meta:
 
         verbose_name = "محصول"
 
         verbose_name_plural = "محصولات"
+
+    # =====================================================
+    # Primary Image
+    # =====================================================
+
+    @property
+    def primary_image(self):
+
+        return (
+            self.images
+            .filter(
+                is_primary=True,
+            )
+            .first()
+        )
+
+    @property
+    def primary_image_url(self):
+
+        image = self.primary_image
+
+        if image:
+
+            return image.image.url
+
+        return None
 
     # =====================================================
     # Validation
@@ -129,32 +166,6 @@ class Product(
             *args,
             **kwargs,
         )
-
-    # =====================================================
-    # Primary Image
-    # =====================================================
-
-    @property
-    def primary_image(self):
-
-        return (
-            self.images
-            .filter(
-                is_primary=True,
-            )
-            .first()
-        )
-
-    @property
-    def primary_image_url(self):
-
-        image = self.primary_image
-
-        if image:
-
-            return image.image.url
-
-        return None
 
     # =====================================================
     # URL

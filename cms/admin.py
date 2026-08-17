@@ -54,47 +54,6 @@ class SiteSettingAdmin(
         "jalali_updated_date",
     )
 
-    fieldsets = (
-        (
-            "اطلاعات سایت",
-            {
-                "fields": (
-                    "site_name",
-                    "logo",
-                    "favicon",
-                )
-            },
-        ),
-        (
-            "اطلاعات تماس",
-            {
-                "fields": (
-                    "phone",
-                    "email",
-                    "address",
-                )
-            },
-        ),
-        (
-            "SEO",
-            {
-                "fields": (
-                    "seo_title",
-                    "seo_description",
-                )
-            },
-        ),
-        (
-            "تاریخ‌ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                )
-            },
-        ),
-    )
-
     # =====================================================
     # Add Form
     # =====================================================
@@ -105,7 +64,7 @@ class SiteSettingAdmin(
         obj=None,
     ):
 
-        if obj is None:
+        if obj:
 
             return (
                 (
@@ -137,11 +96,47 @@ class SiteSettingAdmin(
                         )
                     },
                 ),
+                (
+                    "تاریخ‌ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                            "jalali_updated_date",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(
-            request,
-            obj,
+        return (
+            (
+                "اطلاعات سایت",
+                {
+                    "fields": (
+                        "site_name",
+                        "logo",
+                        "favicon",
+                    )
+                },
+            ),
+            (
+                "اطلاعات تماس",
+                {
+                    "fields": (
+                        "phone",
+                        "email",
+                        "address",
+                    )
+                },
+            ),
+            (
+                "SEO",
+                {
+                    "fields": (
+                        "seo_title",
+                        "seo_description",
+                    )
+                },
+            ),
         )
 
     # =====================================================
@@ -228,47 +223,91 @@ class HeroSliderAdmin(
         "large_image_preview",
     )
 
-    fieldsets = (
-        (
-            "اطلاعات اسلایدر",
-            {
-                "fields": (
-                    "large_image_preview",
-                    "title",
-                    "subtitle",
-                    "image",
-                    "alt",
-                )
-            },
-        ),
-        (
-            "دکمه",
-            {
-                "fields": (
-                    "button_text",
-                    "button_url",
-                )
-            },
-        ),
-        (
-            "تنظیمات",
-            {
-                "fields": (
-                    "order",
-                    "is_active",
-                )
-            },
-        ),
-        (
-            "تاریخ‌ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                )
-            },
-        ),
-    )
+    # =====================================================
+    # Fields
+    # =====================================================
+
+    def get_fieldsets(
+        self,
+        request,
+        obj=None,
+    ):
+
+        if obj:
+
+            return (
+                (
+                    "اطلاعات اسلایدر",
+                    {
+                        "fields": (
+                            "large_image_preview",
+                            "title",
+                            "subtitle",
+                            "image",
+                            "alt",
+                        )
+                    },
+                ),
+                (
+                    "دکمه",
+                    {
+                        "fields": (
+                            "button_text",
+                            "button_url",
+                        )
+                    },
+                ),
+                (
+                    "تنظیمات",
+                    {
+                        "fields": (
+                            "order",
+                            "is_active",
+                        )
+                    },
+                ),
+                (
+                    "تاریخ‌ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                            "jalali_updated_date",
+                        )
+                    },
+                ),
+            )
+
+        return (
+            (
+                "اطلاعات اسلایدر",
+                {
+                    "fields": (
+                        "title",
+                        "subtitle",
+                        "image",
+                        "alt",
+                    )
+                },
+            ),
+            (
+                "دکمه",
+                {
+                    "fields": (
+                        "button_text",
+                        "button_url",
+                    )
+                },
+            ),
+            (
+                "تنظیمات",
+                {
+                    "fields": (
+                        "order",
+                        "is_active",
+                    )
+                },
+            ),
+        )
 
     # =====================================================
     # Image Preview
@@ -318,55 +357,6 @@ class HeroSliderAdmin(
             </a>
             """,
             image.url,
-        )
-
-    # =====================================================
-    # Add Form
-    # =====================================================
-
-    def get_fieldsets(
-        self,
-        request,
-        obj=None,
-    ):
-
-        if obj is None:
-
-            return (
-                (
-                    "اطلاعات اسلایدر",
-                    {
-                        "fields": (
-                            "title",
-                            "subtitle",
-                            "image",
-                            "alt",
-                        )
-                    },
-                ),
-                (
-                    "دکمه",
-                    {
-                        "fields": (
-                            "button_text",
-                            "button_url",
-                        )
-                    },
-                ),
-                (
-                    "تنظیمات",
-                    {
-                        "fields": (
-                            "order",
-                            "is_active",
-                        )
-                    },
-                ),
-            )
-
-        return super().get_fieldsets(
-            request,
-            obj,
         )
 
     # =====================================================
@@ -443,38 +433,8 @@ class StaticPageAdmin(
         "jalali_updated_date",
     )
 
-    fieldsets = (
-        (
-            "اطلاعات صفحه",
-            {
-                "fields": (
-                    "title",
-                    "slug",
-                    "content",
-                )
-            },
-        ),
-        (
-            "تنظیمات",
-            {
-                "fields": (
-                    "is_active",
-                )
-            },
-        ),
-        (
-            "تاریخ‌ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                )
-            },
-        ),
-    )
-
     # =====================================================
-    # Add Form
+    # Fields
     # =====================================================
 
     def get_fieldsets(
@@ -483,7 +443,7 @@ class StaticPageAdmin(
         obj=None,
     ):
 
-        if obj is None:
+        if obj:
 
             return (
                 (
@@ -491,6 +451,7 @@ class StaticPageAdmin(
                     {
                         "fields": (
                             "title",
+                            "slug",
                             "content",
                         )
                     },
@@ -503,11 +464,35 @@ class StaticPageAdmin(
                         )
                     },
                 ),
+                (
+                    "تاریخ‌ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                            "jalali_updated_date",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(
-            request,
-            obj,
+        return (
+            (
+                "اطلاعات صفحه",
+                {
+                    "fields": (
+                        "title",
+                        "content",
+                    )
+                },
+            ),
+            (
+                "تنظیمات",
+                {
+                    "fields": (
+                        "is_active",
+                    )
+                },
+            ),
         )
 
     # =====================================================
@@ -588,38 +573,8 @@ class FAQAdmin(
         "jalali_updated_date",
     )
 
-    fieldsets = (
-        (
-            "سؤال",
-            {
-                "fields": (
-                    "question",
-                    "answer",
-                )
-            },
-        ),
-        (
-            "تنظیمات",
-            {
-                "fields": (
-                    "order",
-                    "is_active",
-                )
-            },
-        ),
-        (
-            "تاریخ‌ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                )
-            },
-        ),
-    )
-
     # =====================================================
-    # Add Form
+    # Fields
     # =====================================================
 
     def get_fieldsets(
@@ -628,7 +583,7 @@ class FAQAdmin(
         obj=None,
     ):
 
-        if obj is None:
+        if obj:
 
             return (
                 (
@@ -649,11 +604,36 @@ class FAQAdmin(
                         )
                     },
                 ),
+                (
+                    "تاریخ‌ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                            "jalali_updated_date",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(
-            request,
-            obj,
+        return (
+            (
+                "سؤال",
+                {
+                    "fields": (
+                        "question",
+                        "answer",
+                    )
+                },
+            ),
+            (
+                "تنظیمات",
+                {
+                    "fields": (
+                        "order",
+                        "is_active",
+                    )
+                },
+            ),
         )
 
     # =====================================================
@@ -735,39 +715,8 @@ class SocialMediaAdmin(
         "jalali_updated_date",
     )
 
-    fieldsets = (
-        (
-            "شبکه اجتماعی",
-            {
-                "fields": (
-                    "platform",
-                    "url",
-                    "icon",
-                )
-            },
-        ),
-        (
-            "تنظیمات",
-            {
-                "fields": (
-                    "order",
-                    "is_active",
-                )
-            },
-        ),
-        (
-            "تاریخ‌ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                )
-            },
-        ),
-    )
-
     # =====================================================
-    # Add Form
+    # Fields
     # =====================================================
 
     def get_fieldsets(
@@ -776,9 +725,9 @@ class SocialMediaAdmin(
         obj=None,
     ):
 
-        if obj is None:
+        if obj:
 
-            return (
+            (
                 (
                     "شبکه اجتماعی",
                     {
@@ -798,7 +747,38 @@ class SocialMediaAdmin(
                         )
                     },
                 ),
+                (
+                    "تاریخ‌ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                            "jalali_updated_date",
+                        )
+                    },
+                ),
             )
+
+        return (
+            (
+                "شبکه اجتماعی",
+                {
+                    "fields": (
+                        "platform",
+                        "url",
+                        "icon",
+                    )
+                },
+            ),
+            (
+                "تنظیمات",
+                {
+                    "fields": (
+                        "order",
+                        "is_active",
+                    )
+                },
+            ),
+        )
 
         return super().get_fieldsets(
             request,

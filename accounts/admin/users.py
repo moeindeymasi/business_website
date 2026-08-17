@@ -55,6 +55,9 @@ from communication.models import (
     Ticket,
 )
 
+from .inlines import (
+    PersonalDiscountCodeInline,
+)
 
 User = get_user_model()
 
@@ -95,88 +98,125 @@ class CustomUserAdmin(
         "-created_date",
     )
 
-    fieldsets = (
-        (
-            "ثبت نام",
-            {
-                "fields": (
-                    "email",
-                    "phonenumber",
-                )
-            },
-        ),
-        (
-            "اجازه ها",
-            {
-                "fields": (
-                    "is_active",
-                    "is_staff",
-                    "is_superuser",
-                )
-            },
-        ),
-        (
-            "اجازه های گروهی",
-            {
-                "fields": (
-                    "groups",
-                    "user_permissions",
-                )
-            },
-        ),
-        (
-            "تاریخ ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                    "last_login",
-                )
-            },
-        ),
-        (
-            "لینک ها",
-            {
-                "fields": (
-                    "go_to_profile_button",
-                    "user_actions",
-                )
-            },
-        ),
+    inlines = (
+        PersonalDiscountCodeInline,
     )
 
-    add_fieldsets = (
-        (
-            "اطلاعات",
-            {
-                "fields": (
-                    "email",
-                    "phonenumber",
-                    "password1",
-                    "password2",
+    # =====================================================
+    # Fields
+    # =====================================================
+
+    def get_fieldsets(
+        self,
+        request,
+        obj=None,
+    ):
+
+        if obj:
+
+            links = (
+                "go_to_profile_button",
+            )
+
+            if request.user.has_perm(
+                "accounts:change_user",
+            ):
+                links += (
+                    "activate_deactivate_user_button",
                 )
-            },
-        ),
-        (
-            "اجازه ها",
-            {
-                "fields": (
-                    "is_active",
-                    "is_staff",
-                    "is_superuser",
+
+            if request.user.has_perm(
+                "discounts:add_personaldiscountcode",
+            ) and not (obj.is_superuser or obj.is_staff):
+                links += (
+                    "create_discount_code_button",
                 )
-            },
-        ),
-        (
-            "اجازه های گروهی",
-            {
-                "fields": (
-                    "groups",
-                    "user_permissions",
+
+            fields = [
+                (
+                    "ثبت نام",
+                    {
+                        "fields": (
+                            "email",
+                            "phonenumber",
+                        )
+                    },
+                ),
+                (
+                    "اجازه ها",
+                    {
+                        "fields": (
+                            "is_active",
+                            "is_staff",
+                            "is_superuser",
+                        )
+                    },
+                ),
+                (
+                    "اجازه های گروهی",
+                    {
+                        "fields": (
+                            "groups",
+                            "user_permissions",
+                        )
+                    },
+                ),
+                (
+                    "تاریخ ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                            "jalali_updated_date",
+                            "last_login",
+                        )
+                    },
+                ),
+            ]
+
+            if links:
+                fields.append(
+                    (
+                        "لینک ها",
+                        {
+                            "fields": links
+                        },
+                    ),
                 )
-            },
-        ),
-    )
+
+            return tuple(fields)
+
+        return (
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "email",
+                        "phonenumber",
+                        "password1",
+                        "password2",
+                    )
+                },
+            ),
+            (
+                "اجازه ها",
+                {
+                    "fields": (
+                        "is_active",
+                        "is_staff",
+                        "is_superuser",
+                    )
+                },
+            ),
+            (
+                "اجازه های گروهی",
+                {
+                    "fields": (
+                        "groups",
+                        "user_permissions",
+                    )
+                },
+            ),
+        )
 
     def get_readonly_fields(
         self,
@@ -193,7 +233,8 @@ class CustomUserAdmin(
                 "jalali_updated_date",
                 "last_login",
                 "go_to_profile_button",
-                "user_actions",
+                "activate_deactivate_user_button",
+                "create_discount_code_button",
                 "is_active",
             )
 
@@ -202,59 +243,54 @@ class CustomUserAdmin(
             "jalali_updated_date",
             "last_login",
             "go_to_profile_button",
-            "user_actions",
+            "activate_deactivate_user_button",
+            "create_discount_code_button",
             "is_active",
         )
 
-    @admin.display(
-        description="لینک پروفایل",
-    )
-    def go_to_profile_button(
+    # =====================================================
+    # Create Discount Code
+    # =====================================================
+
+    def create_discount_code(
         self,
-        obj,
+        request,
+        pk,
     ):
 
-        if not obj.pk:
-            return "-"
-
-        url = reverse(
-            "admin:accounts_profile_change",
-            args=[obj.profile.pk],
+        user = get_object_or_404(
+            User,
+            pk=pk,
         )
 
-        return format_html(
-            '<a class="button" href="{}">'
-            "→ رفتن به پروفایل"
-            "</a>",
-            url,
+        if user.is_superuser or user.is_staff:
+
+            log_admin(
+                event="PERSONAL_DISCOUNT_CREATE_DENIED",
+                level="warning",
+                request=request,
+                user=request.user,
+                object_id=user.pk,
+                object_repr=str(user),
+            )
+
+            messages.error(
+                request,
+                "برای مدیران و کارکنان نمی‌توان کد تخفیف شخصی ایجاد کرد.",
+            )
+
+            return HttpResponseRedirect(
+                reverse(
+                    "admin:accounts_user_change",
+                    args=[user.pk],
+                )
+            )
+
+        return HttpResponseRedirect(
+            reverse(
+                "admin:discounts_personaldiscountcode_add",
+            ) + f"?user={user.pk}"
         )
-
-    # =====================================================
-    # Custom URLs
-    # =====================================================
-
-    def get_urls(self):
-
-        urls = super().get_urls()
-
-        custom_urls = [
-            path(
-                "<int:pk>/activate/",
-                self.admin_site.admin_view(
-                    self.activate_user
-                ),
-                name="accounts_user_activate",
-            ),
-            path(
-                "<int:pk>/deactivate/",
-                self.admin_site.admin_view(
-                    self.deactivate_user
-                ),
-                name="accounts_user_deactivate",
-            ),
-        ]
-
-        return custom_urls + urls
 
     # =====================================================
     # Activate User
@@ -364,13 +400,93 @@ class CustomUserAdmin(
         )
 
     # =====================================================
-    # User Actions
+    # Custom URLs
     # =====================================================
+
+    def get_urls(self):
+
+        urls = super().get_urls()
+
+        custom_urls = [
+            path(
+                "<int:pk>/activate/",
+                self.admin_site.admin_view(
+                    self.activate_user
+                ),
+                name="accounts_user_activate",
+            ),
+            path(
+                "<int:pk>/deactivate/",
+                self.admin_site.admin_view(
+                    self.deactivate_user
+                ),
+                name="accounts_user_deactivate",
+            ),
+            path(
+                "<int:pk>/create-discount/",
+                self.admin_site.admin_view(
+                    self.create_discount_code
+                ),
+                name="accounts_user_create_discount",
+            ),
+        ]
+
+        return custom_urls + urls
+
+    # =====================================================
+    # Buttons
+    # =====================================================
+
+    @admin.display(
+        description="لینک ایجاد کردن کد تخفیف",
+    )
+    def create_discount_code_button(
+        self,
+        obj,
+    ):
+
+        if not obj or not obj.pk:
+            return "-"
+
+        url = reverse(
+            "admin:accounts_user_create_discount",
+            args=[obj.pk],
+        )
+
+        return format_html(
+            '<a class="button" href="{}">'
+            "اضافه کردن کد تخفیف"
+            "</a>",
+            url,
+        )
+
+    @admin.display(
+        description="لینک پروفایل",
+    )
+    def go_to_profile_button(
+        self,
+        obj,
+    ):
+
+        if not obj.pk:
+            return "-"
+
+        url = reverse(
+            "admin:accounts_profile_change",
+            args=[obj.profile.pk],
+        )
+
+        return format_html(
+            '<a class="button" href="{}">'
+            "→ رفتن به پروفایل"
+            "</a>",
+            url,
+        )
 
     @admin.display(
         description="مدیریت حساب",
     )
-    def user_actions(
+    def activate_deactivate_user_button(
         self,
         obj,
     ):

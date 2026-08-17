@@ -79,6 +79,7 @@ class Comment(
     )
 
     status = models.CharField(
+        verbose_name="وضعیت",
         max_length=20,
         choices=CommentStatus.choices,
         default=CommentStatus.PENDING,
@@ -104,7 +105,7 @@ class Comment(
         verbose_name_plural = "کامنت ها"
 
     # =====================================================
-    # Status
+    # Status Methods
     # =====================================================
 
     def approve(self):
@@ -161,6 +162,10 @@ class Comment(
                 }
             )
 
+    # =====================================================
+    # Save
+    # =====================================================
+
     def save(
         self,
         *args,
@@ -173,6 +178,10 @@ class Comment(
             *args,
             **kwargs,
         )
+
+    # =====================================================
+    # String
+    # =====================================================
 
     def __str__(self):
 

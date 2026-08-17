@@ -65,72 +65,11 @@ class ProductImageAdmin(
     readonly_fields = (
         "jalali_created_date",
         "jalali_updated_date",
-        "back_to_product",
-    )
-
-    fieldsets = (
-        (
-            "اطلاعات",
-            {
-                "fields": (
-                    "product",
-                    "image",
-                    "alt",
-                    "is_primary",
-                )
-            },
-        ),
-        (
-            "تاریخ ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                )
-            },
-        ),
-        (
-            "لینک ها",
-            {
-                "fields": (
-                    "back_to_product",
-                )
-            },
-        ),
+        "back_to_product_button",
     )
 
     # =====================================================
-    # Product Link
-    # =====================================================
-
-    @admin.display(
-        description="لینک محصول",
-    )
-    def back_to_product(
-        self,
-        obj,
-    ):
-
-        if obj is None:
-
-            return "-"
-
-        url = reverse(
-            "admin:products_product_change",
-            args=[
-                obj.product.pk,
-            ],
-        )
-
-        return format_html(
-            '<a class="button" href="{}">'
-            "→ رفتن به محصول"
-            "</a>",
-            url,
-        )
-
-    # =====================================================
-    # Fields on Add
+    # Fields
     # =====================================================
 
     def get_fieldsets(
@@ -139,7 +78,7 @@ class ProductImageAdmin(
         obj=None,
     ):
 
-        if obj is None:
+        if obj:
 
             return (
                 (
@@ -149,14 +88,40 @@ class ProductImageAdmin(
                             "product",
                             "image",
                             "alt",
+                            "is_primary",
+                        )
+                    },
+                ),
+                (
+                    "تاریخ ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                            "jalali_updated_date",
+                        )
+                    },
+                ),
+                (
+                    "لینک ها",
+                    {
+                        "fields": (
+                            "back_to_product_button",
                         )
                     },
                 ),
             )
 
-        return super().get_fieldsets(
-            request,
-            obj,
+        return (
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "product",
+                        "image",
+                        "alt",
+                    )
+                },
+            ),
         )
 
     # =====================================================
@@ -184,6 +149,36 @@ class ProductImageAdmin(
             initial["product"] = product
 
         return initial
+
+    # =====================================================
+    # Buttons
+    # =====================================================
+
+    @admin.display(
+        description="لینک محصول",
+    )
+    def back_to_product_button(
+        self,
+        obj,
+    ):
+
+        if obj is None:
+
+            return "-"
+
+        url = reverse(
+            "admin:products_product_change",
+            args=[
+                obj.product.pk,
+            ],
+        )
+
+        return format_html(
+            '<a class="button" href="{}">'
+            "→ رفتن به محصول"
+            "</a>",
+            url,
+        )
 
     # =====================================================
     # Redirect

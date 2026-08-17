@@ -63,72 +63,11 @@ class ServiceImageAdmin(
     readonly_fields = (
         "jalali_created_date",
         "jalali_updated_date",
-        "back_to_service",
-    )
-
-    fieldsets = (
-        (
-            "اطلاعات",
-            {
-                "fields": (
-                    "service",
-                    "image",
-                    "alt",
-                    "is_primary",
-                )
-            },
-        ),
-        (
-            "تاریخ ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                )
-            },
-        ),
-        (
-            "لینک ها",
-            {
-                "fields": (
-                    "back_to_service",
-                )
-            },
-        ),
+        "back_to_service_button",
     )
 
     # =====================================================
-    # Service Link
-    # =====================================================
-
-    @admin.display(
-        description="لینک سرویس",
-    )
-    def back_to_service(
-        self,
-        obj,
-    ):
-
-        if obj is None:
-
-            return "-"
-
-        url = reverse(
-            "admin:services_service_change",
-            args=[
-                obj.service.pk,
-            ],
-        )
-
-        return format_html(
-            '<a class="button" href="{}">'
-            "→ رفتن به سرویس"
-            "</a>",
-            url,
-        )
-
-    # =====================================================
-    # Fields on Add
+    # Fields
     # =====================================================
 
     def get_fieldsets(
@@ -137,7 +76,7 @@ class ServiceImageAdmin(
         obj=None,
     ):
 
-        if obj is None:
+        if obj:
 
             return (
                 (
@@ -147,14 +86,40 @@ class ServiceImageAdmin(
                             "service",
                             "image",
                             "alt",
+                            "is_primary",
+                        )
+                    },
+                ),
+                (
+                    "تاریخ ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                            "jalali_updated_date",
+                        )
+                    },
+                ),
+                (
+                    "لینک ها",
+                    {
+                        "fields": (
+                            "back_to_service_button",
                         )
                     },
                 ),
             )
 
-        return super().get_fieldsets(
-            request,
-            obj,
+        return (
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "service",
+                        "image",
+                        "alt",
+                    )
+                },
+            ),
         )
 
     # =====================================================
@@ -182,6 +147,36 @@ class ServiceImageAdmin(
             initial["service"] = service
 
         return initial
+
+    # =====================================================
+    # Buttons
+    # =====================================================
+
+    @admin.display(
+        description="لینک سرویس",
+    )
+    def back_to_service_button(
+        self,
+        obj,
+    ):
+
+        if obj is None:
+
+            return "-"
+
+        url = reverse(
+            "admin:services_service_change",
+            args=[
+                obj.service.pk,
+            ],
+        )
+
+        return format_html(
+            '<a class="button" href="{}">'
+            "→ رفتن به سرویس"
+            "</a>",
+            url,
+        )
 
     # =====================================================
     # Redirect

@@ -48,6 +48,10 @@ from ..models import (
     ProductImage,
 )
 
+from discounts.services.automatic_discount import (
+    AutomaticDiscountService,
+)
+
 
 # =========================================================
 # Filters
@@ -202,3 +206,13 @@ class ProductDetailAPIView(
                 "variants__option_values__option",
             )
         )
+
+    def get_object(self):
+
+        obj = super().get_object()
+
+        AutomaticDiscountService.sync_product(
+            obj
+        )
+
+        return obj

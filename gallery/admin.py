@@ -53,29 +53,8 @@ class GalleryCategoryAdmin(
         "jalali_updated_date",
     )
 
-    fieldsets = (
-        (
-            "اطلاعات",
-            {
-                "fields": (
-                    "name",
-                    "slug",
-                )
-            },
-        ),
-        (
-            "تاریخ ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                )
-            },
-        ),
-    )
-
     # =====================================================
-    # Fields on Add
+    # Fields
     # =====================================================
 
     def get_fieldsets(
@@ -84,7 +63,7 @@ class GalleryCategoryAdmin(
         obj=None,
     ):
 
-        if obj is None:
+        if obj:
 
             return (
                 (
@@ -92,14 +71,30 @@ class GalleryCategoryAdmin(
                     {
                         "fields": (
                             "name",
+                            "slug",
+                        )
+                    },
+                ),
+                (
+                    "تاریخ ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                            "jalali_updated_date",
                         )
                     },
                 ),
             )
 
-        return super().get_fieldsets(
-            request,
-            obj,
+        return (
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "name",
+                    )
+                },
+            ),
         )
 
     # =====================================================
@@ -229,36 +224,69 @@ class GalleryImageAdmin(
         "large_image_preview",
     )
 
-    fieldsets = (
-        (
-            "دسته بندی",
-            {
-                "fields": (
-                    "categories",
-                )
-            },
-        ),
-        (
-            "اطلاعات",
-            {
-                "fields": (
-                    "large_image_preview",
-                    "image",
-                    "alt",
-                    "is_active",
-                )
-            },
-        ),
-        (
-            "تاریخ ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                )
-            },
-        ),
-    )
+    # =====================================================
+    # Fields
+    # =====================================================
+
+    def get_fieldsets(
+        self,
+        request,
+        obj=None,
+    ):
+
+        if obj:
+
+            return (
+                (
+                    "دسته بندی",
+                    {
+                        "fields": (
+                            "categories",
+                        )
+                    },
+                ),
+                (
+                    "اطلاعات",
+                    {
+                        "fields": (
+                            "large_image_preview",
+                            "image",
+                            "alt",
+                            "is_active",
+                        )
+                    },
+                ),
+                (
+                    "تاریخ ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                            "jalali_updated_date",
+                        )
+                    },
+                ),
+            )
+
+        return (
+            (
+                "دسته بندی",
+                {
+                    "fields": (
+                        "categories",
+                    )
+                },
+            ),
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "image",
+                        "alt",
+                        "is_active",
+                    )
+                },
+            ),
+        )
 
     # =====================================================
     # Image Preview
@@ -309,44 +337,6 @@ class GalleryImageAdmin(
             </a>
             """,
             image.url,
-        )
-
-    # =====================================================
-    # Fields on Add
-    # =====================================================
-
-    def get_fieldsets(
-        self,
-        request,
-        obj=None,
-    ):
-
-        if obj is None:
-
-            return (
-                (
-                    "دسته بندی",
-                    {
-                        "fields": (
-                            "categories",
-                        )
-                    },
-                ),
-                (
-                    "اطلاعات",
-                    {
-                        "fields": (
-                            "image",
-                            "alt",
-                            "is_active",
-                        )
-                    },
-                ),
-            )
-
-        return super().get_fieldsets(
-            request,
-            obj,
         )
 
     # =====================================================

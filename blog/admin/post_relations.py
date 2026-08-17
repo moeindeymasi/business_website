@@ -88,45 +88,73 @@ class CommentAdmin(
         "content",
         "status",
         "jalali_created_date",
-        "comment_actions",
+        "approve_reject_comment_button",
     )
 
-    fieldsets = (
-        (
-            "اطلاعات",
-            {
-                "fields": (
-                    "author",
-                    "post",
-                    "status",
-                )
-            },
-        ),
-        (
-            "متن",
-            {
-                "fields": (
-                    "content",
-                )
-            },
-        ),
-        (
-            "تاریخ ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                )
-            },
-        ),
-        (
-            "لینک‌ها",
-            {
-                "fields": (
-                    "comment_actions",
-                )
-            },
-        ),
-    )
+    # =====================================================
+    # Fields
+    # =====================================================
+
+    def get_fieldsets(self, request, obj=None):
+
+        links = ()
+
+        if request.user.has_perm(
+            "blog:change_comment"
+        ):
+            links += (
+                "approve_reject_comment_button",
+            )
+
+        fields = [
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "author",
+                        "post",
+                        "status",
+                    )
+                },
+            ),
+            (
+                "واکنش‌ها",
+                {
+                    "fields": (
+                        "like_count",
+                        "dislike_count",
+                    )
+                },
+            ),
+            (
+                "متن",
+                {
+                    "fields": (
+                        "content",
+                    )
+                },
+            ),
+            (
+                "تاریخ ها",
+                {
+                    "fields": (
+                        "jalali_created_date",
+                    )
+                },
+            ),
+        ]
+
+        if links:
+            fields.append(
+                (
+                    "لینک‌ها",
+                    {
+                        "fields": links
+                    },
+                ),
+            )
+
+        return tuple(fields)
 
     # =====================================================
     # Actions
@@ -189,109 +217,6 @@ class CommentAdmin(
                     }
                 },
             )
-
-    # =====================================================
-    # Redirect
-    # =====================================================
-
-    def response_change(
-        self,
-        request,
-        obj,
-    ):
-
-        return HttpResponseRedirect(
-            reverse(
-                "admin:blog_comment_changelist"
-            )
-            + f"?post__id__exact={obj.post.pk}"
-        )
-
-    # =====================================================
-    # Custom URLs
-    # =====================================================
-
-    def get_urls(
-        self,
-    ):
-
-        urls = super().get_urls()
-
-        custom_urls = [
-            path(
-                "<int:comment_id>/approve/",
-                self.admin_site.admin_view(
-                    self.approve_comment
-                ),
-                name="blog_comment_approve",
-            ),
-            path(
-                "<int:comment_id>/reject/",
-                self.admin_site.admin_view(
-                    self.reject_comment
-                ),
-                name="blog_comment_reject",
-            ),
-        ]
-
-        return custom_urls + urls
-
-    # =====================================================
-    # Comment Actions
-    # =====================================================
-
-    @admin.display(
-        description="مدیریت کامنت",
-    )
-    def comment_actions(
-        self,
-        obj,
-    ):
-
-        approve_url = reverse(
-            "admin:blog_comment_approve",
-            args=[obj.pk],
-        )
-
-        reject_url = reverse(
-            "admin:blog_comment_reject",
-            args=[obj.pk],
-        )
-
-        if obj.status == CommentStatus.APPROVED:
-
-            return format_html(
-                '<span style="color:green;font-weight:bold;">'
-                "تایید شده"
-                "</span> | "
-                '<a class="button" href="{}">'
-                "رد کردن"
-                "</a>",
-                reject_url,
-            )
-
-        if obj.status == CommentStatus.REJECTED:
-
-            return format_html(
-                '<a class="button" href="{}">'
-                "تایید کردن"
-                "</a> | "
-                '<span style="color:red;font-weight:bold;">'
-                "رد شده"
-                "</span>",
-                approve_url,
-            )
-
-        return format_html(
-            '<a class="button" href="{}">'
-            "تایید"
-            "</a> "
-            '<a class="button" href="{}">'
-            "رد"
-            "</a>",
-            approve_url,
-            reject_url,
-        )
 
     # =====================================================
     # Approve Comment
@@ -359,6 +284,109 @@ class CommentAdmin(
 
         return redirect(
             "admin:blog_comment_changelist",
+        )
+
+    # =====================================================
+    # Custom URLs
+    # =====================================================
+
+    def get_urls(
+        self,
+    ):
+
+        urls = super().get_urls()
+
+        custom_urls = [
+            path(
+                "<int:comment_id>/approve/",
+                self.admin_site.admin_view(
+                    self.approve_comment
+                ),
+                name="blog_comment_approve",
+            ),
+            path(
+                "<int:comment_id>/reject/",
+                self.admin_site.admin_view(
+                    self.reject_comment
+                ),
+                name="blog_comment_reject",
+            ),
+        ]
+
+        return custom_urls + urls
+
+    # =====================================================
+    # Buttons
+    # =====================================================
+
+    @admin.display(
+        description="مدیریت کامنت",
+    )
+    def approve_reject_comment_button(
+        self,
+        obj,
+    ):
+
+        approve_url = reverse(
+            "admin:blog_comment_approve",
+            args=[obj.pk],
+        )
+
+        reject_url = reverse(
+            "admin:blog_comment_reject",
+            args=[obj.pk],
+        )
+
+        if obj.status == CommentStatus.APPROVED:
+
+            return format_html(
+                '<span style="color:green;font-weight:bold;">'
+                "تایید شده"
+                "</span> | "
+                '<a class="button" href="{}">'
+                "رد کردن"
+                "</a>",
+                reject_url,
+            )
+
+        if obj.status == CommentStatus.REJECTED:
+
+            return format_html(
+                '<a class="button" href="{}">'
+                "تایید کردن"
+                "</a> | "
+                '<span style="color:red;font-weight:bold;">'
+                "رد شده"
+                "</span>",
+                approve_url,
+            )
+
+        return format_html(
+            '<a class="button" href="{}">'
+            "تایید"
+            "</a> "
+            '<a class="button" href="{}">'
+            "رد"
+            "</a>",
+            approve_url,
+            reject_url,
+        )
+
+    # =====================================================
+    # Redirect
+    # =====================================================
+
+    def response_change(
+        self,
+        request,
+        obj,
+    ):
+
+        return HttpResponseRedirect(
+            reverse(
+                "admin:blog_comment_changelist"
+            )
+            + f"?post__id__exact={obj.post.pk}"
         )
 
     # =====================================================

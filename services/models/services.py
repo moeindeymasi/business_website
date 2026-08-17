@@ -84,6 +84,32 @@ class Service(
         )
 
     # =====================================================
+    # Primary Image
+    # =====================================================
+
+    @property
+    def primary_image(self):
+
+        return (
+            self.images
+            .filter(
+                is_primary=True,
+            )
+            .first()
+        )
+
+    @property
+    def primary_image_url(self):
+
+        image = self.primary_image
+
+        if image:
+
+            return image.image.url
+
+        return None
+
+    # =====================================================
     # Validation
     # =====================================================
 
@@ -129,32 +155,6 @@ class Service(
             *args,
             **kwargs,
         )
-
-    # =====================================================
-    # Primary Image
-    # =====================================================
-
-    @property
-    def primary_image(self):
-
-        return (
-            self.images
-            .filter(
-                is_primary=True,
-            )
-            .first()
-        )
-
-    @property
-    def primary_image_url(self):
-
-        image = self.primary_image
-
-        if image:
-
-            return image.image.url
-
-        return None
 
     # =====================================================
     # URL

@@ -1,0 +1,93 @@
+from celery import (
+    shared_task,
+)
+
+from django.utils import (
+    timezone,
+)
+
+from products.models import (
+    Product,
+)
+
+from .services.automatic_discount import (
+    AutomaticDiscountService,
+)
+
+
+@shared_task
+def refresh_automatic_discounts():
+
+    now = timezone.now()
+
+    products = (
+        Product.objects
+        .select_related(
+            "automatic_discount",
+        )
+        .prefetch_related(
+            "variants",
+        )
+        .filter(
+            automatic_discount__isnull=False,
+        )
+    )
+
+    AutomaticDiscountService.sync_products(
+        products=products,
+        now=now,
+    )
+
+    return (
+        f"{products.count()} products synchronized."
+    )
+
+
+@shared_task
+def sync_products_discount(
+    product_ids,
+):
+
+    products = (
+        Product.objects
+        .filter(
+            id__in=product_ids,
+        )
+        .select_related(
+            "automatic_discount",
+        )
+        .prefetch_related(
+            "variants",
+        )
+    )
+
+    AutomaticDiscountService.sync_products(
+        products=products,
+    )
+
+    return (
+        f"{len(product_ids)} products synchronized."
+    )
+
+
+@shared_task
+def refresh_products_price(
+    product_ids,
+):
+    products = (
+        Product.objects
+        .filter(
+            id__in=product_ids,
+        )
+        .prefetch_related(
+            "variants",
+        )
+    )
+
+    AutomaticDiscountService.remove_from_products(
+        products
+    )
+
+    return (
+        f"{len(product_ids)} products price refreshed."
+    )

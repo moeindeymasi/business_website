@@ -48,29 +48,8 @@ class PostCategoryAdmin(
         "jalali_updated_date",
     )
 
-    fieldsets = (
-        (
-            "اطلاعات",
-            {
-                "fields": (
-                    "name",
-                    "slug",
-                )
-            },
-        ),
-        (
-            "تاریخ ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                    "jalali_updated_date",
-                )
-            },
-        ),
-    )
-
     # =====================================================
-    # Add Form
+    # Fields
     # =====================================================
 
     def get_fieldsets(
@@ -79,7 +58,7 @@ class PostCategoryAdmin(
         obj=None,
     ):
 
-        if obj is None:
+        if obj:
 
             return (
                 (
@@ -87,14 +66,30 @@ class PostCategoryAdmin(
                     {
                         "fields": (
                             "name",
+                            "slug",
+                        )
+                    },
+                ),
+                (
+                    "تاریخ ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                            "jalali_updated_date",
                         )
                     },
                 ),
             )
 
-        return super().get_fieldsets(
-            request,
-            obj,
+        return (
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "name",
+                    )
+                },
+            ),
         )
 
     # =====================================================

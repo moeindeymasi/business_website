@@ -24,9 +24,12 @@ from dj_rest_auth.registration.serializers import (
 
 from .models import (
     Profile,
-    ReferralUsage,
     User,
     phone_regex,
+)
+
+from discounts.models.referral import (
+    ReferralUsage,
 )
 
 
@@ -60,6 +63,10 @@ class CustomRegisterSerializer(
         allow_blank=True,
         write_only=True,
     )
+
+    # =====================================================
+    # Validation
+    # =====================================================
 
     def validate_phonenumber(
         self,
@@ -123,6 +130,10 @@ class CustomRegisterSerializer(
 
         return data
 
+    # =====================================================
+    # Save
+    # =====================================================
+
     @transaction.atomic
     def save(
         self,
@@ -178,6 +189,10 @@ class SendPhoneOTPSerializer(
             phone_regex,
         ],
     )
+
+    # =====================================================
+    # Validation
+    # =====================================================
 
     def validate_phonenumber(
         self,
@@ -283,6 +298,10 @@ class ProfileUpdateSerializer(
 class CustomTokenRefreshSerializer(
     TokenRefreshSerializer,
 ):
+
+    # =====================================================
+    # Validation
+    # =====================================================
 
     def validate(
         self,

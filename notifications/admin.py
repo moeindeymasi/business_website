@@ -1,17 +1,39 @@
-from django.contrib import admin
-from django.contrib.auth import get_user_model
-from django.contrib import messages
-from django.db.models import Q
+from django.contrib import (
+    admin,
+)
 
-from common.admin.audit import AuditAdmin
-from common.mixins.admin import JalaliDateAdminMixin
+from django.contrib.auth import (
+    get_user_model,
+)
 
-from .forms import SmsForm
+from django.contrib import (
+    messages,
+)
+
+from django.db.models import (
+    Q,
+)
+
+from common.admin.audit import (
+    AuditAdmin,
+)
+
+from common.mixins.admin import (
+    JalaliDateAdminMixin,
+)
+
+from .forms import (
+    SmsForm,
+)
+
 from .models import (
     SMSLog,
     SMSLogItem,
 )
-from .tasks import send_bulk_sms
+
+from .tasks import (
+    send_bulk_sms,
+)
 
 
 User = get_user_model()
@@ -110,107 +132,75 @@ class SMSLogAdmin(
     )
 
     # =====================================================
-    # Delete Dependencies
-    # =====================================================
-
-    def get_deleted_objects(
-        self,
-        objs,
-        request,
-    ):
-
-        (
-            deleted_objects,
-            model_count,
-            perms_needed,
-            protected,
-        ) = super().get_deleted_objects(
-            objs,
-            request,
-        )
-
-        perms_needed.discard(
-            SMSLogItem._meta.verbose_name
-        )
-
-        return (
-            deleted_objects,
-            model_count,
-            perms_needed,
-            protected,
-        )
-
-    # =====================================================
-    # Permissions
-    # =====================================================
-
-    def has_add_permission(
-        self,
-        request,
-    ):
-
-        return request.user.is_superuser
-
-    def has_delete_permission(
-        self,
-        request,
-        obj=None,
-    ):
-
-        return False
-
-    def has_change_permission(
-        self,
-        request,
-        obj=None,
-    ):
-
-        return False
-
-    def has_view_permission(
-        self,
-        request,
-        obj=None,
-    ):
-
-        return request.user.is_superuser
-
-    def has_module_permission(
-        self,
-        request,
-    ):
-
-        return request.user.is_superuser
-
-    # =====================================================
     # Fields
     # =====================================================
 
-    def get_fields(
+    def get_fieldsets(
         self,
         request,
         obj=None,
     ):
-
         if obj:
 
             return (
-                "sender",
-                "message",
-                "recipients_count",
-                "success_count",
-                "failed_count",
-                "jalali_created_date",
+                (
+                    "اطلاعات",
+                    {
+                        "fields": (
+                            "sender",
+                            "recipients_count",
+                            "success_count",
+                            "failed_count",
+                        )
+                    },
+                ),
+                (
+                    "متن",
+                    {
+                        "fields": (
+                            "message",
+                        )
+                    },
+                ),
+                (
+                    "تاریخ ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                        )
+                    },
+                ),
             )
 
         return (
-            "message",
-            "send_to_all",
-            "send_to_active",
-            "send_to_staff",
-            "send_to_superusers",
-            "phone",
-            "email",
+            (
+                "متن",
+                {
+                    "fields": (
+                        "message",
+                    )
+                },
+            ),
+            (
+                "گزینه ها",
+                {
+                    "fields": (
+                        "send_to_all",
+                        "send_to_active",
+                        "send_to_staff",
+                        "send_to_superusers",
+                    )
+                },
+            ),
+            (
+                "انتخاب مستقیم",
+                {
+                    "fields": (
+                        "phone",
+                        "email",
+                    )
+                },
+            ),
         )
 
     def get_readonly_fields(
@@ -256,7 +246,7 @@ class SMSLogAdmin(
         )
 
     # =====================================================
-    # Save
+    # Save Model
     # =====================================================
 
     def save_model(
@@ -465,6 +455,79 @@ class SMSLogAdmin(
                 form,
                 change,
             )
+
+    # =====================================================
+    # Delete Dependencies
+    # =====================================================
+
+    def get_deleted_objects(
+        self,
+        objs,
+        request,
+    ):
+
+        (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
+        ) = super().get_deleted_objects(
+            objs,
+            request,
+        )
+
+        perms_needed.discard(
+            SMSLogItem._meta.verbose_name
+        )
+
+        return (
+            deleted_objects,
+            model_count,
+            perms_needed,
+            protected,
+        )
+
+    # =====================================================
+    # Permissions
+    # =====================================================
+
+    def has_add_permission(
+        self,
+        request,
+    ):
+
+        return request.user.is_superuser
+
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return False
+
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return False
+
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return request.user.is_superuser
+
+    def has_module_permission(
+        self,
+        request,
+    ):
+
+        return request.user.is_superuser
 
 
 # =========================================================

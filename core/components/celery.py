@@ -18,3 +18,25 @@ from decouple import config
 
 CELERY_BROKER_URL = config("CELERY_BROKER_URL")
 CELERY_RESULT_BACKEND = config("CELERY_RESULT_BACKEND")
+
+# ===================================
+# Celery Beat Settings
+# ===================================
+
+CELERY_BEAT_SCHEDULE = {
+
+    "refresh-automatic-discounts": {
+        "task": (
+            "discounts.tasks."
+            "refresh_automatic_discounts"
+        ),
+        "schedule": 300.0,
+    },
+
+}
+
+# ===================================
+# Automatic Discount Celery Settings
+# ===================================
+
+AUTOMATIC_DISCOUNT_CELERY_THRESHOLD = 500

@@ -2,6 +2,7 @@ from django.contrib.auth import (
     get_user_model,
 
 )
+
 from django.db import (
     models,
 )
@@ -101,6 +102,10 @@ class Profile(models.Model):
     class Meta:
         verbose_name = "پروفایل"
         verbose_name_plural = "پروفایل ها"
+
+    # =====================================================
+    # String
+    # =====================================================
 
     def __str__(self):
 

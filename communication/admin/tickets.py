@@ -79,6 +79,11 @@ class TicketAdmin(
         "-created_date",
     )
 
+    readonly_fields = (
+        "reply_button",
+        "reopen_close_ticket_button",
+    )
+
     actions = (
         "reopen",
         "close",
@@ -88,44 +93,69 @@ class TicketAdmin(
         TicketReplyInline,
     )
 
-    fieldsets = (
-        (
-            "اطلاعات",
-            {
-                "fields": (
-                    "user",
-                    "status",
-                )
-            },
-        ),
-        (
-            "موضوع و متن و پیوست",
-            {
-                "fields": (
-                    "subject",
-                    "content",
-                    "attachment",
-                )
-            },
-        ),
-        (
-            "تاریخ ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                )
-            },
-        ),
-        (
-            "لینک ها",
-            {
-                "fields": (
-                    "reply_button",
-                    "ticket_actions",
-                )
-            },
-        ),
-    )
+    # =====================================================
+    # Fields
+    # =====================================================
+
+    def get_fieldsets(self, request, obj=None):
+
+        links = ()
+
+        if request.user.has_perm(
+            "communication.add_ticketreply"
+        ):
+            links += (
+                "reply_button",
+            )
+
+        if request.user.has_perm(
+            "communication.change_ticket"
+        ):
+            links += (
+                "reopen_close_ticket_button",
+            )
+
+        fields = [
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "user",
+                        "status",
+                    )
+                },
+            ),
+            (
+                "موضوع و متن و پیوست",
+                {
+                    "fields": (
+                        "subject",
+                        "content",
+                        "attachment",
+                    )
+                },
+            ),
+            (
+                "تاریخ ها",
+                {
+                    "fields": (
+                        "jalali_created_date",
+                    )
+                },
+            ),
+        ]
+
+        if links:
+            fields.append(
+                (
+                    "لینک ها",
+                    {
+                        "fields": links
+                    },
+                ),
+            )
+
+        return tuple(fields)
 
     # =====================================================
     # Actions
@@ -188,100 +218,6 @@ class TicketAdmin(
                     }
                 },
             )
-
-    # =====================================================
-    # Buttons
-    # =====================================================
-
-    @admin.display(
-        description="لینک ایجاد کردن تیکت پاسخ",
-    )
-    def reply_button(
-        self,
-        obj,
-    ):
-
-        if not obj.pk:
-            return "-"
-
-        url = (
-            reverse(
-                "admin:communication_ticketreply_add"
-            )
-            + f"?ticket={obj.pk}"
-        )
-
-        return format_html(
-            '<a class="button" href="{}">'
-            "اضافه کردن تیکت پاسخ"
-            "</a>",
-            url,
-        )
-
-    @admin.display(
-        description="مدیریت تیکت",
-    )
-    def ticket_actions(
-        self,
-        obj,
-    ):
-
-        if obj.status == TicketStatus.CLOSED:
-
-            url = reverse(
-                "admin:communication_ticket_reopen",
-                args=[
-                    obj.pk,
-                ],
-            )
-
-            return format_html(
-                '<a class="button" href="{}">'
-                "باز کردن تیکت"
-                "</a>",
-                url,
-            )
-
-        url = reverse(
-            "admin:communication_ticket_close",
-            args=[
-                obj.pk,
-            ],
-        )
-
-        return format_html(
-            '<a class="button" href="{}">'
-            "بستن تیکت"
-            "</a>",
-            url,
-        )
-
-    # =====================================================
-    # Custom URLs
-    # =====================================================
-
-    def get_urls(self):
-
-        urls = super().get_urls()
-
-        custom_urls = [
-            path(
-                "<int:pk>/close/",
-                self.admin_site.admin_view(
-                    self.close_ticket
-                ),
-                name="communication_ticket_close",
-            ),
-            path(
-                "<int:ticket_id>/reopen/",
-                self.admin_site.admin_view(
-                    self.reopen_ticket
-                ),
-                name="communication_ticket_reopen",
-            ),
-        ]
-
-        return custom_urls + urls
 
     # =====================================================
     # Close Ticket
@@ -375,6 +311,100 @@ class TicketAdmin(
                     ticket.pk,
                 ],
             )
+        )
+
+    # =====================================================
+    # Custom URLs
+    # =====================================================
+
+    def get_urls(self):
+
+        urls = super().get_urls()
+
+        custom_urls = [
+            path(
+                "<int:pk>/close/",
+                self.admin_site.admin_view(
+                    self.close_ticket
+                ),
+                name="communication_ticket_close",
+            ),
+            path(
+                "<int:ticket_id>/reopen/",
+                self.admin_site.admin_view(
+                    self.reopen_ticket
+                ),
+                name="communication_ticket_reopen",
+            ),
+        ]
+
+        return custom_urls + urls
+
+    # =====================================================
+    # Buttons
+    # =====================================================
+
+    @admin.display(
+        description="لینک ایجاد کردن تیکت پاسخ",
+    )
+    def reply_button(
+        self,
+        obj,
+    ):
+
+        if not obj.pk:
+            return "-"
+
+        url = (
+            reverse(
+                "admin:communication_ticketreply_add"
+            )
+            + f"?ticket={obj.pk}"
+        )
+
+        return format_html(
+            '<a class="button" href="{}">'
+            "اضافه کردن تیکت پاسخ"
+            "</a>",
+            url,
+        )
+
+    @admin.display(
+        description="مدیریت تیکت",
+    )
+    def reopen_close_ticket_button(
+        self,
+        obj,
+    ):
+
+        if obj.status == TicketStatus.CLOSED:
+
+            url = reverse(
+                "admin:communication_ticket_reopen",
+                args=[
+                    obj.pk,
+                ],
+            )
+
+            return format_html(
+                '<a class="button" href="{}">'
+                "باز کردن تیکت"
+                "</a>",
+                url,
+            )
+
+        url = reverse(
+            "admin:communication_ticket_close",
+            args=[
+                obj.pk,
+            ],
+        )
+
+        return format_html(
+            '<a class="button" href="{}">'
+            "بستن تیکت"
+            "</a>",
+            url,
         )
 
     # =====================================================
@@ -490,78 +520,16 @@ class TicketReplyAdmin(
         "content",
     )
 
+    readonly_fields = (
+        "back_to_ticket_button",
+    )
+
     ordering = (
         "-created_date",
     )
 
-    fieldsets = (
-        (
-            "اطلاعات",
-            {
-                "fields": (
-                    "sender",
-                    "ticket",
-                )
-            },
-        ),
-        (
-            "متن و پیوست",
-            {
-                "fields": (
-                    "content",
-                    "attachment",
-                )
-            },
-        ),
-        (
-            "تاریخ ها",
-            {
-                "fields": (
-                    "jalali_created_date",
-                )
-            },
-        ),
-        (
-            "لینک ها",
-            {
-                "fields": (
-                    "back_to_ticket",
-                )
-            },
-        ),
-    )
-
     # =====================================================
-    # Ticket Link
-    # =====================================================
-
-    @admin.display(
-        description="لینک تیکت",
-    )
-    def back_to_ticket(
-        self,
-        obj,
-    ):
-
-        if obj is None:
-            return "-"
-
-        url = reverse(
-            "admin:communication_ticket_change",
-            args=[
-                obj.ticket.pk,
-            ],
-        )
-
-        return format_html(
-            '<a class="button" href="{}">'
-            "→ رفتن به تیکت"
-            "</a>",
-            url,
-        )
-
-    # =====================================================
-    # Add Form
+    # Fields
     # =====================================================
 
     def get_fieldsets(
@@ -570,13 +538,14 @@ class TicketReplyAdmin(
         obj=None,
     ):
 
-        if obj is None:
+        if obj:
 
-            return (
+            (
                 (
                     "اطلاعات",
                     {
                         "fields": (
+                            "sender",
                             "ticket",
                         )
                     },
@@ -590,12 +559,47 @@ class TicketReplyAdmin(
                         )
                     },
                 ),
+                (
+                    "تاریخ ها",
+                    {
+                        "fields": (
+                            "jalali_created_date",
+                        )
+                    },
+                ),
+                (
+                    "لینک ها",
+                    {
+                        "fields": (
+                            "back_to_ticket_button",
+                        )
+                    },
+                ),
             )
 
-        return super().get_fieldsets(
-            request,
-            obj,
+        return (
+            (
+                "اطلاعات",
+                {
+                    "fields": (
+                        "ticket",
+                    )
+                },
+            ),
+            (
+                "متن و پیوست",
+                {
+                    "fields": (
+                        "content",
+                        "attachment",
+                    )
+                },
+            ),
         )
+
+    # =====================================================
+    # Initial Data
+    # =====================================================
 
     def get_changeform_initial_data(
         self,
@@ -617,6 +621,35 @@ class TicketReplyAdmin(
             initial["ticket"] = ticket
 
         return initial
+
+    # =====================================================
+    # Buttons
+    # =====================================================
+
+    @admin.display(
+        description="لینک تیکت",
+    )
+    def back_to_ticket_button(
+        self,
+        obj,
+    ):
+
+        if obj is None:
+            return "-"
+
+        url = reverse(
+            "admin:communication_ticket_change",
+            args=[
+                obj.ticket.pk,
+            ],
+        )
+
+        return format_html(
+            '<a class="button" href="{}">'
+            "→ رفتن به تیکت"
+            "</a>",
+            url,
+        )
 
     # =====================================================
     # Save
