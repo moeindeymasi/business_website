@@ -59,6 +59,10 @@ from .inlines import (
     PersonalDiscountCodeInline,
 )
 
+from cart.models import (
+    Cart,
+)
+
 User = get_user_model()
 
 
@@ -117,6 +121,14 @@ class CustomUserAdmin(
             links = (
                 "go_to_profile_button",
             )
+
+            if not (
+                    request.user.is_superuser
+                    or request.user.is_staff
+            ):
+                links += (
+                    "go_to_cart_button",
+                )
 
             if request.user.has_perm(
                 "accounts:change_user",
@@ -233,6 +245,7 @@ class CustomUserAdmin(
                 "jalali_updated_date",
                 "last_login",
                 "go_to_profile_button",
+                "go_to_cart_button",
                 "activate_deactivate_user_button",
                 "create_discount_code_button",
                 "is_active",
@@ -243,6 +256,7 @@ class CustomUserAdmin(
             "jalali_updated_date",
             "last_login",
             "go_to_profile_button",
+            "go_to_cart_button",
             "activate_deactivate_user_button",
             "create_discount_code_button",
             "is_active",
@@ -484,6 +498,45 @@ class CustomUserAdmin(
         )
 
     @admin.display(
+        description="لینک سبد خرید",
+    )
+    def go_to_cart_button(
+        self,
+        obj,
+    ):
+
+        if not obj.pk:
+            return "-"
+
+        cart = getattr(
+            obj,
+            "cart",
+            None,
+        )
+
+        if not cart:
+
+            return (
+                "سبد خرید ندارد"
+            )
+
+        url = reverse(
+            "admin:cart_cart_change",
+            args=[
+                cart.pk,
+            ],
+        )
+
+        return format_html(
+
+            '<a class="button" href="{}">'
+            "→ رفتن به سبد خرید"
+            "</a>",
+
+            url,
+        )
+
+    @admin.display(
         description="مدیریت حساب",
     )
     def activate_deactivate_user_button(
@@ -532,14 +585,14 @@ class CustomUserAdmin(
         change,
     ):
 
-        user = super().save_model(
+        super().save_model(
             request,
             obj,
             form,
             change,
         )
 
-        user.verify_phonenumber()
+        obj.verify_phonenumber()
 
         EmailAddress.objects.update_or_create(
             user=obj,
@@ -576,6 +629,10 @@ class CustomUserAdmin(
 
         perms_needed.discard(
             Ticket._meta.verbose_name
+        )
+
+        perms_needed.discard(
+            Cart._meta.verbose_name
         )
 
         return (

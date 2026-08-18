@@ -38,7 +38,7 @@ class SiteSettingDetailSerializer(
 # Hero Slider
 # =========================================================
 
-class HeroSliderSerializer(
+class HeroSliderListSerializer(
     serializers.ModelSerializer,
 ):
 
@@ -117,7 +117,7 @@ class StaticPageDetailSerializer(
 # FAQ
 # =========================================================
 
-class FAQSerializer(
+class FAQListSerializer(
     serializers.ModelSerializer,
 ):
 
@@ -136,7 +136,7 @@ class FAQSerializer(
 # Social Media
 # =========================================================
 
-class SocialMediaSerializer(
+class SocialMediaListSerializer(
     serializers.ModelSerializer,
 ):
 

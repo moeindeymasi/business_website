@@ -225,7 +225,7 @@ class User(
     )
 
     is_staff = models.BooleanField(
-        verbose_name="پشتیبان",
+        verbose_name="کارمند",
         default=False,
     )
 

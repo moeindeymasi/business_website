@@ -41,6 +41,9 @@ def refresh_automatic_discounts():
         products=products,
         now=now,
         logger=log_celery,
+        log_context={
+            "task": "sync_products_discount",
+        }
     )
 
     return (
@@ -69,6 +72,9 @@ def sync_products_discount(
     AutomaticDiscountService.sync_products(
         products=products,
         logger=log_celery,
+        log_context={
+            "task": "sync_products_discount",
+        }
     )
 
     return (
@@ -93,6 +99,9 @@ def refresh_products_price(
     AutomaticDiscountService.remove_from_products(
         products,
         logger=log_celery,
+        log_context={
+            "task": "sync_products_discount",
+        }
     )
 
     return (

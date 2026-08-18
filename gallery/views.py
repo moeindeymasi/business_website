@@ -35,7 +35,7 @@ from .models import (
 )
 
 from .serializers import (
-    GalleryImageSerializer,
+    GalleryImageListSerializer,
 )
 
 
@@ -81,7 +81,7 @@ class GalleryImageListAPIView(
     )
 
     serializer_class = (
-        GalleryImageSerializer
+        GalleryImageListSerializer
     )
 
     pagination_class = (

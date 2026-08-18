@@ -10,10 +10,6 @@ from django.template.response import (
     TemplateResponse,
 )
 
-from django.db.models import (
-    Count,
-)
-
 from django.contrib import (
     admin,
 )
@@ -65,11 +61,6 @@ from discounts.services.automatic_discount import (
 
 from products.models import (
     Product,
-)
-
-from ..tasks import (
-    sync_products_discount,
-    refresh_products_price
 )
 
 
@@ -297,28 +288,14 @@ class AutomaticDiscountAdmin(
                         )
                     )
 
-                    variants_count = (
-                        products
-                        .aggregate(
-                            count=Count("variants")
-                        )
-                        ["count"]
+                    AutomaticDiscountService.sync_products_with_strategy(
+                        products,
+                        logger=log_admin,
+                        log_context={
+                            "request": request,
+                            "user": request.user,
+                        }
                     )
-
-                    if variants_count > settings.AUTOMATIC_DISCOUNT_CELERY_THRESHOLD:
-
-                        transaction.on_commit(
-                            lambda: sync_products_discount.delay(
-                                product_ids
-                            )
-                        )
-
-                    else:
-
-                        AutomaticDiscountService.sync_products(
-                            products,
-                            logger=log_admin,
-                        )
 
                 request.session.pop(
                     "automatic_discount_product_ids",
@@ -464,35 +441,14 @@ class AutomaticDiscountAdmin(
             )
         )
 
-        variants_count = (
-            products
-            .aggregate(
-                count=Count("variants")
-            )
-            ["count"]
+        AutomaticDiscountService.sync_products_with_strategy(
+            products,
+            logger=log_admin,
+            log_context={
+                "request": request,
+                "user": request.user,
+            }
         )
-
-        if variants_count > settings.AUTOMATIC_DISCOUNT_CELERY_THRESHOLD:
-
-            product_ids = list(
-                products.values_list(
-                    "id",
-                    flat=True,
-                )
-            )
-
-            transaction.on_commit(
-                lambda: sync_products_discount.delay(
-                    product_ids
-                )
-            )
-
-        else:
-
-            AutomaticDiscountService.sync_products(
-                products,
-                logger=log_admin,
-            )
 
     # =====================================================
     # Delete Model
@@ -511,35 +467,14 @@ class AutomaticDiscountAdmin(
             )
         )
 
-        variants_count = (
-            products
-            .aggregate(
-                count=Count("variants")
-            )
-            ["count"]
+        AutomaticDiscountService.remove_from_products_with_strategy(
+            products,
+            logger=log_admin,
+            log_context={
+                "request": request,
+                "user": request.user,
+            }
         )
-
-        if variants_count > settings.AUTOMATIC_DISCOUNT_CELERY_THRESHOLD:
-
-            product_ids = list(
-                products.values_list(
-                    "id",
-                    flat=True,
-                )
-            )
-
-            transaction.on_commit(
-                lambda: refresh_products_price.delay(
-                    product_ids
-                )
-            )
-
-        else:
-
-            AutomaticDiscountService.remove_from_products(
-                products,
-                logger=log_admin,
-            )
 
         super().delete_model(
             request,
@@ -567,35 +502,14 @@ class AutomaticDiscountAdmin(
             .distinct()
         )
 
-        variants_count = (
-            products
-            .aggregate(
-                count=Count("variants")
-            )
-            ["count"]
+        AutomaticDiscountService.remove_from_products_with_strategy(
+            products,
+            logger=log_admin,
+            log_context={
+                "request": request,
+                "user": request.user,
+            }
         )
-
-        if variants_count > settings.AUTOMATIC_DISCOUNT_CELERY_THRESHOLD:
-
-            product_ids = list(
-                products.values_list(
-                    "id",
-                    flat=True,
-                )
-            )
-
-            transaction.on_commit(
-                lambda: refresh_products_price.delay(
-                    product_ids
-                )
-            )
-
-        else:
-
-            AutomaticDiscountService.remove_from_products(
-                products,
-                logger=log_admin,
-            )
 
         super().delete_queryset(
             request,

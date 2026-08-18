@@ -31,7 +31,7 @@ class GalleryCategorySerializer(
 # Gallery Image
 # =========================================================
 
-class GalleryImageSerializer(
+class GalleryImageListSerializer(
     serializers.ModelSerializer,
 ):
 

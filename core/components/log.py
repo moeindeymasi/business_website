@@ -26,6 +26,8 @@ for folder in [
     "communication",
     "cms",
     "gallery",
+    "discounts",
+    "cart",
 ]:
     (LOG_DIR / folder).mkdir(
         parents=True,
@@ -225,9 +227,21 @@ LOGGING = {
             'backupCount': 30,
         },
 
-        'discount_file': {
+        'discounts_file': {
             'class': 'logging.handlers.TimedRotatingFileHandler',
             'filename': LOG_DIR / 'discounts/discounts.log',
+            'formatter': 'detailed',
+            'level': 'INFO',
+            'encoding': 'utf-8',
+
+            'when': 'midnight',
+            'interval': 1,
+            'backupCount': 30,
+        },
+
+        'cart_file': {
+            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'filename': LOG_DIR / 'cart/cart.log',
             'formatter': 'detailed',
             'level': 'INFO',
             'encoding': 'utf-8',
@@ -362,6 +376,14 @@ LOGGING = {
         'discounts': {
             'handlers': [
                 'discounts_file',
+            ],
+            'level': 'INFO',
+            'propagate': False,
+        },
+
+        'cart': {
+            'handlers': [
+                'cart_file',
             ],
             'level': 'INFO',
             'propagate': False,

@@ -193,6 +193,7 @@ INSTALLED_APPS = [
     "products.apps.ProductsConfig",
     "search.apps.SearchConfig",
     "services.apps.ServicesConfig",
+    "cart.apps.CartConfig",
 ]
 
 

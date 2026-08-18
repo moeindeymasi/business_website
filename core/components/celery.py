@@ -40,3 +40,9 @@ CELERY_BEAT_SCHEDULE = {
 # ===================================
 
 AUTOMATIC_DISCOUNT_CELERY_THRESHOLD = 500
+
+# ===================================
+# MERGE GUEST CART Celery Settings
+# ===================================
+
+MERGE_GUEST_CART_CELERY_THRESHOLD = 50

@@ -25,6 +25,14 @@ from common.utils.logger import (
     log_auth,
 )
 
+from cart.services.cart import (
+    CartService,
+)
+
+from cart.services.guest import (
+    GuestCartService,
+)
+
 
 # =========================================================
 # Login
@@ -68,6 +76,22 @@ class CustomLoginView(
                     "email"
                 ),
             )
+
+            session_key = GuestCartService.get_session_key(
+                request,
+            )
+
+            if session_key:
+
+                CartService.merge_guest_cart_with_strategy(
+                    user=request.user,
+                    session_key=session_key,
+                    logger=log_auth,
+                    log_context={
+                        "user": user,
+                        "source": "login",
+                    }
+                )
 
             return response
 

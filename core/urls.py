@@ -66,6 +66,7 @@ urlpatterns = [
     path('api/products/', include('products.urls')),
     path('api/search/', include('search.urls')),
     path('api/services/', include('services.urls')),
+    path('api/cart/', include('cart.urls')),
 ]
 
 # serving static and media for development

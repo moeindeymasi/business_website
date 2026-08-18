@@ -6,6 +6,18 @@ from django.utils import (
     timezone,
 )
 
+from django.db import (
+    transaction,
+)
+
+from django.conf import (
+    settings,
+)
+
+from django.db.models import (
+    Count,
+)
+
 
 class AutomaticDiscountService:
 
@@ -97,6 +109,7 @@ class AutomaticDiscountService:
         variant,
         now=None,
         logger=None,
+        log_context=None,
     ):
 
         if now is None:
@@ -166,6 +179,7 @@ class AutomaticDiscountService:
                             "new": str(new_final_price),
                         }
                     },
+                    **(log_context or {}),
                 )
 
             variant.save(
@@ -186,6 +200,7 @@ class AutomaticDiscountService:
         product,
         now=None,
         logger=None,
+        log_context=None,
     ):
 
         if now is None:
@@ -202,6 +217,7 @@ class AutomaticDiscountService:
                 variant=variant,
                 now=now,
                 logger=logger,
+                log_context=log_context,
             )
 
     # =====================================================
@@ -214,6 +230,7 @@ class AutomaticDiscountService:
         products,
         now=None,
         logger=None,
+        log_context=None,
     ):
 
         if now is None:
@@ -226,7 +243,54 @@ class AutomaticDiscountService:
                 product=product,
                 now=now,
                 logger=logger,
+                log_context=log_context,
             )
+
+    # =====================================================
+    # Sync Products With Strategy
+    # =====================================================
+
+    @classmethod
+    def sync_products_with_strategy(
+        cls,
+        products,
+        logger=None,
+        log_context=None,
+    ):
+
+        variants_count = (
+            products
+            .aggregate(
+                count=Count("variants")
+            )
+            ["count"]
+        )
+
+        product_ids = list(
+            products.values_list(
+                "id",
+                flat=True,
+            )
+        )
+
+        if variants_count > settings.AUTOMATIC_DISCOUNT_CELERY_THRESHOLD:
+
+            from ..tasks import sync_products_discount
+
+            transaction.on_commit(
+                lambda:
+                sync_products_discount.delay(
+                    product_ids
+                )
+            )
+
+            return
+
+        cls.sync_products(
+            products=products,
+            logger=logger,
+            log_context=log_context
+        )
 
     # =====================================================
     # Remove Discount
@@ -236,6 +300,7 @@ class AutomaticDiscountService:
     def remove_from_product(
         product,
         logger=None,
+        log_context=None,
     ):
 
         for variant in product.variants.all():
@@ -259,6 +324,7 @@ class AutomaticDiscountService:
                                 "new": str(variant.price),
                             }
                         },
+                        **(log_context or {}),
                     )
 
                 variant.final_price = variant.price
@@ -269,14 +335,66 @@ class AutomaticDiscountService:
                     ]
                 )
 
+    # =====================================================
+    # Remove Discounts
+    # =====================================================
+
     @staticmethod
     def remove_from_products(
         products,
         logger=None,
+        log_context=None,
     ):
         for product in products:
 
             AutomaticDiscountService.remove_from_product(
                 product,
                 logger=logger,
+                log_context=log_context,
             )
+
+    # =====================================================
+    # Remove Products Price With Strategy
+    # =====================================================
+
+    @classmethod
+    def remove_from_products_with_strategy(
+        cls,
+        products,
+        logger=None,
+        log_context=None,
+    ):
+
+        variants_count = (
+            products
+            .aggregate(
+                count=Count("variants")
+            )
+            ["count"]
+        )
+
+        product_ids = list(
+            products.values_list(
+                "id",
+                flat=True,
+            )
+        )
+
+        if variants_count > settings.AUTOMATIC_DISCOUNT_CELERY_THRESHOLD:
+
+            from ..tasks import refresh_products_price
+
+            transaction.on_commit(
+                lambda:
+                refresh_products_price.delay(
+                    product_ids
+                )
+            )
+
+            return
+
+        cls.remove_from_products(
+            products=products,
+            logger=logger,
+            log_context=log_context,
+        )

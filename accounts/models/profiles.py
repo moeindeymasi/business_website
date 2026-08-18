@@ -7,14 +7,6 @@ from django.db import (
     models,
 )
 
-from django.db.models.signals import (
-    post_save,
-)
-
-from django.dispatch import (
-    receiver,
-)
-
 from ..utils import (
     profile_image_upload_path,
 )
@@ -111,26 +103,4 @@ class Profile(models.Model):
 
         return (
             f"پروفایل : {self.user.email}"
-        )
-
-
-# =========================================================
-# Signals
-# =========================================================
-
-@receiver(
-    post_save,
-    sender=User,
-)
-def save_profile(
-    sender,
-    instance,
-    created,
-    **kwargs,
-):
-
-    if created:
-
-        Profile.objects.create(
-            user=instance,
         )

@@ -66,7 +66,7 @@ class HeroSliderListAPIView(
     )
 
     serializer_class = (
-        serializers.HeroSliderSerializer
+        serializers.HeroSliderListSerializer
     )
 
     def get_queryset(self):
@@ -155,7 +155,7 @@ class FAQListAPIView(
     )
 
     serializer_class = (
-        serializers.FAQSerializer
+        serializers.FAQListSerializer
     )
 
     filter_backends = [
@@ -194,7 +194,7 @@ class SocialMediaListAPIView(
     )
 
     serializer_class = (
-        serializers.SocialMediaSerializer
+        serializers.SocialMediaListSerializer
     )
 
     def get_queryset(self):

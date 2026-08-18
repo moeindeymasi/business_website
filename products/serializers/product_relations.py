@@ -164,30 +164,6 @@ class ProductReviewCreateSerializer(
 
         return attrs
 
-# =========================================================
-# Product Question Reply
-# =========================================================
-
-
-class ProductQuestionReplySerializer(
-    serializers.ModelSerializer,
-):
-
-    sender = serializers.StringRelatedField(
-        read_only=True,
-    )
-
-    class Meta:
-
-        model = ProductQuestionReply
-
-        fields = [
-            "id",
-            "sender",
-            "content",
-            "created_at",
-        ]
-
 
 # =========================================================
 # Product Question List
