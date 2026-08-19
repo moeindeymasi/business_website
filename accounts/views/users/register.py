@@ -115,14 +115,29 @@ class CustomRegisterView(
                 request
             )
 
+            user.is_phone_verified = True
+
+            user.save(
+                update_fields=[
+                    "is_phone_verified"
+                ]
+            )
+
         # =====================================================
         # Logging
         # =====================================================
 
+        # log_auth(
+        #     event="REGISTER_SUCCESS",
+        #     request=request,
+        #     email=user.email,
+        # )
+
         log_auth(
             event="REGISTER_SUCCESS",
             request=request,
-            email=user.email,
+            user=user,
+            username=user.username,
         )
 
         return Response(

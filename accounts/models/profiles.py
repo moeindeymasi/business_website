@@ -68,6 +68,12 @@ class Profile(models.Model):
         null=True,
     )
 
+    address = models.TextField(
+        verbose_name="آدرس",
+        blank=True,
+        null=True,
+    )
+
     postal_code = models.CharField(
         verbose_name="کد پستی",
         max_length=10,
@@ -102,5 +108,5 @@ class Profile(models.Model):
     def __str__(self):
 
         return (
-            f"پروفایل : {self.user.email}"
+            f"پروفایل : {self.user.username}"
         )

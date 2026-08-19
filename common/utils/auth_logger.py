@@ -55,6 +55,7 @@ def should_log(count):
 def log_login_failed(
     *,
     request,
+    username=None,
     email=None,
     exception=None,
 ):
@@ -78,21 +79,21 @@ def log_login_failed(
     )
 
     # -----------------------------
-    # Email Counter
+    # Username Counter
     # -----------------------------
 
-    email_attempts = None
+    username_attempts = None
 
-    if email:
+    if username:
 
-        email = email.lower().strip()
+        username = username.lower().strip()
 
-        email_key = (
-            f"security:auth:login_failed:email:{email}"
+        username_key = (
+            f"security:auth:login_failed:username:{username}"
         )
 
-        email_attempts = increment_counter(
-            email_key
+        username_attempts = increment_counter(
+            username_key
         )
 
     # -----------------------------
@@ -107,8 +108,9 @@ def log_login_failed(
         event="LOGIN_FAILED",
         request=request,
         email=email,
+        username=username,
         ip_attempts=ip_attempts,
-        email_attempts=email_attempts,
+        username_attempts=username_attempts,
         exception=exception,
         level="warning",
     )

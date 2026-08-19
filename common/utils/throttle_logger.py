@@ -85,26 +85,30 @@ def log_security_throttle(
     )
 
     # -----------------------------
-    # Email Counter
+    # Username Counter
     # فقط برای درخواست‌هایی که ایمیل دارند
     # -----------------------------
+
+    username = request.data.get(
+        "username"
+    )
 
     email = request.data.get(
         "email"
     )
 
-    email_attempts = None
+    username_attempts = None
 
-    if email:
+    if username:
 
-        email = email.lower().strip()
+        username = username.lower().strip()
 
-        email_key = (
-            f"security:throttle:{scope}:email:{email}"
+        username_key = (
+            f"security:throttle:{scope}:username:{username}"
         )
 
-        email_attempts = increment_counter(
-            email_key
+        username_attempts = increment_counter(
+            username_key
         )
 
     # -----------------------------
@@ -120,9 +124,10 @@ def log_security_throttle(
         request=request,
         scope=scope,
         wait=wait,
+        email=email,
         attempts=ip_attempts,
         ip_attempts=ip_attempts,
-        email=email,
-        email_attempts=email_attempts,
+        username=username,
+        username_attempts=username_attempts,
         level="warning",
     )

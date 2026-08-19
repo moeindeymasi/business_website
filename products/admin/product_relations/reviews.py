@@ -65,17 +65,18 @@ class ProductReviewAdmin(
         "product",
         "status",
         "rating",
-        "created_at",
+        "created_date",
     )
 
     search_fields = (
         "product__title",
+        "user__username",
         "user__email",
         "content",
     )
 
     ordering = (
-        "-created_at",
+        "-created_date",
     )
 
     readonly_fields = (

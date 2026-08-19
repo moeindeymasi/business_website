@@ -45,11 +45,13 @@ def get_user_info(user):
     if user and user.is_authenticated:
         return {
             "id": user.id,
+            "username": user.username,
             "email": user.email,
         }
 
     return {
         "id": None,
+        "username": "Anonymous",
         "email": "Anonymous",
     }
 

@@ -64,6 +64,7 @@ class CommentAdmin(
 
     search_fields = (
         "content",
+        "author__username",
         "author__email",
         "post__title",
     )

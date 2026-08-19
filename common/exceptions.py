@@ -139,20 +139,18 @@ def custom_exception_handler(exc, context):
 
         ip = get_client_ip(request)
 
-        email = None
+        username = None
 
         if scope in {
             "login",
             "password_reset",
-            "verify_email",
-            "resend_verify_email",
         }:
-            email = request.data.get("email")
+            username = request.data.get("username")
 
         result = register_throttle_violation(
             ip=ip,
             scope=scope,
-            email=email,
+            username=username,
         )
 
         response.data = error_response(

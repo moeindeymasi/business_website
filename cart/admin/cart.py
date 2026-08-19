@@ -46,6 +46,7 @@ class CartAdmin(
     )
 
     search_fields = (
+        "user__username",
         "user__email",
     )
 

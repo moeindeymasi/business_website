@@ -33,10 +33,10 @@ from cart.services.guest import (
     GuestCartService,
 )
 
-
 # =========================================================
 # Login
 # =========================================================
+
 
 class CustomLoginView(
     BaseResponseMixin,
@@ -72,13 +72,19 @@ class CustomLoginView(
                 event="LOGIN_SUCCESS",
                 request=request,
                 user=request.user,
-                email=request.data.get(
-                    "email"
+                username=request.data.get(
+                    "username"
                 ),
             )
 
-            session_key = GuestCartService.get_session_key(
-                request,
+            # ==========================================
+            # Merge Guest Cart
+            # ==========================================
+
+            session_key = (
+                GuestCartService.get_session_key(
+                    request
+                )
             )
 
             if session_key:
@@ -88,7 +94,7 @@ class CustomLoginView(
                     session_key=session_key,
                     logger=log_auth,
                     log_context={
-                        "user": user,
+                        "user": request.user,
                         "source": "login",
                     }
                 )
@@ -102,16 +108,16 @@ class CustomLoginView(
                 request=request,
                 level="warning",
                 exception=e,
-                email=request.data.get(
-                    "email"
+                username=request.data.get(
+                    "username"
                 ),
             )
 
             log_login_failed(
                 request=request,
                 exception=e,
-                email=request.data.get(
-                    "email"
+                username=request.data.get(
+                    "username"
                 ),
             )
 

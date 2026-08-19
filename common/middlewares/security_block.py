@@ -3,8 +3,8 @@ from django.http import JsonResponse
 from common.utils.throttle_logger import get_client_ip
 from common.utils.security_block import (
     is_ip_blocked,
-    is_email_blocked,
-    EMAIL_BLOCK_SCOPES,
+    is_username_blocked,
+    USERNAME_BLOCK_SCOPES,
 )
 
 
@@ -12,11 +12,9 @@ from common.utils.security_block import (
 # URL NAME → SECURITY SCOPE
 # ==================================================
 
-EMAIL_SCOPE_BY_URL_NAME = {
+USERNAME_SCOPE_BY_URL_NAME = {
     "login": "login",
     "password-reset": "password_reset",
-    "registration-verify-email": "verify_email",
-    "registration-resend-email": "resend_verify_email",
 }
 
 
@@ -48,7 +46,7 @@ class SecurityBlockMiddleware:
             )
 
         # ==================================================
-        # EMAIL BLOCK
+        # USERNAME BLOCK
         # ==================================================
 
         resolver_match = getattr(
@@ -59,17 +57,17 @@ class SecurityBlockMiddleware:
 
         if resolver_match:
 
-            scope = EMAIL_SCOPE_BY_URL_NAME.get(
+            scope = USERNAME_SCOPE_BY_URL_NAME.get(
                 resolver_match.url_name
             )
 
-            if scope in EMAIL_BLOCK_SCOPES:
+            if scope in USERNAME_BLOCK_SCOPES:
 
-                email = request.data.get(
-                    "email"
+                username = request.data.get(
+                    "username"
                 )
 
-                if is_email_blocked(email):
+                if is_username_blocked(username):
 
                     return JsonResponse(
                         {

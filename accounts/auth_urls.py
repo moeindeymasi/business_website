@@ -46,18 +46,6 @@ urlpatterns = [
     ),
 
     path(
-        "registration/resend-email/",
-        views.CustomResendEmailVerificationView.as_view(),
-        name="registration-resend-email",
-    ),
-
-    path(
-        "registration/verify-email/",
-        views.CustomVerifyEmailView.as_view(),
-        name="registration-verify-email",
-    ),
-
-    path(
         "token/refresh/",
         views.CustomTokenRefreshView.as_view(),
         name="token-refresh",

@@ -74,7 +74,7 @@ class Cart(
         if self.user:
 
             return (
-                f"Cart - {self.user.email}"
+                f"Cart - {self.user.username}"
             )
 
         return (

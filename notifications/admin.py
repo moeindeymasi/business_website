@@ -124,6 +124,7 @@ class SMSLogAdmin(
 
     search_fields = (
         "message",
+        "sender__username",
         "sender__email",
     )
 
@@ -197,6 +198,7 @@ class SMSLogAdmin(
                 {
                     "fields": (
                         "phone",
+                        "username",
                         "email",
                     )
                 },
@@ -279,6 +281,41 @@ class SMSLogAdmin(
 
                         phones_to_send.add(
                             phone_clean
+                        )
+
+            # ---------------------------------------------
+            # User Usernames
+            # ---------------------------------------------
+
+            if data.get("username"):
+
+                for username in data["username"].split(","):
+
+                    username = username.strip()
+
+                    if not username:
+
+                        continue
+
+                    user = (
+                        User.objects
+                        .filter(
+                            username=username,
+                        )
+                        .first()
+                    )
+
+                    if (
+                        user
+                        and hasattr(
+                            user,
+                            "phonenumber",
+                        )
+                        and user.phonenumber
+                    ):
+
+                        phones_to_send.add(
+                            user.phonenumber
                         )
 
             # ---------------------------------------------

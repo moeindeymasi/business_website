@@ -41,7 +41,16 @@ class CustomRegisterSerializer(
     RegisterSerializer,
 ):
 
-    username = None
+    username = serializers.CharField(
+        max_length=150,
+        required=True,
+    )
+
+    email = serializers.EmailField(
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+    )
 
     phonenumber = serializers.CharField(
         max_length=11,
@@ -65,7 +74,28 @@ class CustomRegisterSerializer(
     )
 
     # =====================================================
-    # Validation
+    # Validate Username
+    # =====================================================
+
+    def validate_username(
+        self,
+        value,
+    ):
+
+        value = value.strip()
+
+        if User.objects.filter(
+            username=value
+        ).exists():
+
+            raise serializers.ValidationError(
+                "این نام کاربری قبلاً ثبت شده است."
+            )
+
+        return value
+
+    # =====================================================
+    # Validate Phone
     # =====================================================
 
     def validate_phonenumber(
@@ -85,6 +115,10 @@ class CustomRegisterSerializer(
 
         return value
 
+    # =====================================================
+    # Validate OTP
+    # =====================================================
+
     def validate_otp_code(
         self,
         value,
@@ -100,6 +134,10 @@ class CustomRegisterSerializer(
 
         return value
 
+    # =====================================================
+    # Validate Referral
+    # =====================================================
+
     def validate_referral_code(
         self,
         value,
@@ -108,6 +146,7 @@ class CustomRegisterSerializer(
         value = value.strip().upper()
 
         if not value:
+
             return ""
 
         if not User.objects.filter(
@@ -120,12 +159,28 @@ class CustomRegisterSerializer(
 
         return value
 
-    def get_cleaned_data(self):
+    # =====================================================
+    # Clean Data
+    # =====================================================
+
+    def get_cleaned_data(
+        self,
+    ):
 
         data = super().get_cleaned_data()
 
+        data["username"] = (
+            self.validated_data["username"]
+        )
+
         data["phonenumber"] = (
             self.validated_data["phonenumber"]
+        )
+
+        data["email"] = (
+            self.validated_data.get(
+                "email"
+            )
         )
 
         return data
@@ -146,18 +201,29 @@ class CustomRegisterSerializer(
             )
         )
 
-        user = super().save(request)
+        user = super().save(
+            request
+        )
 
         user.phonenumber = (
-            self.validated_data["phonenumber"]
+            self.validated_data[
+                "phonenumber"
+            ]
         )
 
         user.is_phone_verified = True
+
+        user.email = (
+            self.validated_data.get(
+                "email"
+            )
+        )
 
         user.save(
             update_fields=[
                 "phonenumber",
                 "is_phone_verified",
+                "email",
             ]
         )
 
@@ -220,10 +286,13 @@ class CustomLoginSerializer(
     LoginSerializer,
 ):
 
-    username = None
-
-    email = serializers.EmailField(
+    username = serializers.CharField(
         required=True,
+    )
+
+    password = serializers.CharField(
+        required=True,
+        write_only=True,
     )
 
 
@@ -240,7 +309,7 @@ class UserSerializer(
 
         fields = (
             "id",
-            "email",
+            "username",
             "is_staff",
             "is_superuser",
         )

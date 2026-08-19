@@ -56,17 +56,18 @@ class ProductQuestionAdmin(
     list_filter = (
         "product",
         "status",
-        "created_at",
+        "created_date",
     )
 
     search_fields = (
         "content",
         "product__title",
+        "user__username",
         "user__email",
     )
 
     ordering = (
-        "-created_at",
+        "-created_date",
     )
 
     readonly_fields = (
@@ -293,28 +294,29 @@ class ProductQuestionReplyAdmin(
         "id",
         "question",
         "sender",
-        "created_at",
+        "jalali_created_date",
     )
 
     search_fields = (
         "content",
         "question__content",
         "question__product__title",
+        "sender__username",
         "sender__email",
     )
 
     list_filter = (
         "question__product",
-        "created_at",
+        "created_date",
     )
 
     ordering = (
-        "-created_at",
+        "-created_date",
     )
 
     readonly_fields = (
         "sender",
-        "created_at",
+        "jalali_created_date",
         "back_to_question_button",
     )
 
@@ -352,7 +354,7 @@ class ProductQuestionReplyAdmin(
                     "تاریخ",
                     {
                         "fields": (
-                            "created_at",
+                            "jalali_created_date",
                         )
                     },
                 ),

@@ -62,6 +62,7 @@ class PersonalDiscountCodeAdmin(
 
     search_fields = (
         "code",
+        "user__username",
         "user__email",
         "user__phonenumber",
     )

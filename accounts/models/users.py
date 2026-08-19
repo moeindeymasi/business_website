@@ -23,10 +23,6 @@ from django.utils.translation import (
     gettext_lazy as _,
 )
 
-from allauth.account.models import (
-    EmailAddress,
-)
-
 from rest_framework_simplejwt.token_blacklist.models import (
     BlacklistedToken,
     OutstandingToken,
@@ -41,24 +37,49 @@ class UserManager(
     BaseUserManager,
 ):
 
+    # =====================================================
+    # Create User
+    # =====================================================
+
     def create_user(
         self,
-        email,
-        password,
+        username,
+        phonenumber,
+        password=None,
+        email=None,
         **extra_fields,
     ):
 
-        if not email:
+        if not username:
 
             raise ValueError(
-                _("The email must be set")
+                _("The username must be set")
             )
 
-        email = self.normalize_email(
-            email
+        if not phonenumber:
+
+            raise ValueError(
+                _("The phone number must be set")
+            )
+
+        username = (
+            self.model
+            .normalize_username(
+                username
+            )
         )
 
+        if email:
+
+            email = (
+                self.normalize_email(
+                    email
+                )
+            )
+
         user = self.model(
+            username=username,
+            phonenumber=phonenumber,
             email=email,
             **extra_fields,
         )
@@ -73,10 +94,16 @@ class UserManager(
 
         return user
 
+    # =====================================================
+    # Create Superuser
+    # =====================================================
+
     def create_superuser(
         self,
-        email,
-        password,
+        username,
+        phonenumber,
+        password=None,
+        email=None,
         **extra_fields,
     ):
 
@@ -100,10 +127,7 @@ class UserManager(
         ) is not True:
 
             raise ValueError(
-                _(
-                    "Superuser must have "
-                    "is_staff=True"
-                )
+                "Superuser must have is_staff=True"
             )
 
         if extra_fields.get(
@@ -111,28 +135,16 @@ class UserManager(
         ) is not True:
 
             raise ValueError(
-                _(
-                    "Superuser must have "
-                    "is_superuser=True"
-                )
+                "Superuser must have is_superuser=True"
             )
 
-        user = self.create_user(
-            email,
-            password,
+        return self.create_user(
+            username=username,
+            phonenumber=phonenumber,
+            password=password,
+            email=email,
             **extra_fields,
         )
-
-        EmailAddress.objects.update_or_create(
-            user=user,
-            email=user.email,
-            defaults={
-                "primary": True,
-                "verified": True,
-            },
-        )
-
-        return user
 
 
 # =========================================================
@@ -187,10 +199,18 @@ class User(
     PermissionsMixin,
 ):
 
+    username = models.CharField(
+        verbose_name="نام کاربری",
+        max_length=150,
+        unique=True,
+    )
+
     email = models.EmailField(
         verbose_name="ایمیل",
         max_length=255,
         unique=True,
+        blank=True,
+        null=True,
     )
 
     phonenumber = models.CharField(
@@ -246,9 +266,11 @@ class User(
 
     objects = UserManager()
 
-    USERNAME_FIELD = "email"
+    USERNAME_FIELD = "username"
 
-    REQUIRED_FIELDS = []
+    REQUIRED_FIELDS = [
+        "phonenumber",
+    ]
 
     class Meta:
         verbose_name = "کاربر"
@@ -344,5 +366,5 @@ class User(
     def __str__(self):
 
         return (
-            f"کاربر : {self.email}"
+            f"کاربر : {self.username}"
         )

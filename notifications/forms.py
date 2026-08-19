@@ -48,6 +48,15 @@ class SmsForm(
         ),
     )
 
+    username = forms.CharField(
+        required=False,
+        label="نام کاربری کاربران",
+        help_text=(
+            "برای ارسال چندگانه، نام‌های‌کاربری را "
+            "با کاما (,) جدا کنید."
+        ),
+    )
+
     email = forms.CharField(
         required=False,
         label="ایمیل کاربران",

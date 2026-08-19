@@ -57,6 +57,8 @@ class ProfileAdmin(
     )
 
     search_fields = (
+        "user__username",
+        "user__phonenumber",
         "user__email",
         "first_name",
         "last_name",

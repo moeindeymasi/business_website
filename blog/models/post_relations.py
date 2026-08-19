@@ -187,5 +187,5 @@ class Comment(
 
         return (
             f"کامنت نوشته شده با: "
-            f"{self.author.email}"
+            f"{self.author.username}"
         )

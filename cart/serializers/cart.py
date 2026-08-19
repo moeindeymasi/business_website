@@ -40,7 +40,7 @@ class CartRetrieveSerializer(
             "items",
             "total_price",
             "total_items",
-            "updated_at",
+            "updated_date",
         )
 
     # =====================================================

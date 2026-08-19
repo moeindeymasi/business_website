@@ -18,8 +18,6 @@ IP_BLOCK_THRESHOLDS = {
     "register": 5,
     "password_reset": 5,
     "password_change": 10,
-    "verify_email": 10,
-    "resend_verify_email": 5,
 
     "token_refresh": 10,
     "token_verify": 20,
@@ -38,23 +36,19 @@ IP_BLOCK_THRESHOLDS = {
 
 
 # ==================================================
-# EMAIL BLOCK
-# فقط برای scopeهای واقعاً email محور
+# USERNAME BLOCK
+# فقط برای scopeهای واقعاً username محور
 # ==================================================
 
-EMAIL_BLOCK_SCOPES = {
+USERNAME_BLOCK_SCOPES = {
     "login",
     "password_reset",
-    "verify_email",
-    "resend_verify_email",
 }
 
 
-EMAIL_BLOCK_THRESHOLDS = {
+USERNAME_BLOCK_THRESHOLDS = {
     "login": 15,
     "password_reset": 10,
-    "verify_email": 15,
-    "resend_verify_email": 10,
 }
 
 
@@ -96,56 +90,56 @@ def block_ip(
 
 
 # ==================================================
-# EMAIL
+# USERNAME
 # ==================================================
 
-def normalize_email(email):
-    if not email:
+def normalize_username(username):
+    if not username:
         return None
 
-    return email.strip().lower()
+    return username.strip().lower()
 
 
-def get_email_hash(email):
-    email = normalize_email(email)
+def get_username_hash(username):
+    username = normalize_username(username)
 
-    if not email:
+    if not username:
         return None
 
     return hashlib.sha256(
-        email.encode("utf-8")
+        username.encode("utf-8")
     ).hexdigest()
 
 
-def get_email_block_key(email):
-    email_hash = get_email_hash(email)
+def get_username_block_key(username):
+    username_hash = get_username_hash(username)
 
-    if not email_hash:
+    if not username_hash:
         return None
 
     return (
         f"security:block:"
-        f"email:{email_hash}"
+        f"username:{username_hash}"
     )
 
 
-def get_email_violation_key(
-    email,
+def get_username_violation_key(
+    username,
     scope,
 ):
-    email_hash = get_email_hash(email)
+    username_hash = get_username_hash(username)
 
-    if not email_hash:
+    if not username_hash:
         return None
 
     return (
         f"security:violation:"
-        f"{scope}:email:{email_hash}"
+        f"{scope}:username:{username_hash}"
     )
 
 
-def is_email_blocked(email):
-    key = get_email_block_key(email)
+def is_username_blocked(username):
+    key = get_username_block_key(username)
 
     if not key:
         return False
@@ -155,11 +149,11 @@ def is_email_blocked(email):
     )
 
 
-def block_email(
-    email,
+def block_username(
+    username,
     timeout=BLOCK_TIMEOUT,
 ):
-    key = get_email_block_key(email)
+    key = get_username_block_key(username)
 
     if not key:
         return
@@ -203,8 +197,8 @@ def get_ip_block_threshold(scope):
     )
 
 
-def get_email_block_threshold(scope):
-    return EMAIL_BLOCK_THRESHOLDS.get(
+def get_username_block_threshold(scope):
+    return USERNAME_BLOCK_THRESHOLDS.get(
         scope
     )
 
@@ -241,27 +235,27 @@ def register_ip_throttle_violation(
 
 
 # ==================================================
-# EMAIL VIOLATION
+# USERNAME VIOLATION
 # ==================================================
 
-def register_email_throttle_violation(
+def register_username_throttle_violation(
     *,
-    email,
+    username,
     scope,
 ):
     """
     فقط برای scopeهای تعریف‌شده در
-    EMAIL_BLOCK_SCOPES فعال است.
+    USERNAME_BLOCK_SCOPES فعال است.
     """
 
-    if not email:
+    if not username:
         return False, 0
 
-    if scope not in EMAIL_BLOCK_SCOPES:
+    if scope not in USERNAME_BLOCK_SCOPES:
         return False, 0
 
-    key = get_email_violation_key(
-        email,
+    key = get_username_violation_key(
+        username,
         scope,
     )
 
@@ -272,13 +266,13 @@ def register_email_throttle_violation(
         key,
     )
 
-    threshold = get_email_block_threshold(
+    threshold = get_username_block_threshold(
         scope
     )
 
     if threshold is not None and count >= threshold:
 
-        block_email(email)
+        block_username(username)
 
         return True, count
 
@@ -293,17 +287,17 @@ def register_throttle_violation(
     *,
     ip,
     scope,
-    email=None,
+    username=None,
 ):
     """
-    ثبت تخلف برای IP و در صورت امکان Email.
+    ثبت تخلف برای IP و در صورت امکان USERNAME.
 
     IP:
         بر اساس IP_BLOCK_THRESHOLDS
 
-    Email:
-        فقط برای EMAIL_BLOCK_SCOPES
-        و بر اساس EMAIL_BLOCK_THRESHOLDS
+    USERNAME:
+        فقط برای USERNAME_BLOCK_SCOPES
+        و بر اساس USERNAME_BLOCK_THRESHOLDS
     """
 
     # -----------------------------
@@ -318,21 +312,21 @@ def register_throttle_violation(
     )
 
     # -----------------------------
-    # Email
+    # Username
     # -----------------------------
 
-    email = normalize_email(email)
+    username = normalize_username(username)
 
-    email_blocked, email_attempts = (
-        register_email_throttle_violation(
-            email=email,
+    username_blocked, username_attempts = (
+        register_username_throttle_violation(
+            username=username,
             scope=scope,
         )
     )
 
     return {
         "ip_blocked": ip_blocked,
-        "email_blocked": email_blocked,
+        "username_blocked": username_blocked,
         "ip_attempts": ip_attempts,
-        "email_attempts": email_attempts,
+        "username_attempts": username_attempts,
     }

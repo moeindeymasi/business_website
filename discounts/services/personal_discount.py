@@ -102,7 +102,7 @@ class PersonalDiscountService:
             object_id=discount.pk,
             object_repr=str(discount),
             changes={
-                "user": user.email,
+                "user": user.username,
             },
         )
 
@@ -161,7 +161,7 @@ class PersonalDiscountService:
             object_id=discount.pk,
             object_repr=str(discount),
             changes={
-                "user": user.email,
+                "user": user.username,
             },
         )
 

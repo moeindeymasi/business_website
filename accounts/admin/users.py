@@ -31,10 +31,6 @@ from django.utils.html import (
     format_html,
 )
 
-from allauth.account.models import (
-    EmailAddress,
-)
-
 from common.admin.audit import (
     AuditAdmin,
 )
@@ -81,15 +77,17 @@ class CustomUserAdmin(
 
     list_display = (
         "id",
-        "email",
+        "username",
         "phonenumber",
-        "is_superuser",
-        "is_staff",
+        "email",
         "is_active",
+        "is_staff",
         "jalali_created_date",
     )
 
     search_fields = (
+        "username",
+        "phonenumber",
         "email",
     )
 
@@ -149,8 +147,9 @@ class CustomUserAdmin(
                     "ثبت نام",
                     {
                         "fields": (
-                            "email",
+                            "username",
                             "phonenumber",
+                            "email",
                         )
                     },
                 ),
@@ -202,8 +201,9 @@ class CustomUserAdmin(
                 "اطلاعات",
                 {
                     "fields": (
-                        "email",
+                        "username",
                         "phonenumber",
+                        "email",
                         "password1",
                         "password2",
                     )
@@ -239,6 +239,7 @@ class CustomUserAdmin(
         if obj:
 
             return (
+                "username",
                 "email",
                 "phonenumber",
                 "jalali_created_date",
@@ -593,15 +594,6 @@ class CustomUserAdmin(
         )
 
         obj.verify_phonenumber()
-
-        EmailAddress.objects.update_or_create(
-            user=obj,
-            defaults={
-                "email": obj.email,
-                "primary": True,
-                "verified": True,
-            },
-        )
 
     # =====================================================
     # Delete Dependencies

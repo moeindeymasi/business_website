@@ -94,8 +94,7 @@ class ProductReviewListSerializer(
             "rating",
             "content",
             "status",
-            "created_at",
-            "updated_at",
+            "created_date",
         ]
 
 
@@ -107,10 +106,6 @@ class ProductReviewListSerializer(
 class ProductReviewCreateSerializer(
     serializers.ModelSerializer,
 ):
-
-    user = serializers.StringRelatedField(
-        read_only=True,
-    )
 
     class Meta:
 
@@ -191,7 +186,7 @@ class ProductQuestionListSerializer(
             "content",
             "status",
             "replies_count",
-            "created_at",
+            "created_date",
         ]
 
 

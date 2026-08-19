@@ -89,6 +89,6 @@ class ReferralUsage(
     def __str__(self):
 
         return (
-            f"{self.referrer.email} → "
-            f"{self.referred_user.email}"
+            f"{self.referrer.username} → "
+            f"{self.referred_user.username}"
         )

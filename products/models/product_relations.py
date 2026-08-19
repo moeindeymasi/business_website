@@ -331,7 +331,7 @@ class ProductReview(
         default=ReviewStatus.PENDING,
     )
 
-    created_at = models.DateTimeField(
+    created_date = models.DateTimeField(
         verbose_name="تاریخ ایجاد",
         auto_now_add=True,
     )
@@ -353,7 +353,7 @@ class ProductReview(
         verbose_name_plural = "نظرات محصولات"
 
         ordering = [
-            "-created_at",
+            "-created_date",
         ]
 
         constraints = [
@@ -471,7 +471,7 @@ class ProductQuestion(
         default=ProductQuestionStatus.OPEN,
     )
 
-    created_at = models.DateTimeField(
+    created_date = models.DateTimeField(
         verbose_name="تاریخ ایجاد",
         auto_now_add=True,
     )
@@ -497,7 +497,7 @@ class ProductQuestion(
         )
 
         ordering = (
-            "-created_at",
+            "-created_date",
         )
 
     # =====================================================
@@ -517,7 +517,7 @@ class ProductQuestion(
             self.save(
                 update_fields=[
                     "status",
-                    "updated_at",
+                    "updated_date",
                 ]
             )
 
@@ -561,7 +561,7 @@ class ProductQuestionReply(
         verbose_name="متن",
     )
 
-    created_at = models.DateTimeField(
+    created_date = models.DateTimeField(
         verbose_name="تاریخ ایجاد",
         auto_now_add=True,
     )
@@ -587,7 +587,7 @@ class ProductQuestionReply(
         )
 
         ordering = (
-            "-created_at",
+            "-created_date",
         )
 
     # =====================================================
