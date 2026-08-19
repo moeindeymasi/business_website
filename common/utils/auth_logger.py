@@ -56,7 +56,6 @@ def log_login_failed(
     *,
     request,
     username=None,
-    email=None,
     exception=None,
 ):
     """
@@ -107,7 +106,6 @@ def log_login_failed(
     log_security(
         event="LOGIN_FAILED",
         request=request,
-        email=email,
         username=username,
         ip_attempts=ip_attempts,
         username_attempts=username_attempts,

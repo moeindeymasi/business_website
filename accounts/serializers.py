@@ -6,6 +6,10 @@ from rest_framework import (
     serializers,
 )
 
+from django.core.exceptions import (
+    ValidationError,
+)
+
 from rest_framework_simplejwt.exceptions import (
     AuthenticationFailed,
 )
@@ -30,6 +34,10 @@ from .models import (
 
 from discounts.models.referral import (
     ReferralUsage,
+)
+
+from django.contrib.auth.password_validation import (
+    validate_password,
 )
 
 
@@ -406,3 +414,165 @@ class CustomTokenRefreshSerializer(
         return super().validate(
             attrs
         )
+
+
+# =========================================================
+# Password Reset - Send OTP
+# =========================================================
+
+class PasswordResetRequestSerializer(
+    serializers.Serializer,
+):
+
+    phonenumber = serializers.CharField(
+        max_length=11,
+        validators=[
+            phone_regex,
+        ],
+    )
+
+    def validate_phonenumber(
+        self,
+        value,
+    ):
+
+        value = value.strip()
+
+        if not User.objects.filter(
+            phonenumber=value,
+        ).exists():
+
+            raise serializers.ValidationError(
+                "کاربری با این شماره تلفن پیدا نشد."
+            )
+
+        return value
+
+# =========================================================
+# Password Reset - Confirm
+# =========================================================
+
+
+class PasswordResetConfirmSerializer(
+    serializers.Serializer,
+):
+
+    phonenumber = serializers.CharField(
+        max_length=11,
+        validators=[
+            phone_regex,
+        ],
+    )
+
+    otp_code = serializers.CharField(
+        max_length=6,
+        min_length=6,
+        write_only=True,
+    )
+
+    new_password1 = serializers.CharField(
+        write_only=True,
+        style={
+            "input_type": "password",
+        },
+    )
+
+    new_password2 = serializers.CharField(
+        write_only=True,
+        style={
+            "input_type": "password",
+        },
+    )
+
+    # =====================================================
+    # Validate Phone
+    # =====================================================
+
+    def validate_phonenumber(
+        self,
+        value,
+    ):
+
+        value = value.strip()
+
+        if not User.objects.filter(
+            phonenumber=value,
+        ).exists():
+
+            raise serializers.ValidationError(
+                "کاربری با این شماره تلفن پیدا نشد."
+            )
+
+        return value
+
+    # =====================================================
+    # Validate OTP
+    # =====================================================
+
+    def validate_otp_code(
+        self,
+        value,
+    ):
+
+        value = value.strip()
+
+        if not value.isdigit():
+
+            raise serializers.ValidationError(
+                "کد تایید باید فقط شامل اعداد باشد."
+            )
+
+        return value
+
+    # =====================================================
+    # Validate Password
+    # =====================================================
+
+    def validate(
+        self,
+        attrs,
+    ):
+
+        password1 = attrs[
+            "new_password1"
+        ]
+
+        password2 = attrs[
+            "new_password2"
+        ]
+
+        if password1 != password2:
+
+            raise serializers.ValidationError(
+                {
+                    "new_password2":
+                    "رمزهای عبور یکسان نیستند."
+                }
+            )
+
+        user = User.objects.filter(
+            phonenumber=attrs[
+                "phonenumber"
+            ],
+        ).first()
+
+        if user:
+
+            try:
+
+                validate_password(
+                    password1,
+                    user=user,
+                )
+
+            except ValidationError as exc:
+
+                raise serializers.ValidationError(
+                    {
+                        "new_password1": list(
+                            exc.messages
+                        )
+                    }
+                )
+
+        return attrs

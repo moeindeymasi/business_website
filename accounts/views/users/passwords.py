@@ -1,7 +1,22 @@
+from django.contrib.auth import (
+    get_user_model,
+
+)
+
 from dj_rest_auth.views import (
     PasswordChangeView,
-    PasswordResetConfirmView,
-    PasswordResetView,
+)
+
+from rest_framework import (
+    status,
+)
+
+from rest_framework.generics import (
+    CreateAPIView,
+)
+
+from rest_framework.response import (
+    Response,
 )
 
 from common.mixins.responses import (
@@ -16,10 +31,24 @@ from common.utils.logger import (
     log_auth,
 )
 
+from ... import (
+    serializers,
+)
+
+from accounts.services.otp import (
+    PhoneOTPService,
+)
+
+from django.db import (
+    transaction,
+)
+
+User = get_user_model()
 
 # =========================================================
 # Password Change
 # =========================================================
+
 
 class CustomPasswordChangeView(
     BaseResponseMixin,
@@ -59,13 +88,17 @@ class CustomPasswordChangeView(
 
 
 # =========================================================
-# Password Reset
+# Password Reset - Send OTP
 # =========================================================
 
-class CustomPasswordResetView(
+class PasswordResetRequestView(
     BaseResponseMixin,
-    PasswordResetView,
+    CreateAPIView,
 ):
+
+    serializer_class = (
+        serializers.PasswordResetRequestSerializer
+    )
 
     throttle_classes = [
         CustomScopedRateThrottle,
@@ -73,63 +106,184 @@ class CustomPasswordResetView(
 
     throttle_scope = "password_reset"
 
-    success_detail = (
-        ".درخواست بازیابی رمز عبور با موفقیت ثبت شد"
-    )
-
-    def post(
+    def create(
         self,
         request,
         *args,
         **kwargs,
     ):
 
-        response = super().post(
-            request,
-            *args,
-            **kwargs,
+        serializer = self.get_serializer(
+            data=request.data,
         )
 
+        serializer.is_valid(
+            raise_exception=True,
+        )
+
+        phone = (
+            serializer.validated_data[
+                "phonenumber"
+            ]
+        )
+
+        result = (
+            PhoneOTPService.create_and_send(
+                phone=phone,
+            )
+        )
+
+        if not result["success"]:
+
+            return Response(
+                {
+                    "success": False,
+                    "detail": result["error"],
+                },
+                status=(
+                    status
+                    .HTTP_503_SERVICE_UNAVAILABLE
+                ),
+            )
+
         log_auth(
-            event="PASSWORD_RESET_REQUESTED",
+            event="PASSWORD_RESET_OTP_SENT",
             request=request,
-            email=request.data.get(
-                "email"
+            user=User.objects.get(
+                phonenumber=phone,
             ),
         )
 
-        return response
+        return Response(
+            {
+                "success": True,
+                "detail": (
+                    "کد تایید به شماره موبایل "
+                    "شما ارسال شد."
+                ),
+                "expires_in": (
+                    result["expires_in"]
+                ),
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 # =========================================================
-# Password Reset Confirm
+# Password Reset - Confirm
 # =========================================================
 
-class CustomPasswordResetConfirmView(
+class PasswordResetConfirmView(
     BaseResponseMixin,
-    PasswordResetConfirmView,
+    CreateAPIView,
 ):
 
-    success_detail = (
-        ".رمز عبور با موفقیت بازیابی شد"
+    serializer_class = (
+        serializers.PasswordResetConfirmSerializer
     )
 
-    def post(
+    throttle_classes = [
+        CustomScopedRateThrottle,
+    ]
+
+    throttle_scope = "password_reset_confirm"
+
+    def create(
         self,
         request,
         *args,
         **kwargs,
     ):
 
-        response = super().post(
-            request,
-            *args,
-            **kwargs,
+        serializer = self.get_serializer(
+            data=request.data,
         )
+
+        serializer.is_valid(
+            raise_exception=True,
+        )
+
+        phone = (
+            serializer.validated_data[
+                "phonenumber"
+            ]
+        )
+
+        otp_code = (
+            serializer.validated_data[
+                "otp_code"
+            ]
+        )
+
+        new_password = (
+            serializer.validated_data[
+                "new_password1"
+            ]
+        )
+
+        # =================================================
+        # User
+        # =================================================
+
+        user = User.objects.get(
+            phonenumber=phone,
+        )
+
+        # =================================================
+        # Verify OTP
+        # =================================================
+
+        valid, error = (
+            PhoneOTPService.verify(
+                phone=phone,
+                code=otp_code,
+            )
+        )
+
+        if not valid:
+
+            return Response(
+                {
+                    "success": False,
+                    "detail": error,
+                },
+                status=(
+                    status.HTTP_400_BAD_REQUEST
+                ),
+            )
+
+        # =================================================
+        # Change Password
+        # =================================================
+
+        with transaction.atomic():
+
+            user.set_password(
+                new_password
+            )
+
+            user.save(
+                update_fields=[
+                    "password",
+                ]
+            )
+
+        # =================================================
+        # Logging
+        # =================================================
 
         log_auth(
             event="PASSWORD_RESET_COMPLETED",
             request=request,
+            user=user,
         )
 
-        return response
+        return Response(
+            {
+                "success": True,
+                "detail": (
+                    ".رمز عبور با موفقیت تغییر کرد"
+                ),
+            },
+            status=status.HTTP_200_OK,
+        )

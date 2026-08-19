@@ -127,16 +127,11 @@ class CustomRegisterView(
         # Logging
         # =====================================================
 
-        # log_auth(
-        #     event="REGISTER_SUCCESS",
-        #     request=request,
-        #     email=user.email,
-        # )
-
         log_auth(
             event="REGISTER_SUCCESS",
             request=request,
             user=user,
+            email=user.email,
             username=user.username,
         )
 

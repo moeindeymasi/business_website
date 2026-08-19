@@ -22,18 +22,6 @@ urlpatterns = [
     ),
 
     path(
-        "password/reset/",
-        views.CustomPasswordResetView.as_view(),
-        name="password-reset",
-    ),
-
-    path(
-        "password/reset/confirm/",
-        views.CustomPasswordResetConfirmView.as_view(),
-        name="password-reset-confirm",
-    ),
-
-    path(
         "registration/send-otp/",
         views.SendPhoneOTPView.as_view(),
         name="registration-send-otp",

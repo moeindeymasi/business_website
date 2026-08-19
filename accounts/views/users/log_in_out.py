@@ -94,8 +94,8 @@ class CustomLoginView(
                     session_key=session_key,
                     logger=log_auth,
                     log_context={
+                        "request": request,
                         "user": request.user,
-                        "source": "login",
                     }
                 )
 

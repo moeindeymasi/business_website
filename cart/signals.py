@@ -15,10 +15,6 @@ from .models import (
     Cart,
 )
 
-from common.utils.logger import (
-    log_admin,
-)
-
 User = get_user_model()
 
 

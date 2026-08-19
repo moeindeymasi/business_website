@@ -18,10 +18,6 @@ from common.mixins.admin import (
     JalaliDateAdminMixin,
 )
 
-from common.utils.logger import (
-    log_admin,
-)
-
 from discounts.models.personal import (
     PersonalDiscountCode,
 )
@@ -36,6 +32,7 @@ from discounts.models.personal import (
     PersonalDiscountCode
 )
 class PersonalDiscountCodeAdmin(
+    JalaliDateAdminMixin,
     AuditAdmin,
 ):
 
