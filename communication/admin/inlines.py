@@ -78,7 +78,7 @@ class TicketReplyInline(
             or (
                 request.user.is_staff
                 and request.user.has_perm(
-                    "communication.view_ticketreply"
+                    "communication.view_ticket"
                 )
             )
         )

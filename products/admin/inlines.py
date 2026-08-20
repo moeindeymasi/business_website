@@ -141,7 +141,7 @@ class ProductImageInline(
             or (
                 request.user.is_staff
                 and request.user.has_perm(
-                    "products.view_productimage",
+                    "products.view_product",
                 )
             )
         )
@@ -287,7 +287,7 @@ class ProductVariantInline(
             or (
                 request.user.is_staff
                 and request.user.has_perm(
-                    "products.view_productvariant",
+                    "products.view_product",
                 )
             )
         )
@@ -376,7 +376,7 @@ class ProductOptionValueInline(
             or (
                 request.user.is_staff
                 and request.user.has_perm(
-                    "products.view_productoptionvalue",
+                    "products.view_productoption",
                 )
             )
         )

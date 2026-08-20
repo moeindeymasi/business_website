@@ -79,7 +79,7 @@ class PersonalDiscountCodeInline(
             or (
                 request.user.is_staff
                 and request.user.has_perm(
-                    "discounts.view_personaldiscountcode",
+                    "accounts.view_user",
                 )
             )
         )
