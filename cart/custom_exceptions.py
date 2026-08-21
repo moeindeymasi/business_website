@@ -20,3 +20,22 @@ class InventoryException(
     default_code = (
         "insufficient_inventory"
     )
+
+
+# =========================================================
+# Cart Identity Exception
+# =========================================================
+
+class CartIdentityException(
+    APIException,
+):
+
+    status_code = 400
+
+    default_detail = (
+        "هویت سبد خرید مشخص نیست."
+    )
+
+    default_code = (
+        "cart_identity_required"
+    )

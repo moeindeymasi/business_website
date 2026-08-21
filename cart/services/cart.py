@@ -24,21 +24,29 @@ from .. import (
 class CartService:
 
     # =====================================================
-    # Get User Cart
+    # Get Cart
     # =====================================================
 
-    @staticmethod
-    def get_user_cart(
-        user,
+    @classmethod
+    def get_cart(
+        cls,
+        user=None,
+        session_key=None,
     ):
 
-        cart, created = (
-            Cart.objects.get_or_create(
-                user=user,
-            )
-        )
+        if user:
 
-        return cart
+            return cls.get_user_cart(
+                user
+            )
+
+        if session_key:
+
+            return cls.get_guest_cart(
+                session_key
+            )
+
+        raise custom_exceptions.CartIdentityException()
 
     # =====================================================
     # Get Guest Cart
@@ -150,7 +158,7 @@ class CartService:
             item.save(
                 update_fields=[
                     "quantity",
-                    "updated_at",
+                    "updated_date",
                 ]
             )
 
@@ -201,7 +209,7 @@ class CartService:
         item.save(
             update_fields=[
                 "quantity",
-                "updated_at",
+                "updated_date",
             ]
         )
 
@@ -371,14 +379,33 @@ class CartService:
 
         for item in guest_cart.items.all():
 
-            user_item, created = (
-                CartItem.objects.get_or_create(
+            stock = (
+                item.variant.stock
+            )
+
+            user_item = (
+                CartItem.objects
+                .filter(
                     cart=user_cart,
                     variant=item.variant,
-                    defaults={
-                        "quantity": item.quantity,
-                    }
                 )
+                .first()
+            )
+
+            user_quantity = (
+                user_item.quantity
+                if user_item
+                else 0
+            )
+
+            guest_quantity = (
+                item.quantity
+            )
+
+            requested_quantity = (
+                user_quantity
+                +
+                guest_quantity
             )
 
             item_change = {
@@ -388,36 +415,110 @@ class CartService:
                     "repr": str(item.variant),
                 },
 
-                "old_quantity": (
-                    None
-                    if created
-                    else user_item.quantity - item.quantity
-                ),
+                "guest_quantity": guest_quantity,
 
-                "guest_quantity": item.quantity,
+                "user_quantity": user_quantity,
 
+                "requested_quantity": requested_quantity,
+
+                "stock": stock,
             }
 
-            if not created:
+            # =================================================
+            # No Inventory
+            # =================================================
 
-                new_quantity = (
-                    user_item.quantity
-                    +
-                    item.quantity
+            if stock == 0:
+
+                item_change["status"] = (
+                    "removed"
                 )
 
-                if cls.check_inventory(
-                    item.variant,
-                    new_quantity,
-                ):
+                item_change["reason"] = (
+                    "out_of_stock"
+                )
 
-                    final_quantity = new_quantity
+                item_change["new_quantity"] = (
+                    user_quantity
+                )
 
-                else:
+                changes["items"].append(
+                    item_change
+                )
 
-                    final_quantity = (
-                        item.variant.stock
+                continue
+
+            # =================================================
+            # User Cart Already Has Enough Quantity
+            # =================================================
+
+            if (
+                user_item
+                and
+                user_quantity >= stock
+            ):
+
+                item_change["status"] = (
+                    "not_merged"
+                )
+
+                item_change["reason"] = (
+                    "user_quantity_already_at_stock"
+                )
+
+                item_change["new_quantity"] = (
+                    user_quantity
+                )
+
+                changes["items"].append(
+                    item_change
+                )
+
+                continue
+
+            # =================================================
+            # Calculate Final Quantity
+            # =================================================
+
+            final_quantity = min(
+                requested_quantity,
+                stock,
+            )
+
+            item_change["new_quantity"] = (
+                final_quantity
+            )
+
+            # =================================================
+            # Create User Cart Item
+            # =================================================
+
+            if not user_item:
+
+                user_item = (
+                    CartItem.objects.create(
+                        cart=user_cart,
+                        variant=item.variant,
+                        quantity=min(
+                            guest_quantity,
+                            stock,
+                        ),
                     )
+                )
+
+                final_quantity = (
+                    user_item.quantity
+                )
+
+                item_change["new_quantity"] = (
+                    final_quantity
+                )
+
+            # =================================================
+            # Update Existing User Cart Item
+            # =================================================
+
+            else:
 
                 user_item.quantity = (
                     final_quantity
@@ -426,22 +527,28 @@ class CartService:
                 user_item.save(
                     update_fields=[
                         "quantity",
-                        "updated_at",
+                        "updated_date",
                     ]
                 )
 
-                item_change.update(
-                    {
-                        "new_quantity": final_quantity,
-                    }
+            # =================================================
+            # Merge Status
+            # =================================================
+
+            if final_quantity < requested_quantity:
+
+                item_change["status"] = (
+                    "partially_merged"
+                )
+
+                item_change["reason"] = (
+                    "insufficient_inventory"
                 )
 
             else:
 
-                item_change.update(
-                    {
-                        "new_quantity": item.quantity,
-                    }
+                item_change["status"] = (
+                    "merged"
                 )
 
             changes["items"].append(
@@ -450,7 +557,15 @@ class CartService:
 
             merged_count += 1
 
+        # =====================================================
+        # Delete Guest Cart
+        # =====================================================
+
         guest_cart.delete()
+
+        # =====================================================
+        # Log
+        # =====================================================
 
         if logger:
 

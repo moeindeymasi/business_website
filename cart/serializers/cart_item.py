@@ -104,6 +104,29 @@ class CartItemCreateSerializer(
         default=1,
     )
 
+    # =====================================================
+    # Validate Variant
+    # =====================================================
+
+    def validate_variant(
+        self,
+        variant,
+    ):
+
+        if not variant.is_active:
+
+            raise serializers.ValidationError(
+                "این تنوع محصول قابل خرید نیست."
+            )
+
+        if not variant.product.is_active:
+
+            raise serializers.ValidationError(
+                "این محصول قابل خرید نیست."
+            )
+
+        return variant
+
 # =========================================================
 # Cart Item Update
 # =========================================================

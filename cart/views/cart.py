@@ -16,6 +16,10 @@ from cart.services.cart import (
     CartService,
 )
 
+from cart.services.guest import (
+    GuestCartService,
+)
+
 
 from .. import (
     serializers,
@@ -54,8 +58,8 @@ class CartRetrieveAPIView(
             else None
         )
 
-        session_key = (
-            self.request.session.session_key
+        session_key = GuestCartService.get_session_key(
+            request=self.request,
         )
 
         return CartService.get_cart(

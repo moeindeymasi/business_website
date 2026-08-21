@@ -33,8 +33,16 @@ class IsCartItemOwner(
 
         # Guest Cart
 
+        session_key = (
+            request.session.session_key
+        )
+
+        if not session_key:
+
+            return False
+
         return (
             cart.session_key
             ==
-            request.session.session_key
+            session_key
         )
