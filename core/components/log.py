@@ -15,7 +15,6 @@ for folder in [
     "auth",
     "security",
     "payment",
-    "shop",
     "celery",
     "api",
     "admin",
@@ -28,6 +27,7 @@ for folder in [
     "gallery",
     "discounts",
     "cart",
+    "orders",
 ]:
     (LOG_DIR / folder).mkdir(
         parents=True,
@@ -106,18 +106,6 @@ LOGGING = {
             'backupCount': 90,
 
             'utc': False,
-        },
-
-        'shop_file': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
-            'filename': LOG_DIR / 'shop/shop.log',
-            'formatter': 'detailed',
-            'level': 'INFO',
-            'encoding': 'utf-8',
-
-            'when': 'midnight',
-            'interval': 1,
-            'backupCount': 60,
         },
 
         'celery_file': {
@@ -250,6 +238,18 @@ LOGGING = {
             'interval': 1,
             'backupCount': 30,
         },
+
+        'orders_file': {
+            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'filename': LOG_DIR / 'orders/orders.log',
+            'formatter': 'detailed',
+            'level': 'INFO',
+            'encoding': 'utf-8',
+
+            'when': 'midnight',
+            'interval': 1,
+            'backupCount': 60,
+        },
     },
     'loggers': {
 
@@ -293,14 +293,6 @@ LOGGING = {
 
 
 
-        'shop': {
-            'handlers': [
-                'shop_file'
-            ],
-            'level': 'INFO',
-            'propagate': False,
-        },
-
         'project.celery': {
             'handlers': [
                 'celery_file'
@@ -308,6 +300,8 @@ LOGGING = {
             'level': 'INFO',
             'propagate': False,
         },
+
+
 
         'api': {
             'handlers': [
@@ -317,6 +311,8 @@ LOGGING = {
             'propagate': False,
         },
 
+
+
         'admin': {
             'handlers': [
                 'admin_file'
@@ -324,6 +320,8 @@ LOGGING = {
             'level': 'INFO',
             'propagate': False,
         },
+
+
 
         'blog': {
             'handlers': [
@@ -333,6 +331,8 @@ LOGGING = {
             'propagate': False,
         },
 
+
+
         'products': {
             'handlers': [
                 'products_file',
@@ -340,6 +340,8 @@ LOGGING = {
             'level': 'INFO',
             'propagate': False,
         },
+
+
 
         'services': {
             'handlers': [
@@ -349,6 +351,8 @@ LOGGING = {
             'propagate': False,
         },
 
+
+
         'communication': {
             'handlers': [
                 'communication_file',
@@ -356,6 +360,8 @@ LOGGING = {
             'level': 'INFO',
             'propagate': False,
         },
+
+
 
         'cms': {
             'handlers': [
@@ -365,6 +371,8 @@ LOGGING = {
             'propagate': False,
         },
 
+
+
         'gallery': {
             'handlers': [
                 'gallery_file',
@@ -372,6 +380,8 @@ LOGGING = {
             'level': 'INFO',
             'propagate': False,
         },
+
+
 
         'discounts': {
             'handlers': [
@@ -381,9 +391,21 @@ LOGGING = {
             'propagate': False,
         },
 
+
+
         'cart': {
             'handlers': [
                 'cart_file',
+            ],
+            'level': 'INFO',
+            'propagate': False,
+        },
+
+
+
+        'orders': {
+            'handlers': [
+                'orders_file'
             ],
             'level': 'INFO',
             'propagate': False,

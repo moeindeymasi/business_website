@@ -24,6 +24,7 @@ from .components.log import *
 from .components.rest_framework import *
 from .components.sms import *
 from .components.spectacular import *
+from .components.app_config import *
 
 
 # ============================================================
@@ -179,6 +180,12 @@ INSTALLED_APPS = [
     "corsheaders",
 
     # --------------------------------------------------------
+    # Celery Beat
+    # --------------------------------------------------------
+
+    "django_celery_beat",
+
+    # --------------------------------------------------------
     # Project Apps
     # --------------------------------------------------------
 
@@ -194,6 +201,8 @@ INSTALLED_APPS = [
     "search.apps.SearchConfig",
     "services.apps.ServicesConfig",
     "cart.apps.CartConfig",
+    "orders.apps.OrdersConfig",
+    "payment.apps.PaymentConfig",
 ]
 
 

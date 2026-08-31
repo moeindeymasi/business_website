@@ -303,6 +303,8 @@ class CustomLoginSerializer(
         write_only=True,
     )
 
+    email = None
+
 
 # =========================================================
 # User
@@ -318,6 +320,9 @@ class UserSerializer(
         fields = (
             "id",
             "username",
+            "email",
+            "phonenumber",
+            "referral_code",
             "is_staff",
             "is_superuser",
         )
@@ -344,6 +349,11 @@ class ProfileDetailSerializer(
             "last_name",
             "image",
             "description",
+            "province",
+            "city",
+            "address",
+            "postal_code",
+            "birth_date",
             "created_date",
             "updated_date",
         )

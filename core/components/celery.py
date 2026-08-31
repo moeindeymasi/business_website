@@ -33,6 +33,20 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": 300.0,
     },
 
+    "expire-expired-reservations": {
+        "task": (
+            "orders.expire_expired_reservations"
+        ),
+        "schedule": 60.0,
+    },
+
+    "expire-expired-payment_attempts": {
+        "task": (
+            "payment.expire_expired_payment_attempts"
+        ),
+        "schedule": 60.0,
+    },
+
 }
 
 # ===================================

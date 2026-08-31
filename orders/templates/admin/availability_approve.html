@@ -1,0 +1,460 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<div class="availability-approve-page">
+
+    <!-- =====================================================
+         Header
+         ===================================================== -->
+
+    <div class="availability-header">
+
+        <div>
+
+            <h2>
+                تایید درخواست موجودی
+            </h2>
+
+            <p class="availability-subtitle">
+
+                درخواست شماره
+                <strong>
+                    #{{ object.id }}
+                </strong>
+
+                را بررسی و تایید کنید.
+
+            </p>
+
+        </div>
+
+
+        <div class="status-badge">
+
+            {{ object.get_status_display }}
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         Request Information
+         ===================================================== -->
+
+    <div class="module request-info-module">
+
+        <h2>
+            اطلاعات درخواست
+        </h2>
+
+
+        <div class="request-info">
+
+            <div class="info-item">
+
+                <span class="info-label">
+                    کاربر
+                </span>
+
+                <strong>
+                    {{ object.user }}
+                </strong>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <span class="info-label">
+                    محصول / تنوع
+                </span>
+
+                <strong>
+                    {{ object.variant }}
+                </strong>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <span class="info-label">
+                    تعداد درخواستی
+                </span>
+
+                <strong>
+                    {{ object.quantity }}
+                </strong>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <span class="info-label">
+                    تعداد تاییدشده فعلی
+                </span>
+
+                <strong>
+
+                    {{ object.approved_quantity }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         Approval Form
+         ===================================================== -->
+
+    <form method="post">
+
+        {% csrf_token %}
+
+
+        <div class="module availability-form-module">
+
+            <h2>
+                مقدار تایید
+            </h2>
+
+
+            <div class="form-description">
+
+                <p>
+                    تعداد موجودی قابل ارائه را وارد کنید.
+                </p>
+
+                <p>
+                    این مقدار نمی‌تواند بیشتر از تعداد درخواستی باشد.
+                </p>
+
+            </div>
+
+
+            <fieldset class="module aligned">
+
+                {{ form.as_p }}
+
+            </fieldset>
+
+        </div>
+
+
+        <!-- =================================================
+             Actions
+             ================================================= -->
+
+        <div class="submit-row">
+
+            <a
+                href="{% url 'admin:orders_availabilityrequest_change' object.id %}"
+                class="button cancel-button"
+            >
+                انصراف
+            </a>
+
+
+            <input
+                type="submit"
+                value="تایید درخواست"
+                class="default approve-button"
+            >
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- =========================================================
+     Styles
+     ========================================================= -->
+
+<style>
+
+    .availability-approve-page {
+
+        max-width: 1100px;
+
+        margin: 0 auto;
+    }
+
+
+    /* =====================================================
+       Header
+       ===================================================== */
+
+    .availability-header {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        margin-bottom: 20px;
+    }
+
+
+    .availability-header h2 {
+
+        margin: 0 0 6px 0;
+
+        font-size: 22px;
+    }
+
+
+    .availability-subtitle {
+
+        margin: 0;
+
+        color: #888;
+
+        font-size: 13px;
+    }
+
+
+    /* =====================================================
+       Status
+       ===================================================== */
+
+    .status-badge {
+
+        padding: 9px 14px;
+
+        border-radius: 6px;
+
+        background: #417690;
+
+        color: white;
+
+        font-weight: bold;
+
+        white-space: nowrap;
+    }
+
+
+    /* =====================================================
+       Request Information
+       ===================================================== */
+
+    .request-info-module {
+
+        margin-bottom: 20px;
+    }
+
+
+    .request-info-module h2 {
+
+        margin: 0;
+
+        padding: 12px 14px;
+    }
+
+
+    .request-info {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(
+                2,
+                minmax(0, 1fr)
+            );
+
+        border-top: 1px solid #444;
+    }
+
+
+    .info-item {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 6px;
+
+        padding: 14px 16px;
+
+        border-bottom: 1px solid #333;
+    }
+
+
+    .info-item:nth-child(odd) {
+
+        border-left: 1px solid #333;
+    }
+
+
+    .info-label {
+
+        color: #999;
+
+        font-size: 12px;
+    }
+
+
+    .info-item strong {
+
+        font-size: 14px;
+    }
+
+
+    /* =====================================================
+       Form
+       ===================================================== */
+
+    .availability-form-module {
+
+        margin-bottom: 20px;
+    }
+
+
+    .availability-form-module h2 {
+
+        margin: 0;
+
+        padding: 12px 14px;
+    }
+
+
+    .form-description {
+
+        padding: 12px 16px;
+
+        border-top: 1px solid #444;
+
+        border-bottom: 1px solid #333;
+
+        color: #999;
+
+        font-size: 13px;
+
+        line-height: 1.8;
+    }
+
+
+    .form-description p {
+
+        margin: 0;
+    }
+
+
+    .form-description p + p {
+
+        margin-top: 4px;
+    }
+
+
+    .availability-form-module fieldset {
+
+        margin-top: 0;
+    }
+
+
+    /* =====================================================
+       Approved Quantity
+       ===================================================== */
+
+    #id_approved_quantity {
+
+        max-width: 300px;
+
+        direction: ltr;
+
+        text-align: left;
+    }
+
+
+    /* =====================================================
+       Submit
+       ===================================================== */
+
+    .submit-row {
+
+        display: flex;
+
+        justify-content: flex-end;
+
+        align-items: center;
+
+        gap: 10px;
+    }
+
+
+    .cancel-button {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+    }
+
+
+    .approve-button {
+
+        min-width: 130px;
+    }
+
+
+    /* =====================================================
+       Responsive
+       ===================================================== */
+
+    @media (max-width: 700px) {
+
+        .availability-header {
+
+            flex-direction: column;
+
+            align-items: flex-start;
+
+            gap: 12px;
+        }
+
+
+        .request-info {
+
+            grid-template-columns: 1fr;
+        }
+
+
+        .info-item:nth-child(odd) {
+
+            border-left: none;
+        }
+
+
+        .submit-row {
+
+            justify-content: stretch;
+
+            flex-direction: column-reverse;
+        }
+
+
+        .submit-row .button,
+        .submit-row input {
+
+            width: 100%;
+
+            box-sizing: border-box;
+
+            text-align: center;
+        }
+
+    }
+
+</style>
+
+{% endblock %}

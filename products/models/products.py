@@ -26,12 +26,18 @@ from .categories import (
     ProductCategory,
 )
 
-from discounts.models.automatic import AutomaticDiscount
+from discounts.models.automatic import (
+    AutomaticDiscount,
+)
 
+from .options import (
+    ProductOption,
+)
 
 # =========================================================
 # Product
 # =========================================================
+
 
 class Product(
     TimeStampedModel,
@@ -46,7 +52,7 @@ class Product(
 
     # گزینه هایی که این محصول استفاده می کند
     options = models.ManyToManyField(
-        "ProductOption",
+        ProductOption,
         verbose_name="گزینه ها",
         related_name="products",
         blank=True,

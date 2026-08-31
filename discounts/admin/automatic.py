@@ -107,7 +107,7 @@ class AutomaticDiscountAdmin(
     readonly_fields = (
         "products_count",
         "products_list_button",
-        "jalali_updated_date",
+        "jalali_created_date",
         "jalali_updated_date",
     )
 
@@ -346,8 +346,7 @@ class AutomaticDiscountAdmin(
 
         return TemplateResponse(
             request,
-            "admin/discounts/"
-            "automatic_discount_apply.html",
+            "admin/automatic_discount_apply.html",
             context,
         )
 

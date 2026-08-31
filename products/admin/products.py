@@ -46,6 +46,10 @@ from .inlines import (
     ProductVariantInline,
 )
 
+from .filters import (
+    ProductOptionFilter,
+)
+
 
 # =========================================================
 # Product Admin
@@ -73,13 +77,14 @@ class ProductAdmin(
         "title",
         "short_description",
         "description",
+        "variants__sku",
+        "variants__option_values__value",
     )
 
     list_filter = (
         "is_active",
         "categories",
-        "options",
-        "automatic_discount",
+        ProductOptionFilter,
     )
 
     ordering = (

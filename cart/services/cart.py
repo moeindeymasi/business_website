@@ -48,6 +48,26 @@ class CartService:
 
         raise custom_exceptions.CartIdentityException()
 
+    # =========================================================
+    # Get User Cart
+    # =========================================================
+
+    @staticmethod
+    def get_user_cart(
+        user,
+    ):
+
+        cart, created = (
+            Cart.objects.get_or_create(
+                user=user,
+                defaults={
+                    "session_key": None,
+                },
+            )
+        )
+
+        return cart
+
     # =====================================================
     # Get Guest Cart
     # =====================================================
@@ -64,31 +84,6 @@ class CartService:
         )
 
         return cart
-
-    # =====================================================
-    # Get Cart
-    # =====================================================
-
-    @classmethod
-    def get_cart(
-        cls,
-        user=None,
-        session_key=None,
-    ):
-
-        if user:
-
-            return cls.get_user_cart(
-                user
-            )
-
-        if session_key:
-
-            return cls.get_guest_cart(
-                session_key
-            )
-
-        raise custom_exceptions.InventoryException()
 
     # =====================================================
     # Check Inventory
@@ -620,3 +615,42 @@ class CartService:
             logger=logger,
             log_context=log_context,
         )
+
+    # =====================================================
+    # Clear Cart
+    # =====================================================
+
+    @classmethod
+    @transaction.atomic
+    def clear_cart(
+        cls,
+        user=None,
+        session_key=None,
+        logger=None,
+        log_context=None,
+    ):
+
+        cart = cls.get_cart(
+            user=user,
+            session_key=session_key,
+        )
+
+        deleted_count, _ = (
+            cart.items.all().delete()
+        )
+
+        if logger:
+
+            logger(
+                event="CART_CLEARED",
+                object_id=cart.pk,
+                object_repr=str(cart),
+                changes={
+                    "deleted_items_count": (
+                        deleted_count
+                    ),
+                },
+                **(log_context or {}),
+            )
+
+        return cart

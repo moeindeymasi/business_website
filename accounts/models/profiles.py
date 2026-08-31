@@ -102,6 +102,23 @@ class Profile(models.Model):
         verbose_name_plural = "پروفایل ها"
 
     # =====================================================
+    # Full Name
+    # =====================================================
+
+    def get_full_name(self):
+
+        full_name = " ".join(
+            part
+            for part in (
+                self.first_name,
+                self.last_name,
+            )
+            if part
+        )
+
+        return full_name or None
+
+    # =====================================================
     # String
     # =====================================================
 

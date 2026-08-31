@@ -19,6 +19,10 @@ from common.mixins.reactions import (
     ReactionMixin,
 )
 
+from common.utils.logger import (
+    log_products,
+)
+
 from ..utils import (
     product_image_upload_path,
 )
@@ -29,6 +33,10 @@ from .products import (
 
 from .options import (
     ProductOptionValue,
+)
+
+from discounts.services.automatic_discount import (
+    AutomaticDiscountService,
 )
 
 User = get_user_model()
@@ -220,11 +228,10 @@ class ProductVariant(
         **kwargs,
     ):
 
-        if self._state.adding:
-
-            self.final_price = (
-                self.price
-            )
+        AutomaticDiscountService.sync_variant(
+            self,
+            logger=log_products,
+        )
 
         return super().save(
             *args,

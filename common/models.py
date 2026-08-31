@@ -34,11 +34,11 @@ class UserReaction(
     REACTION_CHOICES = [
         (
             LIKE,
-            "پسند",
+            "لایک",
         ),
         (
             DISLIKE,
-            "نپسند",
+            "دیسلایک",
         ),
     ]
 

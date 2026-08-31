@@ -18,6 +18,10 @@ from ..models.options import (
     ProductOptionValue,
 )
 
+from common.admin.forms import (
+    ThousandsSeparatorNumberInputForm,
+)
+
 # =========================================================
 # Product Variant Form
 # =========================================================
@@ -38,6 +42,10 @@ class ProductVariantInlineForm(
             "stock",
             "is_active",
         )
+
+        widgets = {
+            "price": ThousandsSeparatorNumberInputForm(),
+        }
 
     # =====================================================
     # Init

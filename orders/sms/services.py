@@ -1,0 +1,73 @@
+from .providers.raygan import (
+    RayganSMSProvider,
+)
+from django.conf import (
+    settings,
+)
+
+import re
+
+
+# =========================================================
+# SMS Service
+# =========================================================
+
+class SmsService:
+
+    phone_regex = re.compile(
+        r"^09\d{9}$"
+    )
+
+    # =====================================================
+    # Phone Validation
+    # =====================================================
+
+    @classmethod
+    def is_valid_phone(
+        cls,
+        phone,
+    ):
+
+        return bool(
+            cls.phone_regex.match(
+                phone
+            )
+        )
+
+    # =====================================================
+    # Provider
+    # =====================================================
+
+    @staticmethod
+    def get_provider():
+
+        if (
+            settings.SMS_PROVIDER
+            == "raygan"
+        ):
+
+            return RayganSMSProvider()
+
+        raise ValueError(
+            "Unknown SMS Provider"
+        )
+
+    # =====================================================
+    # Send
+    # =====================================================
+
+    @classmethod
+    def send(
+        cls,
+        phone,
+        pattern_id,
+        tokens,
+    ):
+
+        provider = cls.get_provider()
+
+        return provider.send_pattern(
+            phone,
+            pattern_id,
+            tokens,
+        )
