@@ -58,7 +58,7 @@ class CommentAdmin(
         "id",
         "author",
         "post",
-        "status",
+        "status_badge",
         "jalali_created_date",
     )
 
@@ -87,7 +87,7 @@ class CommentAdmin(
         "author",
         "post",
         "content",
-        "status",
+        "status_badge",
         "jalali_created_date",
         "approve_reject_comment_button",
     )
@@ -114,7 +114,7 @@ class CommentAdmin(
                     "fields": (
                         "author",
                         "post",
-                        "status",
+                        "status_badge",
                     )
                 },
             ),
@@ -156,6 +156,35 @@ class CommentAdmin(
             )
 
         return tuple(fields)
+
+    # =====================================================
+    # Displays
+    # =====================================================
+
+    @admin.display(
+        description="وضعیت",
+    )
+    def status_badge(
+        self,
+        obj,
+    ):
+
+        color_map = {
+            CommentStatus.PENDING: "orange",
+            CommentStatus.REJECTED: "red",
+            CommentStatus.APPROVED: "green",
+        }
+
+        color = color_map.get(
+            obj.status,
+            "black",
+        )
+
+        return format_html(
+            '<span style="color: {}; font-weight: bold;">{}</span>',
+            color,
+            obj.get_status_display(),
+        )
 
     # =====================================================
     # Actions
@@ -341,10 +370,12 @@ class CommentAdmin(
         if obj.status == CommentStatus.APPROVED:
 
             return format_html(
-                '<span style="color:green;font-weight:bold;">'
-                "تایید شده"
-                "</span> | "
-                '<a class="button" href="{}">'
+                '<span style="background-color:green;font-weight:bold;'
+                'color: white; padding : 3px; border-radius: 3px;">'
+                'تایید شده'
+                '</span> | '
+                '<a class="button" style="background-color:red;"'
+                'href="{}">'
                 "رد کردن"
                 "</a>",
                 reject_url,
@@ -353,20 +384,24 @@ class CommentAdmin(
         if obj.status == CommentStatus.REJECTED:
 
             return format_html(
-                '<a class="button" href="{}">'
+                '<span style="background-color:red;font-weight:bold;'
+                'color: white; padding : 3px; border-radius: 3px;">'
+                'رد شده'
+                '</span> | '
+                '<a class="button" style="background-color:green;"'
+                'href="{}">'
                 "تایید کردن"
-                "</a> | "
-                '<span style="color:red;font-weight:bold;">'
-                "رد شده"
-                "</span>",
+                "</a> | ",
                 approve_url,
             )
 
         return format_html(
-            '<a class="button" href="{}">'
+            '<a class="button" style="background-color:green;"'
+            'href="{}">'
             "تایید"
-            "</a> "
-            '<a class="button" href="{}">'
+            "</a> | "
+            '<a class="button" style="background-color:red;"'
+            'href="{}">'
             "رد"
             "</a>",
             approve_url,

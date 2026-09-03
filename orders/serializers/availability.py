@@ -94,6 +94,8 @@ class AvailabilityRequestListSerializer(
     serializers.ModelSerializer,
 ):
 
+    url = serializers.SerializerMethodField()
+
     variant_title = serializers.CharField(
         source="variant.product.title",
         read_only=True,
@@ -112,10 +114,31 @@ class AvailabilityRequestListSerializer(
             "admin_note",
             "created_date",
             "updated_date",
+            "url",
         )
 
         read_only_fields = fields
 
+    # =====================================================
+    # URL
+    # =====================================================
+
+    def get_url(
+        self,
+        obj,
+    ):
+
+        request = self.context.get(
+            "request"
+        )
+
+        if not request:
+
+            return obj.get_absolute_url()
+
+        return request.build_absolute_uri(
+            obj.get_absolute_url()
+        )
 
 # =========================================================
 # Availability Request Detail

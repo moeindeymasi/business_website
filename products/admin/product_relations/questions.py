@@ -25,6 +25,7 @@ from common.mixins.admin import (
 from ...models.product_relations import (
     ProductQuestion,
     ProductQuestionReply,
+    ProductQuestionStatus,
 )
 
 
@@ -46,7 +47,7 @@ class ProductQuestionAdmin(
         "id",
         "product",
         "user",
-        "status",
+        "status_badge",
         "replies_count",
         "like_count",
         "dislike_count",
@@ -74,7 +75,7 @@ class ProductQuestionAdmin(
         "product",
         "user",
         "content",
-        "status",
+        "status_badge",
         "replies_count",
         "like_count",
         "dislike_count",
@@ -105,7 +106,7 @@ class ProductQuestionAdmin(
                     "fields": (
                         "product",
                         "user",
-                        "status",
+                        "status_badge",
                         "replies_count",
                     )
                 },
@@ -149,6 +150,34 @@ class ProductQuestionAdmin(
             )
 
         return tuple(fields)
+
+    # =====================================================
+    # Displays
+    # =====================================================
+
+    @admin.display(
+        description="وضعیت",
+    )
+    def status_badge(
+        self,
+        obj,
+    ):
+
+        color_map = {
+            ProductQuestionStatus.OPEN: "orange",
+            ProductQuestionStatus.ANSWERED: "green",
+        }
+
+        color = color_map.get(
+            obj.status,
+            "black",
+        )
+
+        return format_html(
+            '<span style="color: {}; font-weight: bold;">{}</span>',
+            color,
+            obj.get_status_display(),
+        )
 
     # =====================================================
     # Replies Count

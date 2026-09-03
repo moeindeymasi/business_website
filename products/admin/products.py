@@ -14,8 +14,21 @@ from django.shortcuts import (
     redirect,
 )
 
+from django.http import (
+    HttpResponseRedirect,
+)
+
+from django.shortcuts import (
+    get_object_or_404,
+)
+
 from django.urls import (
     reverse,
+    path,
+)
+
+from common.utils.logger import (
+    log_admin,
 )
 
 from django.utils.html import (
@@ -67,7 +80,7 @@ class ProductAdmin(
         "id",
         "title",
         "image_preview",
-        "is_active",
+        "display_is_active",
         "review_count",
         "question_count",
         "jalali_created_date",
@@ -101,6 +114,7 @@ class ProductAdmin(
         "questions_list_button",
         "review_count",
         "question_count",
+        "activate_deactivate_product_button",
     )
 
     filter_horizontal = (
@@ -129,7 +143,16 @@ class ProductAdmin(
 
         if obj:
 
-            return (
+            links = ()
+
+            if request.user.has_perm(
+                "products.change_product"
+            ):
+                links += (
+                    "activate_deactivate_product_button",
+                )
+
+            fields = [
                 (
                     "دسته بندی",
                     {
@@ -151,7 +174,7 @@ class ProductAdmin(
                     {
                         "fields": (
                             "slug",
-                            "is_active",
+                            "display_is_active",
                             "large_image_preview",
                         )
                     },
@@ -186,7 +209,19 @@ class ProductAdmin(
                         )
                     },
                 ),
-            )
+            ]
+
+            if links:
+                fields.append(
+                    (
+                        "لینک ها",
+                        {
+                            "fields": links
+                        },
+                    ),
+                )
+
+            return tuple(fields)
 
         return (
             (
@@ -209,7 +244,7 @@ class ProductAdmin(
                 "اطلاعات",
                 {
                     "fields": (
-                        "is_active",
+                        "display_is_active",
                     )
                 },
             ),
@@ -223,6 +258,28 @@ class ProductAdmin(
                     )
                 },
             ),
+        )
+
+    # =====================================================
+    # Displays
+    # =====================================================
+
+    @admin.display(
+        description="وضعیت",
+    )
+    def display_is_active(
+        self,
+        obj,
+    ):
+
+        if obj.is_active:
+
+            return format_html(
+                '<span style="color: green; font-weight: bold;">فعال</span>'
+            )
+
+        return format_html(
+            '<span style="color: red; font-weight: bold;">غیر فعال</span>'
         )
 
     # =====================================================
@@ -310,8 +367,172 @@ class ProductAdmin(
         return obj.questions.count()
 
     # =====================================================
+    # Activate Product
+    # =====================================================
+
+    def activate_product(
+        self,
+        request,
+        pk,
+    ):
+
+        product = get_object_or_404(
+            Product,
+            pk=pk,
+        )
+
+        old = product.is_active
+
+        product.activate()
+
+        log_admin(
+            event="PRODUCT_ACTIVATED",
+            request=request,
+            user=request.user,
+            object_id=product.pk,
+            object_repr=str(product),
+            changes={
+                "is_active": {
+                    "old": old,
+                    "new": product.is_active,
+                }
+            },
+        )
+
+        messages.success(
+            request,
+            "محصول با موفقیت فعال شد.",
+        )
+
+        return HttpResponseRedirect(
+            reverse(
+                "admin:products_product_change",
+                args=[product.pk],
+            )
+        )
+
+    # =====================================================
+    # Deactivate Product
+    # =====================================================
+
+    def deactivate_product(
+        self,
+        request,
+        pk,
+    ):
+
+        product = get_object_or_404(
+            Product,
+            pk=pk,
+        )
+
+        old = product.is_active
+
+        product.deactivate()
+
+        log_admin(
+            event="PRODUCT_DEACTIVATED",
+            request=request,
+            user=request.user,
+            object_id=product.pk,
+            object_repr=str(product),
+            changes={
+                "is_active": {
+                    "old": old,
+                    "new": product.is_active,
+                }
+            },
+        )
+
+        messages.success(
+            request,
+            "محصول با موفقیت غیرفعال شد.",
+        )
+
+        return HttpResponseRedirect(
+            reverse(
+                "admin:products_product_change",
+                args=[product.pk],
+            )
+        )
+
+    # =====================================================
+    # Custom URLs
+    # =====================================================
+
+    def get_urls(self):
+
+        urls = super().get_urls()
+
+        custom_urls = [
+            path(
+                "<int:pk>/activate/",
+                self.admin_site.admin_view(
+                    self.activate_product
+                ),
+                name="products_product_activate",
+            ),
+            path(
+                "<int:pk>/deactivate/",
+                self.admin_site.admin_view(
+                    self.deactivate_product
+                ),
+                name="products_product_deactivate",
+            ),
+        ]
+
+        return custom_urls + urls
+
+    # =====================================================
     # Buttons
     # =====================================================
+
+    @admin.display(
+        description="مدیریت محصول",
+    )
+    def activate_deactivate_product_button(
+        self,
+        obj,
+    ):
+
+        if obj is None:
+            return "-"
+
+        if obj.is_active:
+
+            url = reverse(
+                "admin:products_product_deactivate",
+                args=[obj.pk],
+            )
+
+            return format_html(
+                '<span style="background-color:green;font-weight:bold;'
+                'color: white; padding : 3px; border-radius: 3px;">'
+                'فعال'
+                '</span> | '
+                '<a class="button" style="background-color:red;"'
+                'href="{}">'
+                "غیر فعال کردن محصول"
+                "</a>",
+                url,
+            )
+
+        url = reverse(
+            "admin:products_product_activate",
+            args=[obj.pk],
+        )
+
+        return format_html(
+            '<span style="background-color:red;font-weight:bold;'
+            'color: white; padding : 3px; border-radius: 3px;">'
+            'غیر فعال'
+            '</span> | '
+            '<a class="button" style="background-color:green;"'
+            'href="{}">'
+            "فعال کردن محصول"
+            "</a>",
+            url,
+        )
 
     @admin.display(
         description="نظرات محصول",

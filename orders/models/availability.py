@@ -6,6 +6,9 @@ from django.contrib.auth import (
 from django.db import (
     models,
 )
+from django.urls import (
+    reverse,
+)
 
 from common.models import (
     TimeStampedModel,
@@ -88,6 +91,19 @@ class AvailabilityRequest(
         ordering = [
             "-created_date",
         ]
+
+    # =====================================================
+    # URL
+    # =====================================================
+
+    def get_absolute_url(self):
+
+        return reverse(
+            "availabilityrequest-detail",
+            kwargs={
+                "slug": self.slug,
+            },
+        )
 
     # =====================================================
     # String

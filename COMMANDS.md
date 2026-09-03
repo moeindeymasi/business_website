@@ -238,11 +238,7 @@ celery -A core worker --pool=solo -l debug
 
 ## Run Celery beat
 
-celery -A core beat -l info
-
-## Run worker + beat together
-
-celery -A core worker --beat --pool=solo -l info
+celery -A core beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
 
 ## Check active workers
 

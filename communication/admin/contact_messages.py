@@ -18,6 +18,10 @@ from ..models.contact_messages import (
     ContactMessage,
 )
 
+from django.utils.html import (
+    format_html,
+)
+
 
 # =========================================================
 # Contact Message
@@ -35,7 +39,7 @@ class ContactMessageAdmin(
         "id",
         "user",
         "subject",
-        "is_read",
+        "display_is_read",
         "jalali_created_date",
     )
 
@@ -63,7 +67,7 @@ class ContactMessageAdmin(
             {
                 "fields": (
                     "user",
-                    "is_read",
+                    "display_is_read",
                 )
             },
         ),
@@ -85,6 +89,28 @@ class ContactMessageAdmin(
             },
         ),
     )
+
+    # =====================================================
+    # Displays
+    # =====================================================
+
+    @admin.display(
+        description="وضعیت",
+    )
+    def display_is_read(
+        self,
+        obj,
+    ):
+
+        if obj.is_read:
+
+            return format_html(
+                '<span style="color: green; font-weight: bold;">خوانده شده</span>'
+            )
+
+        return format_html(
+            '<span style="color: orange; font-weight: bold;">خوانده نشده</span>'
+        )
 
     # =====================================================
     # Actions

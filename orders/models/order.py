@@ -6,6 +6,9 @@ from django.contrib.auth import (
 from django.db import (
     models,
 )
+from django.urls import (
+    reverse,
+)
 
 
 from common.models import (
@@ -190,6 +193,19 @@ class Order(
         super().save(
             *args,
             **kwargs,
+        )
+
+    # =====================================================
+    # URL
+    # =====================================================
+
+    def get_absolute_url(self):
+
+        return reverse(
+            "order-detail",
+            kwargs={
+                "slug": self.slug,
+            },
         )
 
     # =====================================================

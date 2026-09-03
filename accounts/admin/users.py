@@ -80,7 +80,7 @@ class CustomUserAdmin(
         "username",
         "phonenumber",
         "email",
-        "is_active",
+        "display_is_active",
         "is_staff",
         "jalali_created_date",
     )
@@ -157,7 +157,7 @@ class CustomUserAdmin(
                     "اجازه ها",
                     {
                         "fields": (
-                            "is_active",
+                            "display_is_active",
                             "is_staff",
                             "is_superuser",
                         )
@@ -213,7 +213,7 @@ class CustomUserAdmin(
                 "اجازه ها",
                 {
                     "fields": (
-                        "is_active",
+                        "display_is_active",
                         "is_staff",
                         "is_superuser",
                     )
@@ -249,7 +249,7 @@ class CustomUserAdmin(
                 "go_to_cart_button",
                 "activate_deactivate_user_button",
                 "create_discount_code_button",
-                "is_active",
+                "display_is_active",
             )
 
         return (
@@ -260,7 +260,29 @@ class CustomUserAdmin(
             "go_to_cart_button",
             "activate_deactivate_user_button",
             "create_discount_code_button",
-            "is_active",
+            "display_is_active",
+        )
+
+    # =====================================================
+    # Displays
+    # =====================================================
+
+    @admin.display(
+        description="وضعیت",
+    )
+    def display_is_active(
+        self,
+        obj,
+    ):
+
+        if obj.is_active:
+
+            return format_html(
+                '<span style="color: green; font-weight: bold;">فعال</span>'
+            )
+
+        return format_html(
+            '<span style="color: red; font-weight: bold;">غیر فعال</span>'
         )
 
     # =====================================================
@@ -556,8 +578,13 @@ class CustomUserAdmin(
             )
 
             return format_html(
-                '<a class="button" href="{}">'
-                "غیرفعال کردن کاربر"
+                '<span style="background-color:green;font-weight:bold;'
+                'color: white; padding : 3px; border-radius: 3px;">'
+                'فعال'
+                '</span> | '
+                '<a class="button" style="background-color:red;"'
+                'href="{}">'
+                "غیر فعال کردن کاربر"
                 "</a>",
                 url,
             )
@@ -568,7 +595,12 @@ class CustomUserAdmin(
         )
 
         return format_html(
-            '<a class="button" href="{}">'
+            '<span style="background-color:red;font-weight:bold;'
+            'color: white; padding : 3px; border-radius: 3px;">'
+            'غیر فعال'
+            '</span> | '
+            '<a class="button" style="background-color:green;"'
+            'href="{}">'
             "فعال کردن کاربر"
             "</a>",
             url,

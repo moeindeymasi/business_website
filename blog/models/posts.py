@@ -169,6 +169,34 @@ class Post(
         )
 
     # =====================================================
+    # Is_active Methods
+    # =====================================================
+
+    def activate(self):
+
+        if not self.is_active:
+
+            self.is_active = True
+
+            self.save(
+                update_fields=[
+                    "is_active"
+                ]
+            )
+
+    def deactivate(self):
+
+        if self.is_active:
+
+            self.is_active = False
+
+            self.save(
+                update_fields=[
+                    "is_active"
+                ]
+            )
+
+    # =====================================================
     # URL
     # =====================================================
 

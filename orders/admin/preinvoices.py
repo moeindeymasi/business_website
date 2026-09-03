@@ -43,7 +43,7 @@ class PreInvoiceAdmin(
         "id",
         "user",
         "status_badge",
-        "total",
+        "display_total",
         "jalali_created_date",
     )
 
@@ -171,7 +171,7 @@ class PreInvoiceAdmin(
     # =====================================================
 
     @admin.display(
-        description="قیمت اصلی کل (بدون تخفیف)",
+        description="قیمت اصلی کل (بدون تخفیف) (تومان)",
     )
     def display_original_total(
         self,
@@ -180,7 +180,7 @@ class PreInvoiceAdmin(
         return f"{obj.original_total:,}"
 
     @admin.display(
-        description="مبلغ آیتم‌ها (با تخفیف محصولات)",
+        description="مبلغ آیتم‌ها (با تخفیف محصولات) (تومان)",
     )
     def display_subtotal(
         self,
@@ -189,7 +189,7 @@ class PreInvoiceAdmin(
         return f"{obj.subtotal:,}"
 
     @admin.display(
-        description="مبلغ نهایی قابل پرداخت",
+        description="مبلغ نهایی قابل پرداخت (تومان)",
     )
     def display_total(
         self,
@@ -198,7 +198,7 @@ class PreInvoiceAdmin(
         return f"{obj.total:,}"
 
     @admin.display(
-        description="مبلغ تخفیف محصولات",
+        description="مبلغ تخفیف محصولات (تومان)",
     )
     def display_items_discount_amount(
         self,
@@ -207,7 +207,7 @@ class PreInvoiceAdmin(
         return f"{obj.items_discount_amount:,}"
 
     @admin.display(
-        description="مبلغ تخفیف شخصی",
+        description="مبلغ تخفیف شخصی (تومان)",
     )
     def display_personal_discount_amount(
         self,
@@ -216,7 +216,7 @@ class PreInvoiceAdmin(
         return f"{obj.personal_discount_amount:,}"
 
     @admin.display(
-        description="مبلغ کل تخفیف",
+        description="مبلغ کل تخفیف (تومان)",
     )
     def display_discount_amount(
         self,

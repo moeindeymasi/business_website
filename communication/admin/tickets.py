@@ -62,7 +62,7 @@ class TicketAdmin(
         "id",
         "user",
         "subject",
-        "status",
+        "status_badge",
         "jalali_created_date",
     )
 
@@ -121,7 +121,7 @@ class TicketAdmin(
                 {
                     "fields": (
                         "user",
-                        "status",
+                        "status_badge",
                     )
                 },
             ),
@@ -156,6 +156,37 @@ class TicketAdmin(
             )
 
         return tuple(fields)
+
+    # =====================================================
+    # Displays
+    # =====================================================
+
+    @admin.display(
+        description="وضعیت",
+    )
+    def status_badge(
+        self,
+        obj,
+    ):
+
+        color_map = {
+            TicketStatus.OPEN: "orange",
+            TicketStatus.REOPENED: "orange",
+            TicketStatus.WAITING_ADMIN: "darkcyan",
+            TicketStatus.CLOSED: "red",
+            TicketStatus.ANSWERED: "green",
+        }
+
+        color = color_map.get(
+            obj.status,
+            "black",
+        )
+
+        return format_html(
+            '<span style="color: {}; font-weight: bold;">{}</span>',
+            color,
+            obj.get_status_display(),
+        )
 
     # =====================================================
     # Actions
@@ -387,7 +418,12 @@ class TicketAdmin(
             )
 
             return format_html(
-                '<a class="button" href="{}">'
+                '<span style="background-color:red;font-weight:bold;'
+                'color: white; padding : 3px; border-radius: 3px;">'
+                'بسته'
+                '</span> | '
+                '<a class="button" style="background-color:green;"'
+                'href="{}">'
                 "باز کردن تیکت"
                 "</a>",
                 url,
@@ -401,8 +437,13 @@ class TicketAdmin(
         )
 
         return format_html(
-            '<a class="button" href="{}">'
-            "بستن تیکت"
+            '<span style="background-color:green;font-weight:bold;'
+            'color: white; padding : 3px; border-radius: 3px;">'
+            'باز'
+            '</span> | '
+            '<a class="button" style="background-color:red;"'
+            'href="{}">'
+            "یستن تیکت"
             "</a>",
             url,
         )

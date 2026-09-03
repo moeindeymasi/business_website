@@ -1,11 +1,22 @@
-from django import forms
+from django import (
+    forms,
+)
 
-from .models import AutomaticDiscount
+from .models import (
+    AutomaticDiscount,
+    PersonalDiscountCode,
+    PurchaseAmountDiscountSettings,
+    ReferralDiscountSettings,
+)
 
+from common.admin.forms import (
+    ThousandsSeparatorNumberInputForm,
+)
 
 # =========================================================
 # Automatic Discount Apply Form
 # =========================================================
+
 
 class AutomaticDiscountApplyForm(
     forms.ModelForm,
@@ -46,12 +57,14 @@ class AutomaticDiscountApplyForm(
                 },
             ),
 
-            "max_discount_amount": forms.NumberInput(
-                attrs={
-                    "step": "1",
-                    "min": "0",
-                },
-            ),
+            # "max_discount_amount": forms.NumberInput(
+            #     attrs={
+            #         "step": "1",
+            #         "min": "0",
+            #     },
+            # ),
+
+            "max_discount_amount": ThousandsSeparatorNumberInputForm(),
         }
 
     # =====================================================
@@ -108,3 +121,111 @@ class AutomaticDiscountApplyForm(
             "در صورت تعیین، مبلغ تخفیف "
             "از این مقدار بیشتر نمی‌شود."
         )
+
+
+class AutomaticDiscountForm(
+    forms.ModelForm,
+):
+
+    class Meta:
+
+        model = AutomaticDiscount
+
+        fields = [
+            "discount_percent",
+            "max_discount_amount",
+        ]
+
+        widgets = {
+
+            "discount_percent": forms.NumberInput(
+                attrs={
+                    "step": "0.01",
+                    "min": "0",
+                    "max": "100",
+                },
+            ),
+
+            "max_discount_amount": ThousandsSeparatorNumberInputForm(),
+        }
+
+
+class PersonalDiscountForm(
+    forms.ModelForm,
+):
+
+    class Meta:
+
+        model = PersonalDiscountCode
+
+        fields = [
+            "discount_percent",
+            "max_discount_amount",
+        ]
+
+        widgets = {
+
+            "discount_percent": forms.NumberInput(
+                attrs={
+                    "step": "0.01",
+                    "min": "0",
+                    "max": "100",
+                },
+            ),
+
+            "max_discount_amount": ThousandsSeparatorNumberInputForm(),
+        }
+
+
+class PurchaseAmountDiscountSettingsForm(
+    forms.ModelForm,
+):
+
+    class Meta:
+
+        model = PurchaseAmountDiscountSettings
+
+        fields = [
+            "discount_percent",
+            "max_discount_amount",
+        ]
+
+        widgets = {
+
+            "discount_percent": forms.NumberInput(
+                attrs={
+                    "step": "0.01",
+                    "min": "0",
+                    "max": "100",
+                },
+            ),
+
+            "max_discount_amount": ThousandsSeparatorNumberInputForm(),
+        }
+
+
+class ReferralDiscountSettingsForm(
+    forms.ModelForm,
+):
+
+    class Meta:
+
+        model = ReferralDiscountSettings
+
+        fields = [
+            "discount_percent",
+            "max_discount_amount",
+        ]
+
+        widgets = {
+
+            "discount_percent": forms.NumberInput(
+                attrs={
+                    "step": "0.01",
+                    "min": "0",
+                    "max": "100",
+                },
+            ),
+
+            "max_discount_amount": ThousandsSeparatorNumberInputForm(),
+        }

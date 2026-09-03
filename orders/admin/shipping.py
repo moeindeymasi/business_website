@@ -14,6 +14,10 @@ from ..models import (
     ShippingMethod,
 )
 
+from django.utils.html import (
+    format_html,
+)
+
 
 # =========================================================
 # ShippingMethod Admin
@@ -31,7 +35,7 @@ class ShippingMethodAdmin(
         "id",
         "title",
         "code",
-        "is_active",
+        "display_is_active",
         "jalali_created_date",
     )
 
@@ -95,6 +99,28 @@ class ShippingMethodAdmin(
                     )
                 },
             ),
+        )
+
+    # =====================================================
+    # Displays
+    # =====================================================
+
+    @admin.display(
+        description="وضعیت",
+    )
+    def display_is_active(
+        self,
+        obj,
+    ):
+
+        if obj.is_active:
+
+            return format_html(
+                '<span style="color: green; font-weight: bold;">فعال</span>'
+            )
+
+        return format_html(
+            '<span style="color: red; font-weight: bold;">غیر فعال</span>'
         )
 
     # =====================================================

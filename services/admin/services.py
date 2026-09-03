@@ -2,6 +2,27 @@ from django.contrib import (
     admin,
 )
 
+from django.contrib import (
+    messages,
+)
+
+from django.http import (
+    HttpResponseRedirect,
+)
+
+from django.shortcuts import (
+    get_object_or_404,
+)
+
+from django.urls import (
+    reverse,
+    path,
+)
+
+from common.utils.logger import (
+    log_admin,
+)
+
 from django.utils.html import (
     format_html,
 )
@@ -41,7 +62,7 @@ class ServiceAdmin(
         "id",
         "title",
         "image_preview",
-        "is_active",
+        "display_is_active",
         "jalali_created_date",
     )
 
@@ -70,10 +91,12 @@ class ServiceAdmin(
 
     readonly_fields = (
         "slug",
+        "display_is_active",
         "jalali_created_date",
         "jalali_updated_date",
         "image_preview",
         "large_image_preview",
+        "activate_deactivate_service_button",
     )
 
     # =====================================================
@@ -88,7 +111,16 @@ class ServiceAdmin(
 
         if obj:
 
-            return (
+            links = ()
+
+            if request.user.has_perm(
+                "services.change_service"
+            ):
+                links += (
+                    "activate_deactivate_service_button",
+                )
+
+            fields = [
                 (
                     "دسته بندی",
                     {
@@ -102,7 +134,7 @@ class ServiceAdmin(
                     {
                         "fields": (
                             "slug",
-                            "is_active",
+                            "display_is_active",
                             "large_image_preview",
                         )
                     },
@@ -126,7 +158,19 @@ class ServiceAdmin(
                         )
                     },
                 ),
-            )
+            ]
+
+            if links:
+                fields.append(
+                    (
+                        "لینک ها",
+                        {
+                            "fields": links
+                        },
+                    ),
+                )
+
+            return tuple(fields)
 
         return (
             (
@@ -141,7 +185,7 @@ class ServiceAdmin(
                 "اطلاعات",
                 {
                     "fields": (
-                        "is_active",
+                        "display_is_active",
                     )
                 },
             ),
@@ -155,6 +199,196 @@ class ServiceAdmin(
                     )
                 },
             ),
+        )
+
+    # =====================================================
+    # Displays
+    # =====================================================
+
+    @admin.display(
+        description="وضعیت",
+    )
+    def display_is_active(
+        self,
+        obj,
+    ):
+
+        if obj.is_active:
+
+            return format_html(
+                '<span style="color: green; font-weight: bold;">فعال</span>'
+            )
+
+        return format_html(
+            '<span style="color: red; font-weight: bold;">غیر فعال</span>'
+        )
+
+    # =====================================================
+    # Activate Service
+    # =====================================================
+
+    def activate_service(
+        self,
+        request,
+        pk,
+    ):
+
+        service = get_object_or_404(
+            Service,
+            pk=pk,
+        )
+
+        old = service.is_active
+
+        service.activate()
+
+        log_admin(
+            event="SERVICE_ACTIVATED",
+            request=request,
+            user=request.user,
+            object_id=service.pk,
+            object_repr=str(service),
+            changes={
+                "is_active": {
+                    "old": old,
+                    "new": service.is_active,
+                }
+            },
+        )
+
+        messages.success(
+            request,
+            "سرویس با موفقیت فعال شد.",
+        )
+
+        return HttpResponseRedirect(
+            reverse(
+                "admin:services_service_change",
+                args=[service.pk],
+            )
+        )
+
+    # =====================================================
+    # Deactivate Service
+    # =====================================================
+
+    def deactivate_service(
+        self,
+        request,
+        pk,
+    ):
+
+        service = get_object_or_404(
+            Service,
+            pk=pk,
+        )
+
+        old = service.is_active
+
+        service.deactivate()
+
+        log_admin(
+            event="SERVICE_DEACTIVATED",
+            request=request,
+            user=request.user,
+            object_id=service.pk,
+            object_repr=str(service),
+            changes={
+                "is_active": {
+                    "old": old,
+                    "new": service.is_active,
+                }
+            },
+        )
+
+        messages.success(
+            request,
+            "سرویس با موفقیت غیرفعال شد.",
+        )
+
+        return HttpResponseRedirect(
+            reverse(
+                "admin:services_service_change",
+                args=[service.pk],
+            )
+        )
+
+    # =====================================================
+    # Custom URLs
+    # =====================================================
+
+    def get_urls(self):
+
+        urls = super().get_urls()
+
+        custom_urls = [
+            path(
+                "<int:pk>/activate/",
+                self.admin_site.admin_view(
+                    self.activate_service
+                ),
+                name="services_service_activate",
+            ),
+            path(
+                "<int:pk>/deactivate/",
+                self.admin_site.admin_view(
+                    self.deactivate_service
+                ),
+                name="services_service_deactivate",
+            ),
+        ]
+
+        return custom_urls + urls
+
+    # =====================================================
+    # Buttons
+    # =====================================================
+
+    @admin.display(
+        description="مدیریت سرویس",
+    )
+    def activate_deactivate_service_button(
+        self,
+        obj,
+    ):
+
+        if obj is None:
+            return "-"
+
+        if obj.is_active:
+
+            url = reverse(
+                "admin:services_service_deactivate",
+                args=[obj.pk],
+            )
+
+            return format_html(
+                '<span style="background-color:green;font-weight:bold;'
+                'color: white; padding : 3px; border-radius: 3px;">'
+                'فعال'
+                '</span> | '
+                '<a class="button" style="background-color:red;"'
+                'href="{}">'
+                "غیر فعال کردن سرویس"
+                "</a>",
+                url,
+            )
+
+        url = reverse(
+            "admin:services_service_activate",
+            args=[obj.pk],
+        )
+
+        return format_html(
+            '<span style="background-color:red;font-weight:bold;'
+            'color: white; padding : 3px; border-radius: 3px;">'
+            'غیر فعال'
+            '</span> | '
+            '<a class="button" style="background-color:green;"'
+            'href="{}">'
+            "فعال کردن سرویس"
+            "</a>",
+            url,
         )
 
     # =====================================================

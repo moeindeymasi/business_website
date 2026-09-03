@@ -45,8 +45,9 @@ class ReservationAdmin(
         "variant",
         "quantity",
         "status_badge",
-        "display_expires_date",
         "jalali_created_date",
+        "display_expires_date",
+        "display_finalized_date",
     )
 
     list_filter = (
@@ -73,7 +74,7 @@ class ReservationAdmin(
         "quantity",
         "status_badge",
         "display_expires_date",
-        "finalized_date",
+        "display_finalized_date",
         "jalali_created_date",
         "jalali_updated_date",
     )
@@ -107,7 +108,7 @@ class ReservationAdmin(
                 {
                     "fields": (
                         "display_expires_date",
-                        "finalized_date",
+                        "display_finalized_date",
                         "jalali_created_date",
                         "jalali_updated_date",
                     )
@@ -158,6 +159,22 @@ class ReservationAdmin(
 
         return to_jalali(
             obj.expires_date,
+            "%Y/%m/%d - %H:%M:%S",
+        )
+
+    @admin.display(
+        description="زمان نهایی شدن",
+    )
+    def display_finalized_date(
+        self,
+        obj,
+    ):
+
+        if not obj or not obj.finalized_date:
+            return "-"
+
+        return to_jalali(
+            obj.finalized_date,
             "%Y/%m/%d - %H:%M:%S",
         )
 

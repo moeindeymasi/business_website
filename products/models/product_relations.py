@@ -183,7 +183,6 @@ class ProductVariant(
         verbose_name="قیمت نهایی (تومان)",
         max_digits=15,
         decimal_places=0,
-        blank=True,
     )
 
     max_discount_amount = models.DecimalField(
@@ -228,9 +227,8 @@ class ProductVariant(
         **kwargs,
     ):
 
-        AutomaticDiscountService.sync_variant(
+        self.final_price = AutomaticDiscountService.calculate_variant_final_price(
             self,
-            logger=log_products,
         )
 
         return super().save(

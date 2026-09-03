@@ -25,9 +25,9 @@ class PreInvoiceItemInline(
         "display_product_variant_option_values",
         "display_product_variant_sku",
         "quantity",
-        "unit_price",
-        "discount_amount",
-        "total_price",
+        "display_unit_price",
+        "display_discount_amount",
+        "display_total_price",
     )
 
     readonly_fields = (
@@ -35,10 +35,50 @@ class PreInvoiceItemInline(
         "display_product_variant_option_values",
         "display_product_variant_sku",
         "quantity",
-        "unit_price",
-        "discount_amount",
-        "total_price",
+        "display_unit_price",
+        "display_discount_amount",
+        "display_total_price",
     )
+
+    # =====================================================
+    # Price Displays
+    # =====================================================
+
+    @admin.display(
+        description="قیمت واحد (تومان)",
+    )
+    def display_unit_price(
+        self,
+        obj,
+    ):
+        if obj.unit_price is None:
+            return "-"
+
+        return f"{obj.unit_price:,}"
+
+    @admin.display(
+        description="مبلغ تخفیف (تومان)",
+    )
+    def display_discount_amount(
+        self,
+        obj,
+    ):
+        if obj.discount_amount is None:
+            return "-"
+
+        return f"{obj.discount_amount:,}"
+
+    @admin.display(
+        description="قیمت کل (تومان)",
+    )
+    def display_total_price(
+        self,
+        obj,
+    ):
+        if obj.total_price is None:
+            return "-"
+
+        return f"{obj.total_price:,}"
 
     # =====================================================
     # Display Snapshot Fields
@@ -147,9 +187,9 @@ class OrderItemInline(
         "display_product_variant_option_values",
         "display_product_variant_sku",
         "quantity",
-        "unit_price",
-        "discount_amount",
-        "total_price",
+        "display_unit_price",
+        "display_discount_amount",
+        "display_total_price",
     )
 
     readonly_fields = (
@@ -157,10 +197,50 @@ class OrderItemInline(
         "display_product_variant_option_values",
         "display_product_variant_sku",
         "quantity",
-        "unit_price",
-        "discount_amount",
-        "total_price",
+        "display_unit_price",
+        "display_discount_amount",
+        "display_total_price",
     )
+
+    # =====================================================
+    # Price Displays
+    # =====================================================
+
+    @admin.display(
+        description="قیمت واحد (تومان)",
+    )
+    def display_unit_price(
+        self,
+        obj,
+    ):
+        if obj.unit_price is None:
+            return "-"
+
+        return f"{obj.unit_price:,}"
+
+    @admin.display(
+        description="مبلغ تخفیف (تومان)",
+    )
+    def display_discount_amount(
+        self,
+        obj,
+    ):
+        if obj.discount_amount is None:
+            return "-"
+
+        return f"{obj.discount_amount:,}"
+
+    @admin.display(
+        description="قیمت کل (تومان)",
+    )
+    def display_total_price(
+        self,
+        obj,
+    ):
+        if obj.total_price is None:
+            return "-"
+
+        return f"{obj.total_price:,}"
 
     # =====================================================
     # Display Snapshot Fields

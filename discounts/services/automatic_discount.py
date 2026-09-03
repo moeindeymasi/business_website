@@ -398,3 +398,56 @@ class AutomaticDiscountService:
             logger=logger,
             log_context=log_context,
         )
+
+    # =====================================================
+    #  Calculate Final Price
+    # =====================================================
+
+    @classmethod
+    def calculate_variant_final_price(
+        cls,
+        variant,
+        now=None,
+    ):
+
+        if now is None:
+
+            now = timezone.now()
+
+        product = (
+            variant.product
+        )
+
+        discount = (
+            product.automatic_discount
+        )
+
+        if not discount:
+
+            new_final_price = (
+                variant.price
+            )
+
+        elif not cls.is_discount_active(
+            discount,
+            now=now,
+        ):
+
+            new_final_price = (
+                variant.price
+            )
+
+        new_final_price = cls.calculate_discount(
+            price=variant.price,
+            discount_percent=(
+                discount.discount_percent
+            ),
+            discount_max_amount=(
+                discount.max_discount_amount
+            ),
+            variant_max_amount=(
+                variant.max_discount_amount
+            ),
+        )
+
+        return new_final_price

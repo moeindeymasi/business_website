@@ -10,16 +10,17 @@ from common.mixins.admin import (
     JalaliDateAdminMixin,
 )
 
-from common.utils.logger import (
-    log_admin,
-)
-
 from discounts.models.discount_settings import (
     PurchaseAmountDiscountSettings,
 )
 
 from discounts.models import (
     ReferralDiscountSettings,
+)
+
+from ..forms import (
+    PurchaseAmountDiscountSettingsForm,
+    ReferralDiscountSettingsForm,
 )
 
 
@@ -42,9 +43,9 @@ class PurchaseAmountDiscountSettingsAdmin(
     list_display = (
         "id",
         "title",
-        "discount_percent_display",
-        "max_discount_amount",
-        "min_purchase_amount",
+        "display_discount_percent",
+        "display_max_discount_amount",
+        "display_min_purchase_amount",
     )
 
     search_fields = (
@@ -54,6 +55,8 @@ class PurchaseAmountDiscountSettingsAdmin(
     ordering = (
         "-created_date",
     )
+
+    form = PurchaseAmountDiscountSettingsForm
 
     # =====================================================
     # Fields
@@ -73,9 +76,9 @@ class PurchaseAmountDiscountSettingsAdmin(
                     {
                         "fields": (
                             "title",
-                            "discount_percent",
-                            "max_discount_amount",
-                            "min_purchase_amount",
+                            "display_discount_percent",
+                            "display_max_discount_amount",
+                            "display_min_purchase_amount",
                             "validity_days",
                         ),
                     },
@@ -107,14 +110,14 @@ class PurchaseAmountDiscountSettingsAdmin(
         )
 
     # =====================================================
-    # Discount Percent Display
+    # Displays
     # =====================================================
 
     @admin.display(
         description="درصد تخفیف",
         ordering="discount_percent",
     )
-    def discount_percent_display(
+    def display_discount_percent(
         self,
         obj,
     ):
@@ -122,6 +125,30 @@ class PurchaseAmountDiscountSettingsAdmin(
         return (
             f"{obj.discount_percent}%"
         )
+
+    @admin.display(
+        description="حداکثر مبلغ تخفیف (تومان)",
+    )
+    def display_max_discount_amount(
+        self,
+        obj,
+    ):
+        if obj.max_discount_amount is None:
+            return "-"
+
+        return f"{obj.max_discount_amount:,}"
+
+    @admin.display(
+        description="حداقل مبلغ خرید (تومان)",
+    )
+    def display_min_purchase_amount(
+        self,
+        obj,
+    ):
+        if obj.min_purchase_amount is None:
+            return "-"
+
+        return f"{obj.min_purchase_amount:,}"
 
     # =====================================================
     # Permissions
@@ -224,8 +251,8 @@ class ReferralDiscountSettingsAdmin(
 
     list_display = (
         "id",
-        "discount_percent_display",
-        "max_discount_amount",
+        "display_discount_percent",
+        "display_max_discount_amount",
         "validity_days",
     )
 
@@ -233,6 +260,8 @@ class ReferralDiscountSettingsAdmin(
         "jalali_created_date",
         "jalali_updated_date",
     )
+
+    form = ReferralDiscountSettingsForm
 
     # =====================================================
     # Fields
@@ -251,8 +280,8 @@ class ReferralDiscountSettingsAdmin(
                     "اطلاعات",
                     {
                         "fields": (
-                            "discount_percent",
-                            "max_discount_amount",
+                            "display_discount_percent",
+                            "display_max_discount_amount",
                             "validity_days",
                         ),
                     },
@@ -282,14 +311,14 @@ class ReferralDiscountSettingsAdmin(
         )
 
     # =====================================================
-    # Discount Percent Display
+    # Displays
     # =====================================================
 
     @admin.display(
         description="درصد تخفیف",
         ordering="discount_percent",
     )
-    def discount_percent_display(
+    def display_discount_percent(
         self,
         obj,
     ):
@@ -297,6 +326,18 @@ class ReferralDiscountSettingsAdmin(
         return (
             f"{obj.discount_percent}%"
         )
+
+    @admin.display(
+        description="حداکثر مبلغ تخفیف (تومان)",
+    )
+    def display_max_discount_amount(
+        self,
+        obj,
+    ):
+        if obj.max_discount_amount is None:
+            return "-"
+
+        return f"{obj.max_discount_amount:,}"
 
     # =====================================================
     # Permissions

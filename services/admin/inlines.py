@@ -35,7 +35,7 @@ class ServiceImageInline(
         "image_preview",
         "image",
         "alt",
-        "is_primary",
+        "display_is_primary",
         "jalali_created_date",
         "jalali_updated_date",
     )
@@ -43,9 +43,32 @@ class ServiceImageInline(
     readonly_fields = (
         "service",
         "image_preview",
+        "display_is_primary",
         "jalali_created_date",
         "jalali_updated_date",
     )
+
+    # =====================================================
+    # Is_primary Display
+    # =====================================================
+
+    @admin.display(
+        description="وضعیت",
+    )
+    def display_is_primary(
+        self,
+        obj,
+    ):
+
+        if obj.is_primary:
+
+            return format_html(
+                '<span style="color: green; font-weight: bold;">عکس اصلی</span>'
+            )
+
+        return format_html(
+            '<span style="color: red; font-weight: orange;">عکس معمولی</span>'
+        )
 
     # =====================================================
     # Image Preview

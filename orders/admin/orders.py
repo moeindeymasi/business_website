@@ -61,7 +61,7 @@ class OrderAdmin(
         "id",
         "user",
         "status_badge",
-        "total",
+        "display_total",
         "jalali_created_date",
     )
 
@@ -209,7 +209,7 @@ class OrderAdmin(
     # =====================================================
 
     @admin.display(
-        description="قیمت اصلی کل (بدون تخفیف)",
+        description="قیمت اصلی کل (بدون تخفیف) (تومان)",
     )
     def display_original_total(
         self,
@@ -218,7 +218,7 @@ class OrderAdmin(
         return f"{obj.original_total:,}"
 
     @admin.display(
-        description="مبلغ آیتم‌ها (با تخفیف محصولات)",
+        description="مبلغ آیتم‌ها (با تخفیف محصولات) (تومان)",
     )
     def display_subtotal(
         self,
@@ -227,7 +227,7 @@ class OrderAdmin(
         return f"{obj.subtotal:,}"
 
     @admin.display(
-        description="مبلغ نهایی قابل پرداخت",
+        description="مبلغ نهایی قابل پرداخت (تومان)",
     )
     def display_total(
         self,
@@ -236,7 +236,7 @@ class OrderAdmin(
         return f"{obj.total:,}"
 
     @admin.display(
-        description="مبلغ تخفیف محصولات",
+        description="مبلغ تخفیف محصولات (تومان)",
     )
     def display_items_discount_amount(
         self,
@@ -245,7 +245,7 @@ class OrderAdmin(
         return f"{obj.items_discount_amount:,}"
 
     @admin.display(
-        description="مبلغ تخفیف شخصی",
+        description="مبلغ تخفیف شخصی (تومان)",
     )
     def display_personal_discount_amount(
         self,
@@ -254,7 +254,7 @@ class OrderAdmin(
         return f"{obj.personal_discount_amount:,}"
 
     @admin.display(
-        description="مبلغ کل تخفیف",
+        description="مبلغ کل تخفیف (تومان)",
     )
     def display_discount_amount(
         self,
@@ -529,6 +529,16 @@ class OrderAdmin(
             OrderStatus.CONFIRMED: ("بازگشت به تایید شده", "#6c757d"),
         }
 
+        current_status_bg_color = {
+            OrderStatus.PENDING: "orange",
+            OrderStatus.CONFIRMED: "blue",
+            OrderStatus.PROCESSING: "purple",
+            OrderStatus.READY_TO_SHIP: "darkcyan",
+            OrderStatus.SHIPPED: "teal",
+            OrderStatus.DELIVERED: "green",
+            OrderStatus.CANCELLED: "red",
+        }
+
         for target in possible_targets:
 
             if target in labels:
@@ -537,7 +547,13 @@ class OrderAdmin(
 
                 url = f"{obj.id}/transition/{target}/"
 
+                current_status_label = obj.get_status_display()
+
                 buttons.append(
+                    f'<span style="background-color:{current_status_bg_color};font-weight:bold;'
+                    'color: white; padding : 3px; border-radius: 3px;">'
+                    f'{current_status_label}'
+                    '</span> | '
                     f'<a class="button" style="background-color: {bg_color}; '
                     f'color: white; margin-right: 3px;" href="{url}">{label}</a>'
                 )

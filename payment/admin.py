@@ -48,6 +48,7 @@ class PaymentAttemptAdmin(
         "tracking_code",
         "display_callback_status",
         "jalali_created_date",
+        "display_expires_date",
     )
 
     list_filter = (

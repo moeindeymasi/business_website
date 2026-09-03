@@ -10,6 +10,10 @@ from django.urls import (
     reverse,
 )
 
+from django.utils.html import (
+    format_html,
+)
+
 from common.admin.audit import (
     AuditAdmin,
 )
@@ -22,6 +26,13 @@ from discounts.models.personal import (
     PersonalDiscountCode,
 )
 
+from ..forms import (
+    PersonalDiscountForm,
+)
+
+from common.utils.date import (
+    to_jalali,
+)
 
 # =========================================================
 # Personal Discount Code
@@ -44,11 +55,11 @@ class PersonalDiscountCodeAdmin(
         "id",
         "code",
         "user",
-        "discount_percent_display",
+        "display_discount_percent",
         "max_discount_amount",
-        "start",
-        "end",
-        "is_used",
+        "display_start",
+        "display_end",
+        "display_is_used",
     )
 
     list_filter = (
@@ -67,6 +78,8 @@ class PersonalDiscountCodeAdmin(
     ordering = (
         "-start",
     )
+
+    form = PersonalDiscountForm
 
     # =====================================================
     # Fields
@@ -87,9 +100,9 @@ class PersonalDiscountCodeAdmin(
                         "fields": (
                             "user",
                             "code",
-                            "discount_percent",
+                            "display_discount_percent",
                             "max_discount_amount",
-                            "is_used",
+                            "display_is_used",
                         ),
                     },
                 ),
@@ -97,8 +110,8 @@ class PersonalDiscountCodeAdmin(
                     "زمان‌بندی",
                     {
                         "fields": (
-                            "start",
-                            "end",
+                            "display_start",
+                            "display_end",
                         ),
                     },
                 ),
@@ -121,7 +134,7 @@ class PersonalDiscountCodeAdmin(
                         "user",
                         "discount_percent",
                         "max_discount_amount",
-                        "is_used",
+                        "display_is_used",
                     ),
                 },
             ),
@@ -148,11 +161,11 @@ class PersonalDiscountCodeAdmin(
                 return (
                     "user",
                     "code",
-                    "discount_percent",
+                    "display_discount_percent",
                     "max_discount_amount",
-                    "start",
-                    "end",
-                    "is_used",
+                    "display_start",
+                    "display_end",
+                    "display_is_used",
                     "jalali_created_date",
                     "jalali_updated_date",
                 )
@@ -160,14 +173,14 @@ class PersonalDiscountCodeAdmin(
             return (
                 "user",
                 "code",
-                "is_used",
+                "display_is_used",
                 "jalali_created_date",
                 "jalali_updated_date",
             )
 
         return (
             "code",
-            "is_used",
+            "display_is_used",
             "jalali_created_date",
             "jalali_updated_date",
         )
@@ -198,20 +211,70 @@ class PersonalDiscountCodeAdmin(
         return initial
 
     # =====================================================
-    # Discount Percent Display
+    # Displays
     # =====================================================
 
     @admin.display(
         description="درصد تخفیف",
         ordering="discount_percent",
     )
-    def discount_percent_display(
+    def display_discount_percent(
         self,
         obj,
     ):
 
         return (
             f"{obj.discount_percent}%"
+        )
+
+    @admin.display(
+        description="تاریخ شروع",
+    )
+    def display_start(
+        self,
+        obj,
+    ):
+
+        if not obj or not obj.start:
+            return "-"
+
+        return to_jalali(
+            obj.start,
+            "%Y/%m/%d - %H:%M:%S",
+        )
+
+    @admin.display(
+        description="تاریخ پایان",
+    )
+    def display_end(
+        self,
+        obj,
+    ):
+
+        if not obj or not obj.end:
+            return "-"
+
+        return to_jalali(
+            obj.end,
+            "%Y/%m/%d - %H:%M:%S",
+        )
+
+    @admin.display(
+        description="وضعیت مصرف",
+    )
+    def display_is_used(
+        self,
+        obj,
+    ):
+
+        if obj.is_used:
+
+            return format_html(
+                '<span style="color: green; font-weight: bold;">استفاده شده</span>'
+            )
+
+        return format_html(
+            '<span style="color: red; font-weight: bold;">استفاده نشده</span>'
         )
 
     # =====================================================

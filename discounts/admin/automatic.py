@@ -14,21 +14,29 @@ from django.contrib import (
     admin,
 )
 
-from django.contrib import (
-    messages,
-)
-
-from django.conf import (
-    settings,
-)
-
 from django.shortcuts import (
     redirect
 )
 
+from django.contrib import (
+    messages,
+)
+
+from django.http import (
+    HttpResponseRedirect,
+)
+
+from django.shortcuts import (
+    get_object_or_404,
+)
+
 from django.urls import (
-    path,
     reverse,
+    path,
+)
+
+from common.utils.logger import (
+    log_admin,
 )
 
 from django.utils.html import (
@@ -41,10 +49,6 @@ from common.admin.audit import (
 
 from common.mixins.admin import (
     JalaliDateAdminMixin,
-)
-
-from common.utils.logger import (
-    log_admin,
 )
 
 from discounts.forms import (
@@ -63,10 +67,19 @@ from products.models import (
     Product,
 )
 
+from ..forms import (
+    AutomaticDiscountForm,
+)
+
+from common.utils.date import (
+    to_jalali,
+)
+
 
 # =========================================================
 # Automatic Discount Admin
 # =========================================================
+
 
 @admin.register(
     AutomaticDiscount
@@ -81,12 +94,12 @@ class AutomaticDiscountAdmin(
     list_display = (
         "id",
         "title",
-        "discount_percent_display",
-        "max_discount_amount",
-        "is_active",
+        "display_discount_percent",
+        "display_max_discount_amount",
+        "display_is_active",
         "products_count",
-        "start",
-        "end",
+        "display_start",
+        "display_end",
     )
 
     list_filter = (
@@ -107,9 +120,14 @@ class AutomaticDiscountAdmin(
     readonly_fields = (
         "products_count",
         "products_list_button",
+        "display_start",
+        "display_end",
         "jalali_created_date",
         "jalali_updated_date",
+        "activate_deactivate_automatic_discount_button",
     )
+
+    form = AutomaticDiscountForm
 
     # =====================================================
     # Fields
@@ -121,7 +139,16 @@ class AutomaticDiscountAdmin(
         obj=None,
     ):
 
-        return (
+        links = ()
+
+        if request.user.has_perm(
+            "discounts.change_automaticdiscount"
+        ):
+            links += (
+                "activate_deactivate_automatic_discount_button",
+            )
+
+        fields = [
             (
                 "اطلاعات",
                 {
@@ -129,7 +156,7 @@ class AutomaticDiscountAdmin(
                         "title",
                         "discount_percent",
                         "max_discount_amount",
-                        "is_active",
+                        "display_is_active",
                     ),
                 },
             ),
@@ -160,23 +187,97 @@ class AutomaticDiscountAdmin(
                     )
                 },
             ),
-        )
+        ]
+
+        if links:
+            fields.append(
+                (
+                    "لینک ها",
+                    {
+                        "fields": links
+                    },
+                ),
+            )
+
+        return tuple(fields)
 
     # =====================================================
-    # Discount Percent Display
+    # Displays
     # =====================================================
 
     @admin.display(
         description="درصد تخفیف",
         ordering="discount_percent",
     )
-    def discount_percent_display(
+    def display_discount_percent(
         self,
         obj,
     ):
 
         return (
             f"{obj.discount_percent}%"
+        )
+
+    @admin.display(
+        description="حداکثر مبلغ تخفیف (تومان)",
+    )
+    def display_max_discount_amount(
+        self,
+        obj,
+    ):
+        if obj.max_discount_amount is None:
+            return "-"
+
+        return f"{obj.max_discount_amount:,}"
+
+    @admin.display(
+        description="تاریخ شروع",
+    )
+    def display_start(
+        self,
+        obj,
+    ):
+
+        if not obj or not obj.start:
+            return "-"
+
+        return to_jalali(
+            obj.start,
+            "%Y/%m/%d - %H:%M:%S",
+        )
+
+    @admin.display(
+        description="تاریخ پایان",
+    )
+    def display_end(
+        self,
+        obj,
+    ):
+
+        if not obj or not obj.end:
+            return "-"
+
+        return to_jalali(
+            obj.end,
+            "%Y/%m/%d - %H:%M:%S",
+        )
+
+    @admin.display(
+        description="وضعیت",
+    )
+    def display_is_active(
+        self,
+        obj,
+    ):
+
+        if obj.is_active:
+
+            return format_html(
+                '<span style="color: green; font-weight: bold;">فعال</span>'
+            )
+
+        return format_html(
+            '<span style="color: red; font-weight: bold;">غیر فعال</span>'
         )
 
     # =====================================================
@@ -351,6 +452,96 @@ class AutomaticDiscountAdmin(
         )
 
     # =====================================================
+    # Activate Discount
+    # =====================================================
+
+    def activate_automatic_discount(
+        self,
+        request,
+        pk,
+    ):
+
+        automatic_discount = get_object_or_404(
+            AutomaticDiscount,
+            pk=pk,
+        )
+
+        old = automatic_discount.is_active
+
+        automatic_discount.activate()
+
+        log_admin(
+            event="AUTOMATIC_DISCOUNT_ACTIVATED",
+            request=request,
+            user=request.user,
+            object_id=automatic_discount.pk,
+            object_repr=str(automatic_discount),
+            changes={
+                "is_active": {
+                    "old": old,
+                    "new": automatic_discount.is_active,
+                }
+            },
+        )
+
+        messages.success(
+            request,
+            "تخفیف خودکار با موفقیت فعال شد.",
+        )
+
+        return HttpResponseRedirect(
+            reverse(
+                "admin:discounts_automatic_discount_change",
+                args=[automatic_discount.pk],
+            )
+        )
+
+    # =====================================================
+    # Deactivate Discount
+    # =====================================================
+
+    def deactivate_automatic_discount(
+        self,
+        request,
+        pk,
+    ):
+
+        automatic_discount = get_object_or_404(
+            AutomaticDiscount,
+            pk=pk,
+        )
+
+        old = automatic_discount.is_active
+
+        automatic_discount.deactivate()
+
+        log_admin(
+            event="AUTOMATIC_DISCOUNT_DEACTIVATED",
+            request=request,
+            user=request.user,
+            object_id=automatic_discount.pk,
+            object_repr=str(automatic_discount),
+            changes={
+                "is_active": {
+                    "old": old,
+                    "new": automatic_discount.is_active,
+                }
+            },
+        )
+
+        messages.success(
+            request,
+            "تخفیف خودکار با موفقیت غیرفعال شد.",
+        )
+
+        return HttpResponseRedirect(
+            reverse(
+                "admin:discounts_automatic_discount_change",
+                args=[automatic_discount.pk],
+            )
+        )
+
+    # =====================================================
     # Custom URLs
     # =====================================================
 
@@ -371,6 +562,20 @@ class AutomaticDiscountAdmin(
                     "discounts_automaticdiscount_apply"
                 ),
             ),
+            path(
+                "<int:pk>/activate/",
+                self.admin_site.admin_view(
+                    self.activate_automatic_discount
+                ),
+                name="discounts_automatic_discount_activate",
+            ),
+            path(
+                "<int:pk>/deactivate/",
+                self.admin_site.admin_view(
+                    self.deactivate_automatic_discount
+                ),
+                name="discounts_automatic_discount_deactivate",
+            ),
 
         ]
 
@@ -379,6 +584,53 @@ class AutomaticDiscountAdmin(
     # =====================================================
     # Buttons
     # =====================================================
+
+    @admin.display(
+        description="مدیریت حساب",
+    )
+    def activate_deactivate_automatic_discount_button(
+        self,
+        obj,
+    ):
+
+        if obj is None:
+            return "-"
+
+        if obj.is_active:
+
+            url = reverse(
+                "admin:discounts_automatic_discount_deactivate",
+                args=[obj.pk],
+            )
+
+            return format_html(
+                '<span style="background-color:green;font-weight:bold;'
+                'color: white; padding : 3px; border-radius: 3px;">'
+                'فعال'
+                '</span> | '
+                '<a class="button" style="background-color:red;"'
+                'href="{}">'
+                "غیر فعال کردن تخفیف خودکار"
+                "</a>",
+                url,
+            )
+
+        url = reverse(
+            "admin:discounts_automatic_discount_activate",
+            args=[obj.pk],
+        )
+
+        return format_html(
+            '<span style="background-color:red;font-weight:bold;'
+            'color: white; padding : 3px; border-radius: 3px;">'
+            'غیر فعال'
+            '</span> | '
+            '<a class="button" style="background-color:green;"'
+            'href="{}">'
+            "فعال کردن تخفیف خودکار"
+            "</a>",
+            url,
+        )
 
     @admin.display(
         description="محصولات تخفیف",

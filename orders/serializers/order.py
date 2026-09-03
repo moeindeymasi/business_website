@@ -107,6 +107,7 @@ class OrderDetailSerializer(
 class OrderListSerializer(
     serializers.ModelSerializer,
 ):
+    url = serializers.SerializerMethodField()
 
     class Meta:
 
@@ -120,6 +121,28 @@ class OrderListSerializer(
             "total",
             "status",
             "created_date",
+            "url",
         )
 
         read_only_fields = fields
+
+    # =====================================================
+    # URL
+    # =====================================================
+
+    def get_url(
+        self,
+        obj,
+    ):
+
+        request = self.context.get(
+            "request"
+        )
+
+        if not request:
+
+            return obj.get_absolute_url()
+
+        return request.build_absolute_uri(
+            obj.get_absolute_url()
+        )

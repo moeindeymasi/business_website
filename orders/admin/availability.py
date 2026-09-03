@@ -120,7 +120,7 @@ class AvailabilityRequestAdmin(
         "pre_invoice",
         "admin_note",
 
-        "request_actions",
+        "approve_reject_request_button",
 
         "jalali_created_date",
         "jalali_updated_date",
@@ -162,7 +162,7 @@ class AvailabilityRequestAdmin(
                 "لینک ها",
                 {
                     "fields": (
-                        "request_actions",
+                        "approve_reject_request_button",
                     )
                 },
             ),
@@ -399,9 +399,9 @@ class AvailabilityRequestAdmin(
     # =====================================================
 
     @admin.display(
-        description="عملیات",
+        description="مدیریت درخواست",
     )
-    def request_actions(
+    def approve_reject_request_button(
         self,
         obj,
     ):
