@@ -23,6 +23,8 @@ from common.utils.auth_logger import (
 
 from common.utils.logger import (
     log_auth,
+    log_cart,
+    log_products,
 )
 
 from cart.services.cart import (
@@ -31,6 +33,10 @@ from cart.services.cart import (
 
 from cart.services.guest import (
     GuestCartService,
+)
+
+from products.services.viewed_product import (
+    ViewedProductService,
 )
 
 # =========================================================
@@ -92,7 +98,17 @@ class CustomLoginView(
                 CartService.merge_guest_cart_with_strategy(
                     user=request.user,
                     session_key=session_key,
-                    logger=log_auth,
+                    logger=log_cart,
+                    log_context={
+                        "request": request,
+                        "user": request.user,
+                    }
+                )
+
+                ViewedProductService.merge_session_to_user(
+                    user=request.user,
+                    session_key=session_key,
+                    logger=log_products,
                     log_context={
                         "request": request,
                         "user": request.user,

@@ -52,10 +52,10 @@ from discounts.services.automatic_discount import (
     AutomaticDiscountService,
 )
 
-
 # =========================================================
 # Filters
 # =========================================================
+
 
 class ProductFilter(
     filters.FilterSet,

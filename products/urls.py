@@ -49,4 +49,16 @@ urlpatterns = [
         views.ProductQuestionReplyCreateAPIView.as_view(),
         name="product-question-reply-create",
     ),
+    # دیدن لیست محصولات دیده شده
+    path(
+        "products/viewed/",
+        views.ViewedProductListAPIView.as_view(),
+        name="viewed-products",
+    ),
+    # ثبت مشاهده محصول کاربر
+    path(
+        "products/<slug:slug>/view/",
+        views.ProductViewAPIView.as_view(),
+        name="product-view",
+    ),
 ]

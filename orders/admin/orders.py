@@ -135,7 +135,16 @@ class OrderAdmin(
         obj=None,
     ):
 
-        return (
+        links = ()
+
+        if request.user.has_perm(
+            "orders.change_order"
+        ):
+            links += (
+                "order_actions",
+            )
+
+        fields = [
             (
                 "اطلاعات",
                 {
@@ -185,15 +194,6 @@ class OrderAdmin(
                 },
             ),
             (
-                "لینک ها",
-                {
-                    "fields": (
-                        "order_actions",
-                        "payment_attempt_list_button",
-                    )
-                },
-            ),
-            (
                 "تاریخ ها",
                 {
                     "fields": (
@@ -202,7 +202,19 @@ class OrderAdmin(
                     )
                 },
             ),
-        )
+        ]
+
+        if links:
+            fields.append(
+                (
+                    "لینک ها",
+                    {
+                        "fields": links
+                    },
+                ),
+            )
+
+        return tuple(fields)
 
     # =====================================================
     # Display Price Fields

@@ -45,6 +45,10 @@ from .state_machines import (
     PaymentAttemptStateMachine,
 )
 
+from discounts.services.personal_discount import (
+    PersonalDiscountService,
+)
+
 
 class PaymentCallbackService:
 
@@ -258,6 +262,20 @@ class PaymentCallbackService:
                 order_id=(
                     payment_attempt.order.id
                 ),
+            )
+
+            # ---------------------------------------------
+            # Create High Purchase Discount
+            # ---------------------------------------------
+
+            transaction.on_commit(
+                lambda: PersonalDiscountService
+                .create_for_high_purchase(
+                    user=payment_attempt.order.user,
+                    order_total_amount=(
+                        payment_attempt.order.total
+                    ),
+                )
             )
 
         # -------------------------------------------------

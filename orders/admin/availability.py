@@ -136,7 +136,16 @@ class AvailabilityRequestAdmin(
         obj=None,
     ):
 
-        return (
+        links = ()
+
+        if request.user.has_perm(
+            "orders.change_availabilityrequest"
+        ):
+            links += (
+                "approve_reject_request_button",
+            )
+
+        fields = [
             (
                 "اطلاعات",
                 {
@@ -159,14 +168,6 @@ class AvailabilityRequestAdmin(
                 },
             ),
             (
-                "لینک ها",
-                {
-                    "fields": (
-                        "approve_reject_request_button",
-                    )
-                },
-            ),
-            (
                 "تاریخ ها",
                 {
                     "fields": (
@@ -175,7 +176,19 @@ class AvailabilityRequestAdmin(
                     )
                 },
             ),
-        )
+        ]
+
+        if links:
+            fields.append(
+                (
+                    "لینک ها",
+                    {
+                        "fields": links
+                    },
+                ),
+            )
+
+        return tuple(fields)
 
     # =====================================================
     # Displays
