@@ -91,7 +91,7 @@ class ProductListAPIView(
     )
 
     success_detail = (
-        ".محصولات با موفقیت دریافت شدند"
+        "محصولات با موفقیت دریافت شدند."
     )
 
     serializer_class = (
@@ -164,7 +164,7 @@ class ProductDetailAPIView(
     )
 
     success_detail = (
-        ".محصول با موفقیت دریافت شد"
+        "محصول با موفقیت دریافت شد."
     )
 
     serializer_class = (

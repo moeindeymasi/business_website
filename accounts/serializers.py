@@ -2,6 +2,10 @@ from django.db import (
     transaction,
 )
 
+from django.conf import (
+    settings,
+)
+
 from rest_framework import (
     serializers,
 )
@@ -40,10 +44,10 @@ from django.contrib.auth.password_validation import (
     validate_password,
 )
 
+from discounts.services.personal_discount import (
+    PersonalDiscountService,
+)
 
-# =========================================================
-# Register
-# =========================================================
 
 class CustomRegisterSerializer(
     RegisterSerializer,
@@ -70,7 +74,7 @@ class CustomRegisterSerializer(
     otp_code = serializers.CharField(
         max_length=6,
         min_length=6,
-        required=True,
+        required=settings.PHONE_OTP_VERIFICATION,
         write_only=True,
     )
 
@@ -131,6 +135,11 @@ class CustomRegisterSerializer(
         self,
         value,
     ):
+
+        # OTP disabled
+        if not settings.PHONE_OTP_VERIFICATION:
+
+            return value
 
         value = value.strip()
 
@@ -244,6 +253,10 @@ class CustomRegisterSerializer(
             ReferralUsage.objects.create(
                 referrer=referrer,
                 referred_user=user,
+            )
+
+            PersonalDiscountService.create_for_referrer(
+                user=referrer,
             )
 
         return user

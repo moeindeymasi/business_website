@@ -150,6 +150,7 @@ class CustomUserAdmin(
                             "username",
                             "phonenumber",
                             "email",
+                            "referral_code",
                         )
                     },
                 ),

@@ -8,13 +8,24 @@ class PaymentGateway(
     ABC,
 ):
 
+    # =====================================================
+    # Request Payment
+    # =====================================================
+
     @abstractmethod
-    def request(
+    def request_payment(
         self,
         amount,
         callback_url,
+        order_id,
+        description=None,
+        metadata=None,
     ):
         pass
+
+    # =====================================================
+    # Verify Payment
+    # =====================================================
 
     @abstractmethod
     def verify(

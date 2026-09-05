@@ -2,6 +2,10 @@ from django.db import (
     transaction,
 )
 
+from django.conf import (
+    settings,
+)
+
 from rest_framework import (
     status,
 )
@@ -78,32 +82,34 @@ class CustomRegisterView(
             raise_exception=True,
         )
 
-        phone = serializer.validated_data[
-            "phonenumber"
-        ]
-
-        otp_code = serializer.validated_data[
-            "otp_code"
-        ]
-
         # =====================================================
         # OTP
         # =====================================================
 
-        valid, error = PhoneOTPService.verify(
-            phone=phone,
-            code=otp_code,
-        )
+        if settings.PHONE_OTP_VERIFICATION:
 
-        if not valid:
+            phone = serializer.validated_data[
+                "phonenumber"
+            ]
 
-            return Response(
-                {
-                    "success": False,
-                    "detail": error,
-                },
-                status=status.HTTP_400_BAD_REQUEST,
+            otp_code = serializer.validated_data[
+                "otp_code"
+            ]
+
+            valid, error = PhoneOTPService.verify(
+                phone=phone,
+                code=otp_code,
             )
+
+            if not valid:
+
+                return Response(
+                    {
+                        "success": False,
+                        "detail": error,
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
         # =====================================================
         # Create User

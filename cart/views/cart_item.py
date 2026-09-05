@@ -61,7 +61,7 @@ class CartItemCreateAPIView(
     ]
 
     success_detail = (
-        ".محصول به سبد خرید اضافه شد"
+        ".محصول با موفقیت به سبد خرید اضافه شد"
     )
 
     def perform_create(
@@ -125,7 +125,7 @@ class CartItemUpdateAPIView(
     ]
 
     success_detail = (
-        ".تعداد محصول بروزرسانی شد"
+        ".تعداد محصول با موفقیت بروزرسانی شد"
     )
 
     queryset = (
@@ -176,7 +176,7 @@ class CartItemDeleteAPIView(
     ]
 
     success_detail = (
-        ".محصول از سبد خرید حذف شد"
+        ".محصول با موفقیت از سبد خرید حذف شد"
     )
 
     queryset = (

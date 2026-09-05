@@ -781,9 +781,11 @@ class OrderCreationService:
             user=pre_invoice.user,
         )
 
-        CheckoutDiscountService.use_discount_code(
-            code=pre_invoice.discount_code
-        )
+        if pre_invoice.discount_code:
+
+            CheckoutDiscountService.use_discount_code(
+                code=pre_invoice.discount_code
+            )
 
         return order
 

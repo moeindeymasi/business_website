@@ -20,6 +20,10 @@ from django.utils import (
     timezone,
 )
 
+from .. import (
+    custom_exceptions,
+)
+
 
 OTP_KEY_PREFIX = "auth:phone_otp"
 
@@ -122,12 +126,30 @@ class PhoneOTPService:
         phone,
     ):
 
-        phone = cls._normalize_phone(
-            phone
+        # =====================================================
+        # OTP Verification Disabled
+        # =====================================================
+
+        if not settings.PHONE_OTP_VERIFICATION:
+
+            raise (
+                custom_exceptions.PhoneOTPDisabledException()
+            )
+
+        # =====================================================
+        # Normalize Phone
+        # =====================================================
+
+        phone = (
+            cls._normalize_phone(
+                phone,
+            )
         )
 
         cooldown_key = (
-            cls._cooldown_key(phone)
+            cls._cooldown_key(
+                phone,
+            )
         )
 
         # -------------------------------------------------

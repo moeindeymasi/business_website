@@ -368,13 +368,28 @@ class PaymentService:
         payment_result = (
             gateway_provider
             .request_payment(
-                amount=(
-                    payment_attempt.amount
-                ),
+                amount=payment_attempt.amount,
+
                 callback_url=callback_url,
-                order_id=(
-                    payment_attempt.order.id
+
+                order_id=payment_attempt.order.id,
+
+                description=(
+                    f"پرداخت سفارش "
+                    f"{payment_attempt.order.order_number}"
                 ),
+
+                metadata={
+                    "order_id": str(
+                        payment_attempt.order.id
+                    ),
+
+                    "order_number": (
+                        payment_attempt
+                        .order
+                        .order_number
+                    ),
+                },
             )
         )
 

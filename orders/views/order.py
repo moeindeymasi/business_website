@@ -9,6 +9,10 @@ from ..models import (
     Order,
 )
 
+from common.mixins.responses import (
+    BaseResponseMixin,
+)
+
 from ..serializers import (
     OrderDetailSerializer,
     OrderListSerializer,
@@ -21,8 +25,13 @@ from ..serializers import (
 
 
 class OrderListAPIView(
+    BaseResponseMixin,
     generics.ListAPIView,
 ):
+
+    success_detail = (
+        "سفارشات با موفقیت دریافت شدند."
+    )
 
     permission_classes = [
         IsAuthenticated,
@@ -51,8 +60,13 @@ class OrderListAPIView(
 
 
 class OrderDetailAPIView(
+    BaseResponseMixin,
     generics.RetrieveAPIView,
 ):
+
+    success_detail = (
+        "سفارش با موفقیت دریافت شد."
+    )
 
     permission_classes = [
         IsAuthenticated,

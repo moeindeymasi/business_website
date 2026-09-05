@@ -1,9 +1,9 @@
-from .providers import (
-    ZarinpalGateway,
-)
-
 from django.conf import (
     settings,
+)
+
+from .providers import (
+    ZarinpalGateway,
 )
 
 
@@ -15,22 +15,20 @@ class PaymentGatewayService:
 
     @staticmethod
     def get_provider(
-        gateway_name,
+        gateway_name=None,
     ):
 
-        if gateway_name:
-
-            if gateway_name == "zarinpal":
-
-                return ZarinpalGateway()
-
-        if (
+        gateway_name = (
+            gateway_name
+            or
             settings.PAYMENT_PROVIDER
-            == "zarinpal"
-        ):
+        )
+
+        if gateway_name == "zarinpal":
 
             return ZarinpalGateway()
 
         raise ValueError(
-            "Unknown Payment Gateway"
+            f"Unknown Payment Gateway: "
+            f"{gateway_name}"
         )

@@ -24,11 +24,24 @@ class IncompleteProfileAddressException(
 
     default_detail = {
         "message": (
-            "لطفاً اطلاعات آدرس خود را "
-            "در پروفایل کامل کنید."
+            "اطلاعات آدرس در پروفایل کامل نیست."
         ),
         "action": {
             "label": "تکمیل پروفایل",
             "url": "/api/accounts/profile/",
         },
     }
+
+
+class PhoneOTPDisabledException(
+    BadRequestAPIException,
+):
+
+    default_code = (
+        "phone_otp_disabled"
+    )
+
+    default_detail = (
+        "تأیید شماره موبایل در حال حاضر "
+        "فعال نیست."
+    )

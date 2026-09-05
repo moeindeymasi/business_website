@@ -28,6 +28,9 @@ from orders.models.order import (
     Order,
 )
 
+from common.mixins.responses import (
+    BaseResponseMixin,
+)
 
 from .serializers import (
     CreatePaymentAttemptSerializer,
@@ -52,8 +55,13 @@ from .services.payment_callback import (
 
 
 class PaymentAttemptCreateAPIView(
+    BaseResponseMixin,
     generics.CreateAPIView,
 ):
+
+    success_detail = (
+        "تلاش پرداخت با موفقیت ساخته شد."
+    )
 
     permission_classes = [
         IsAuthenticated,
@@ -244,8 +252,13 @@ class PaymentAttemptCreateAPIView(
 
 
 class PaymentAttemptInitiateAPIView(
+    BaseResponseMixin,
     APIView,
 ):
+
+    success_detail = (
+        "تلاش پرداخت با موفقیت به درگاه پرداخت ارسال شد."
+    )
 
     permission_classes = [
         IsAuthenticated,
@@ -298,8 +311,13 @@ class PaymentAttemptInitiateAPIView(
 
 
 class PaymentCallbackAPIView(
+    BaseResponseMixin,
     APIView,
 ):
+
+    success_detail = (
+        "نتیجه پرداخت با موفقیت دریافت شد."
+    )
 
     permission_classes = []
 

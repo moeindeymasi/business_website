@@ -1,172 +1,172 @@
-import codecs
+# import codecs
 
-from django.conf import (
-    settings,
-)
+# from django.conf import (
+#     settings,
+# )
 
-from kavenegar import (
-    APIException,
-    HTTPException,
-    KavenegarAPI,
-)
+# from kavenegar import (
+#     APIException,
+#     HTTPException,
+#     KavenegarAPI,
+# )
 
-from .base import (
-    BaseSMSProvider,
-)
+# from .base import (
+#     BaseSMSProvider,
+# )
 
 
-# =========================================================
-# Kavenegar Provider
-# =========================================================
+# # =========================================================
+# # Kavenegar Provider
+# # =========================================================
 
-class KavenegarProvider(
-    BaseSMSProvider,
-):
+# class KavenegarProvider(
+#     BaseSMSProvider,
+# ):
 
-    def __init__(self):
+#     def __init__(self):
 
-        self.api = KavenegarAPI(
-            settings.KAVENEGAR_API_KEY,
-        )
+#         self.api = KavenegarAPI(
+#             settings.KAVENEGAR_API_KEY,
+#         )
 
-    # =====================================================
-    # Send
-    # =====================================================
+#     # =====================================================
+#     # Send
+#     # =====================================================
 
-    def send(
-        self,
-        phone,
-        message,
-    ):
+#     def send(
+#         self,
+#         phone,
+#         message,
+#     ):
 
-        params = {
-            "sender": (
-                settings.KAVENEGAR_SENDER
-            ),
-            "receptor": phone,
-            "message": message,
-        }
+#         params = {
+#             "sender": (
+#                 settings.KAVENEGAR_SENDER
+#             ),
+#             "receptor": phone,
+#             "message": message,
+#         }
 
-        try:
+#         try:
 
-            result = self.api.sms_send(
-                params
-            )
+#             result = self.api.sms_send(
+#                 params
+#             )
 
-            return {
-                "success": True,
-                "provider_message_id": str(
-                    result[0]["messageid"]
-                ),
-                "error": "",
-            }
+#             return {
+#                 "success": True,
+#                 "provider_message_id": str(
+#                     result[0]["messageid"]
+#                 ),
+#                 "error": "",
+#             }
 
-        # =================================================
-        # Kavenegar API Error
-        # =================================================
+#         # =================================================
+#         # Kavenegar API Error
+#         # =================================================
 
-        except APIException as e:
+#         except APIException as e:
 
-            raw_error = str(e)
+#             raw_error = str(e)
 
-            try:
+#             try:
 
-                if (
-                    hasattr(e, "message")
-                    and isinstance(
-                        e.message,
-                        bytes,
-                    )
-                ):
+#                 if (
+#                     hasattr(e, "message")
+#                     and isinstance(
+#                         e.message,
+#                         bytes,
+#                     )
+#                 ):
 
-                    error_message = (
-                        e.message.decode(
-                            "utf-8"
-                        )
-                    )
+#                     error_message = (
+#                         e.message.decode(
+#                             "utf-8"
+#                         )
+#                     )
 
-                else:
+#                 else:
 
-                    # -------------------------------------
-                    # تبدیل متن Unicode Escape
-                    # -------------------------------------
+#                     # -------------------------------------
+#                     # تبدیل متن Unicode Escape
+#                     # -------------------------------------
 
-                    clean_str = (
-                        raw_error
-                        .replace(
-                            "b'",
-                            "",
-                        )
-                        .replace(
-                            "'",
-                            "",
-                        )
-                    )
+#                     clean_str = (
+#                         raw_error
+#                         .replace(
+#                             "b'",
+#                             "",
+#                         )
+#                         .replace(
+#                             "'",
+#                             "",
+#                         )
+#                     )
 
-                    error_message = (
-                        codecs
-                        .escape_decode(
-                            bytes(
-                                clean_str,
-                                "utf-8",
-                            )
-                        )[0]
-                        .decode(
-                            "utf-8"
-                        )
-                    )
+#                     error_message = (
+#                         codecs
+#                         .escape_decode(
+#                             bytes(
+#                                 clean_str,
+#                                 "utf-8",
+#                             )
+#                         )[0]
+#                         .decode(
+#                             "utf-8"
+#                         )
+#                     )
 
-            except Exception:
+#             except Exception:
 
-                # -----------------------------------------
-                # Fallback
-                # -----------------------------------------
+#                 # -----------------------------------------
+#                 # Fallback
+#                 # -----------------------------------------
 
-                try:
+#                 try:
 
-                    error_message = (
-                        raw_error
-                        .encode(
-                            "utf-8"
-                        )
-                        .decode(
-                            "unicode_escape"
-                        )
-                    )
+#                     error_message = (
+#                         raw_error
+#                         .encode(
+#                             "utf-8"
+#                         )
+#                         .decode(
+#                             "unicode_escape"
+#                         )
+#                     )
 
-                except Exception:
+#                 except Exception:
 
-                    error_message = (
-                        raw_error
-                    )
+#                     error_message = (
+#                         raw_error
+#                     )
 
-            return {
-                "success": False,
-                "provider_message_id": "",
-                "error": (
-                    f"API Error (412): "
-                    f"{error_message}"
-                ),
-            }
+#             return {
+#                 "success": False,
+#                 "provider_message_id": "",
+#                 "error": (
+#                     f"API Error (412): "
+#                     f"{error_message}"
+#                 ),
+#             }
 
-        # =================================================
-        # HTTP Error
-        # =================================================
+#         # =================================================
+#         # HTTP Error
+#         # =================================================
 
-        except HTTPException as e:
+#         except HTTPException as e:
 
-            return self._error_response(
-                e,
-                "خطا در ارتباط با سرور کاوه‌نگار.",
-            )
+#             return self._error_response(
+#                 e,
+#                 "خطا در ارتباط با سرور کاوه‌نگار.",
+#             )
 
-        # =================================================
-        # Unknown Error
-        # =================================================
+#         # =================================================
+#         # Unknown Error
+#         # =================================================
 
-        except Exception as e:
+#         except Exception as e:
 
-            return self._error_response(
-                e,
-                "خطای ناشناخته.",
-            )
+#             return self._error_response(
+#                 e,
+#                 "خطای ناشناخته.",
+#             )

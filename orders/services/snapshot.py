@@ -9,6 +9,10 @@ from accounts.services.profile import (
     ProfileService,
 )
 
+from .. import (
+    custom_exceptions,
+)
+
 
 class SnapshotService:
 
@@ -46,50 +50,84 @@ class SnapshotService:
 
         profile = user.profile
 
-        ProfileService.validate_address(
-            profile,
+        # =====================================================
+        # Case 1: Use Profile Address
+        # =====================================================
+
+        if not address_data:
+
+            ProfileService.validate_address(
+                profile,
+            )
+
+            return {
+                "receiver_name": (
+                    profile.get_full_name()
+                    or ""
+                ),
+
+                "phone": (
+                    getattr(user, "phone", "")
+                ),
+
+                "province": profile.province,
+
+                "city": profile.city,
+
+                "address": profile.address,
+
+                "postal_code": profile.postal_code,
+            }
+
+        # =====================================================
+        # Case 2: User Provided Address
+        # =====================================================
+
+        required_fields = (
+            "province",
+            "city",
+            "address",
+            "postal_code",
         )
 
+        is_complete = all(
+            address_data.get(field)
+            for field in required_fields
+        )
+
+        if not is_complete:
+
+            raise (
+                custom_exceptions
+                .IncompleteAddressException()
+            )
+
         return {
+
             "receiver_name": (
                 address_data.get(
                     "receiver_name"
                 )
-                or profile.get_full_name()
-                or ""
             ),
-            "phone": getattr(
-                user,
-                "phonenumber",
-                "-",
+
+            "phone": (
+                getattr(user, "phone", "")
             ),
+
             "province": (
-                address_data.get(
-                    "province"
-                )
-                or profile.province
-                or ""
+                address_data["province"]
             ),
+
             "city": (
-                address_data.get(
-                    "city"
-                )
-                or profile.city
-                or ""
+                address_data["city"]
             ),
+
             "address": (
-                address_data.get(
-                    "address"
-                )
-                or profile.address
-                or ""
+                address_data["address"]
             ),
+
             "postal_code": (
-                address_data.get(
-                    "postal_code"
-                )
-                or profile.postal_code
-                or ""
+                address_data["postal_code"]
             ),
         }
 

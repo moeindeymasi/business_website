@@ -1,5 +1,5 @@
 from .providers import (
-    KavenegarProvider,
+    # KavenegarProvider,
     RayganSMSProvider,
 )
 from django.conf import (
@@ -41,12 +41,12 @@ class SmsService:
     @staticmethod
     def get_provider():
 
-        if (
-            settings.SMS_PROVIDER
-            == "kavenegar"
-        ):
+        # if (
+        #     settings.SMS_PROVIDER
+        #     == "kavenegar"
+        # ):
 
-            return KavenegarProvider()
+        #     return KavenegarProvider()
 
         if (
             settings.SMS_PROVIDER

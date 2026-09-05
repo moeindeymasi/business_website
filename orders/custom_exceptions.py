@@ -305,3 +305,20 @@ class GatewayVerificationException(
     default_code = (
         "gateway_verification_failed"
     )
+
+
+# =========================================================
+# Snapshot Exceptions
+# =========================================================
+
+class IncompleteAddressException(
+    BadRequestAPIException,
+):
+
+    default_code = (
+        "incomplete_address"
+    )
+
+    default_detail = {
+        "اطلاعات آدرس کامل نیست."
+    }

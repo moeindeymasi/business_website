@@ -2,9 +2,15 @@ from rest_framework import (
     generics,
     status,
 )
+
 from rest_framework.permissions import (
     IsAuthenticated,
 )
+
+from common.mixins.responses import (
+    BaseResponseMixin,
+)
+
 from rest_framework.response import (
     Response,
 )
@@ -12,9 +18,11 @@ from rest_framework.response import (
 from orders.serializers.checkout import (
     CheckoutSerializer,
 )
+
 from orders.serializers.preinvoice import (
     PreInvoiceDetailSerializer,
 )
+
 from orders.services.checkout import (
     CheckoutService,
 )
@@ -26,8 +34,13 @@ from orders.services.checkout import (
 
 
 class CheckoutAPIView(
+    BaseResponseMixin,
     generics.CreateAPIView,
 ):
+
+    success_detail = (
+        "پیش‌فاکتور با موفقیت ساخته شد."
+    )
 
     permission_classes = [
         IsAuthenticated,

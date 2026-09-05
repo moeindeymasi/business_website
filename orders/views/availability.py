@@ -15,6 +15,10 @@ from ..models.availability import (
     AvailabilityRequest,
 )
 
+from common.mixins.responses import (
+    BaseResponseMixin,
+)
+
 from ..serializers import (
     AvailabilityRequestCreateSerializer,
     AvailabilityRequestListSerializer,
@@ -63,8 +67,13 @@ class AvailabilityRequestCreateAPIView(
 
 
 class AvailabilityRequestListAPIView(
+    BaseResponseMixin,
     generics.ListAPIView,
 ):
+
+    success_detail = (
+        ".درخواست های موجودی با موفقیت دریافت شدند"
+    )
 
     permission_classes = [
         IsAuthenticated,
@@ -101,6 +110,10 @@ class AvailabilityRequestListAPIView(
 class AvailabilityRequestCheckoutAPIView(
     generics.CreateAPIView,
 ):
+
+    success_detail = (
+        "پیش‌فاکتور با موفقیت ساخته شد."
+    )
 
     permission_classes = [
         IsAuthenticated,

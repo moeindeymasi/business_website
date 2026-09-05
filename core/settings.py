@@ -753,3 +753,25 @@ X_FRAME_OPTIONS = config(
 # ============================================================
 # END OF SETTINGS
 # ============================================================
+
+NGROK_URL = config(
+    "NGROK_URL",
+    default="",
+)
+
+
+if NGROK_URL:
+
+    ALLOWED_HOSTS.append(
+        NGROK_URL.replace(
+            "https://",
+            "",
+        ).replace(
+            "http://",
+            "",
+        ).rstrip("/"),
+    )
+
+    CSRF_TRUSTED_ORIGINS.append(
+        NGROK_URL.rstrip("/"),
+    )

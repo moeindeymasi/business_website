@@ -284,6 +284,12 @@ class ViewedProductService:
 
             return
 
+        print(
+            "MERGE CALLED",
+            user,
+            session_key,
+        )
+
         viewed_products = (
             ViewedProduct.objects
             .filter(
@@ -363,6 +369,18 @@ class ViewedProductService:
                 # -------------------------------------------------
                 # Session View Is Newer
                 # -------------------------------------------------
+
+                print(
+                    "SESSION DATE:",
+                    viewed_product.viewed_date,
+                    type(viewed_product.viewed_date)
+                )
+
+                print(
+                    "USER DATE:",
+                    existing.viewed_date,
+                    type(existing.viewed_date)
+                )
 
                 if (
                     viewed_product.viewed_date

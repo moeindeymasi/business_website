@@ -113,8 +113,14 @@ class PaymentCallbackService:
         # 3. Idempotency
         # -------------------------------------------------
 
-        if payment_attempt.callback_received:
+        # if payment_attempt.callback_received:
 
+        #     return payment_attempt
+
+        if payment_attempt.status in [
+            PaymentAttemptStatus.PAID,
+            PaymentAttemptStatus.FAILED,
+        ]:
             return payment_attempt
 
         # -------------------------------------------------

@@ -23,6 +23,10 @@ from ..services.order_creation import (
     OrderCreationService,
 )
 
+from common.mixins.responses import (
+    BaseResponseMixin,
+)
+
 from rest_framework.response import (
     Response,
 )
@@ -34,8 +38,13 @@ from rest_framework.response import (
 
 
 class PreInvoiceDetailAPIView(
+    BaseResponseMixin,
     generics.RetrieveAPIView,
 ):
+
+    success_detail = (
+        "پیش‌فاکتور با موفقیت دریافت شد."
+    )
 
     permission_classes = [
         IsAuthenticated,
@@ -70,8 +79,13 @@ class PreInvoiceDetailAPIView(
 
 
 class PreInvoiceConvertAPIView(
+    BaseResponseMixin,
     generics.CreateAPIView,
 ):
+
+    success_detail = (
+        "پیش‌فاکتور با موفقیت به سفارش تبدیل شد."
+    )
 
     permission_classes = [
         IsAuthenticated,
