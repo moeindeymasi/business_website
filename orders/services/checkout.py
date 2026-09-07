@@ -1,3 +1,7 @@
+from decimal import (
+    Decimal,
+)
+
 from django.db import (
     transaction,
 )
@@ -8,6 +12,10 @@ from cart.services.cart import (
 
 from discounts.services.checkout import (
     CheckoutDiscountService,
+)
+
+from common.utils.logger import (
+    log_orders,
 )
 
 from ..models.snapshot import (
@@ -50,10 +58,6 @@ from orders import (
     custom_exceptions,
 )
 
-from decimal import (
-    Decimal,
-)
-
 from ..enums import (
     OrderStatus,
 )
@@ -70,8 +74,11 @@ class CheckoutService:
         user,
     ):
 
-        return CartService.get_user_cart(
-            user=user,
+        return (
+            CartService
+            .get_user_cart(
+                user=user,
+            )
         )
 
     # =====================================================
@@ -191,12 +198,19 @@ class CheckoutService:
         accepted_quantities=None,
     ):
 
+        log_orders(
+            event="CHECKOUT_STARTED",
+            user=user,
+        )
+
         # ---------------------------------------------
         # Cart Validation
         # ---------------------------------------------
 
-        cart = cls.get_cart(
-            user=user,
+        cart = (
+            cls.get_cart(
+                user=user,
+            )
         )
 
         cls.validate_cart(
@@ -237,7 +251,27 @@ class CheckoutService:
 
         else:
 
-            if not accepted or not accepted_quantities:
+            if (
+                not accepted
+                or not accepted_quantities
+            ):
+
+                log_orders(
+                    event=(
+                        "CHECKOUT_INVENTORY_CONFIRMATION_REQUIRED"
+                    ),
+                    user=user,
+                    changes={
+                        "shortages_count": {
+                            "old": None,
+                            "new": len(
+                                inventory_result[
+                                    "shortages"
+                                ]
+                            ),
+                        },
+                    },
+                )
 
                 return {
                     "requires_confirmation": True,
@@ -261,6 +295,23 @@ class CheckoutService:
             if confirmation_result[
                 "requires_confirmation"
             ]:
+
+                log_orders(
+                    event=(
+                        "CHECKOUT_INVENTORY_CONFIRMATION_REQUIRED"
+                    ),
+                    user=user,
+                    changes={
+                        "shortages_count": {
+                            "old": None,
+                            "new": len(
+                                confirmation_result[
+                                    "shortages"
+                                ]
+                            ),
+                        },
+                    },
+                )
 
                 return {
                     "requires_confirmation": True,
@@ -297,7 +348,7 @@ class CheckoutService:
                     detail=(
                         "هیچ‌کدام از کالاهای سبد "
                         "موجودی قابل استفاده ندارند."
-                    )
+                    ),
                 )
             )
 
@@ -318,7 +369,8 @@ class CheckoutService:
         # ---------------------------------------------
 
         pricing_result = (
-            CheckoutPricingService.calculate(
+            CheckoutPricingService
+            .calculate(
                 cart=cart,
                 quantities=quantities,
             )
@@ -330,13 +382,16 @@ class CheckoutService:
             ]
         )
 
-        items_discount_amount = pricing_result.get(
-            "total_items_discount",
-            Decimal("0"),
+        items_discount_amount = (
+            pricing_result.get(
+                "total_items_discount",
+                Decimal("0"),
+            )
         )
 
         original_total_price = (
-            calculated_subtotal + items_discount_amount
+            calculated_subtotal
+            + items_discount_amount
         )
 
         # ---------------------------------------------
@@ -344,7 +399,8 @@ class CheckoutService:
         # ---------------------------------------------
 
         discount_result = (
-            CheckoutDiscountService.apply(
+            CheckoutDiscountService
+            .apply(
                 subtotal=calculated_subtotal,
                 code=discount_code,
                 user=user,
@@ -364,42 +420,62 @@ class CheckoutService:
         )
 
         total_discount_amount = (
-            items_discount_amount + personal_discount_amount
+            items_discount_amount
+            + personal_discount_amount
         )
 
         # ---------------------------------------------
         # Total Discount Percentage
         # ---------------------------------------------
 
-        if original_total_price > Decimal("0"):
+        if (
+            original_total_price
+            > Decimal("0")
+        ):
 
             total_discount_percent = (
-                (original_total_price - final_total_price)
+                (
+                    original_total_price
+                    - final_total_price
+                )
                 / original_total_price
             ) * Decimal("100")
 
-            # گرد کردن درصد تا ۲ رقم اعشار
             total_discount_percent = round(
                 total_discount_percent,
-                2
+                2,
             )
 
         else:
 
-            total_discount_percent = Decimal("0")
+            total_discount_percent = (
+                Decimal("0")
+            )
 
         # ---------------------------------------------
-        # Attach Detailed Financials to Pricing Result
+        # Attach Detailed Financials
         # ---------------------------------------------
 
         pricing_result.update(
             {
-                "original_total": original_total_price,      # قیمت اولیه کل بدون هیچ تخفیفی
-                "final_total": final_total_price,            # قیمت نهایی کل قابل پرداخت
-                "items_discount_amount": items_discount_amount,    # مبلغ تخفیف مستقیم محصولات
-                "personal_discount_amount": personal_discount_amount,  # مبلغ تخفیف کد تخفیف
-                "discount_amount": total_discount_amount,    # مجموع کل تخفیف‌ها
-                "discount_percent": total_discount_percent,  # درصد کل تخفیف
+                "original_total": (
+                    original_total_price
+                ),
+                "final_total": (
+                    final_total_price
+                ),
+                "items_discount_amount": (
+                    items_discount_amount
+                ),
+                "personal_discount_amount": (
+                    personal_discount_amount
+                ),
+                "discount_amount": (
+                    total_discount_amount
+                ),
+                "discount_percent": (
+                    total_discount_percent
+                ),
             }
         )
 
@@ -436,7 +512,8 @@ class CheckoutService:
         # ---------------------------------------------
 
         preinvoice = (
-            PreInvoiceService.create(
+            PreInvoiceService
+            .create(
                 user=user,
                 pricing_result=(
                     pricing_result
@@ -456,6 +533,27 @@ class CheckoutService:
             )
         )
 
+        log_orders(
+            event="PREINVOICE_CREATED",
+            user=user,
+            object_id=preinvoice.pk,
+            object_repr=str(preinvoice),
+            changes={
+                "status": {
+                    "old": None,
+                    "new": str(
+                        preinvoice.status
+                    ),
+                },
+                "total": {
+                    "old": None,
+                    "new": str(
+                        preinvoice.total
+                    ),
+                },
+            },
+        )
+
         return {
             "requires_confirmation": False,
             "shortages": [],
@@ -473,112 +571,127 @@ class CheckoutService:
         pre_invoice,
     ):
 
-        # =================================================
-        # 1. Create Order
-        # =================================================
+        # ---------------------------------------------
+        # Create Order
+        # ---------------------------------------------
 
-        order = Order.objects.create(
-            user=pre_invoice.user,
+        order = (
+            Order.objects.create(
+                user=pre_invoice.user,
 
-            status=OrderStatus.PENDING,
+                status=(
+                    OrderStatus.PENDING
+                ),
 
-            # -------------------------------------------------
-            # Financial Snapshot From PreInvoice
-            # -------------------------------------------------
+                # -----------------------------------------
+                # Financial Snapshot
+                # -----------------------------------------
 
-            subtotal=pre_invoice.subtotal,
+                subtotal=(
+                    pre_invoice.subtotal
+                ),
 
-            original_total=pre_invoice.original_total,
+                original_total=(
+                    pre_invoice.original_total
+                ),
 
-            items_discount_amount=(
-                pre_invoice.items_discount_amount
-            ),
+                items_discount_amount=(
+                    pre_invoice.items_discount_amount
+                ),
 
-            personal_discount_amount=(
-                pre_invoice.personal_discount_amount
-            ),
+                personal_discount_amount=(
+                    pre_invoice.personal_discount_amount
+                ),
 
-            discount_amount=(
-                pre_invoice.discount_amount
-            ),
+                discount_amount=(
+                    pre_invoice.discount_amount
+                ),
 
-            discount_percent=(
-                pre_invoice.discount_percent
-            ),
+                discount_percent=(
+                    pre_invoice.discount_percent
+                ),
 
-            discount_code=(
-                pre_invoice.discount_code
-            ),
+                discount_code=(
+                    pre_invoice.discount_code
+                ),
 
-            total=pre_invoice.total,
+                total=(
+                    pre_invoice.total
+                ),
 
-            # -------------------------------------------------
-            # Snapshot References
-            # -------------------------------------------------
+                # -----------------------------------------
+                # Snapshot References
+                # -----------------------------------------
 
-            customer_snapshot=(
-                pre_invoice.customer_snapshot
-            ),
+                customer_snapshot=(
+                    pre_invoice.customer_snapshot
+                ),
 
-            address_snapshot=(
-                pre_invoice.address_snapshot
-            ),
+                address_snapshot=(
+                    pre_invoice.address_snapshot
+                ),
 
-            shipping_method_snapshot=(
-                pre_invoice.shipping_method_snapshot
-            ),
+                shipping_method_snapshot=(
+                    pre_invoice
+                    .shipping_method_snapshot
+                ),
+            )
         )
 
-        # =================================================
-        # 2. Create Order Items
-        # =================================================
+        # ---------------------------------------------
+        # Create Order Items
+        # ---------------------------------------------
+
+        order_items = []
 
         for pre_invoice_item in (
-            pre_invoice.items.select_related(
+            pre_invoice.items
+            .select_related(
                 "variant",
                 "product_snapshot",
             )
         ):
 
-            # -------------------------------------------------
-            # Copy PreInvoice Data Exactly
-            #
-            # No new snapshot is created.
-            # No price is recalculated.
-            # No inventory is checked.
-            # -------------------------------------------------
+            order_item = (
+                OrderItem.objects.create(
+                    order=order,
 
-            OrderItem.objects.create(
-                order=order,
+                    variant=(
+                        pre_invoice_item.variant
+                    ),
 
-                variant=(
-                    pre_invoice_item.variant
-                ),
+                    product_snapshot=(
+                        pre_invoice_item
+                        .product_snapshot
+                    ),
 
-                product_snapshot=(
-                    pre_invoice_item.product_snapshot
-                ),
+                    quantity=(
+                        pre_invoice_item.quantity
+                    ),
 
-                quantity=(
-                    pre_invoice_item.quantity
-                ),
+                    unit_price=(
+                        pre_invoice_item.unit_price
+                    ),
 
-                unit_price=(
-                    pre_invoice_item.unit_price
-                ),
+                    discount_amount=(
+                        pre_invoice_item
+                        .discount_amount
+                    ),
 
-                discount_amount=(
-                    pre_invoice_item.discount_amount
-                ),
-
-                total_price=(
-                    pre_invoice_item.total_price
-                ),
+                    total_price=(
+                        pre_invoice_item
+                        .total_price
+                    ),
+                )
             )
 
-        # =================================================
-        # 3. Attach Availability Reservation
-        # =================================================
+            order_items.append(
+                order_item,
+            )
+
+        # ---------------------------------------------
+        # Find Availability Request
+        # ---------------------------------------------
 
         availability_request = (
             AvailabilityRequest.objects
@@ -588,11 +701,63 @@ class CheckoutService:
             .first()
         )
 
+        # ---------------------------------------------
+        # Attach Availability Reservation
+        # ---------------------------------------------
+
         if availability_request:
 
-            ReservationService.attach_availability_reservation_to_order(
-                order=order,
-                availability_request=availability_request,
+            reservation = (
+                ReservationService
+                .attach_availability_reservation_to_order(
+                    order=order,
+                    availability_request=(
+                        availability_request
+                    ),
+                )
             )
+
+            if not reservation:
+
+                raise (
+                    custom_exceptions
+                    .InventoryException(
+                        detail=(
+                            "رزرو موجودی مرتبط با "
+                            "درخواست موجودی یافت نشد "
+                            "یا منقضی شده است. "
+                            "امکان ایجاد سفارش وجود ندارد."
+                        ),
+                    )
+                )
+
+        # ---------------------------------------------
+        # Log Order Creation
+        # ---------------------------------------------
+
+        log_orders(
+            event="ORDER_CREATED_FROM_PREINVOICE",
+            object_id=order.pk,
+            object_repr=str(order),
+            user=order.user,
+            changes={
+                "status": {
+                    "old": None,
+                    "new": str(
+                        OrderStatus.PENDING
+                    ),
+                },
+                "pre_invoice": {
+                    "old": None,
+                    "new": pre_invoice.pk,
+                },
+                "items_count": {
+                    "old": None,
+                    "new": len(
+                        order_items
+                    ),
+                },
+            },
+        )
 
         return order

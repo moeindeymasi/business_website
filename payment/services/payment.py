@@ -14,6 +14,10 @@ from django.utils import (
     timezone,
 )
 
+from common.utils.logger import (
+    log_payment,
+)
+
 from orders import (
     custom_exceptions as orders_custom_exceptions
 )
@@ -37,7 +41,6 @@ from ..models import (
 from orders.services.order_creation import (
     OrderCreationService,
 )
-
 
 from orders.services.reservation import (
     ReservationService,
@@ -98,6 +101,27 @@ class PaymentService:
             "is_valid"
         ]:
 
+            log_payment(
+                event=(
+                    "PAYMENT_ATTEMPT_CONFIRMATION_REQUIRED"
+                ),
+                object_id=order_id,
+                status="confirmation_required",
+                details={
+                    "confirmation_type": (
+                        adjustment_result.get(
+                            "confirmation_type"
+                        )
+                    ),
+                    "shortages_count": len(
+                        adjustment_result.get(
+                            "shortages",
+                            [],
+                        )
+                    ),
+                },
+            )
+
             return {
                 "success": False,
                 "requires_confirmation": True,
@@ -144,6 +168,15 @@ class PaymentService:
 
         if not order.items.exists():
 
+            log_payment(
+                event=(
+                    "PAYMENT_ATTEMPT_ORDER_INVALID"
+                ),
+                object_id=order.id,
+                status="failed",
+                reason="order_has_no_valid_items",
+            )
+
             raise (
                 orders_custom_exceptions
                 .OrderValidationException(
@@ -167,7 +200,11 @@ class PaymentService:
             )
         )
 
+        expired_old_attempts_count = 0
+
         for old_attempt in old_attempts:
+
+            old_status = old_attempt.status
 
             PaymentAttemptStateMachine.transition(
                 payment_attempt_id=(
@@ -180,6 +217,27 @@ class PaymentService:
 
             ReservationService.release_payment_reservations(
                 payment_attempt=old_attempt,
+            )
+
+            expired_old_attempts_count += 1
+
+            log_payment(
+                event=(
+                    "PAYMENT_ATTEMPT_OLD_PENDING_FAILED"
+                ),
+                object_id=old_attempt.id,
+                user=order.user,
+                status="failed",
+                changes={
+                    "status": {
+                        "old": old_status,
+                        "new": (
+                            PaymentAttemptStatus.FAILED
+                        ),
+                    }
+                },
+                order_id=order.id,
+                reason="replaced_by_new_payment_attempt",
             )
 
         # -------------------------------------------------
@@ -215,6 +273,20 @@ class PaymentService:
             )
         )
 
+        log_payment(
+            event="PAYMENT_ATTEMPT_CREATED",
+            object_id=payment_attempt.id,
+            user=order.user,
+            status=PaymentAttemptStatus.PENDING,
+            order_id=order.id,
+            gateway=payment_attempt.gateway,
+            amount=str(payment_attempt.amount),
+            expiration_minutes=expiration_minutes,
+            replaced_pending_attempts=(
+                expired_old_attempts_count
+            ),
+        )
+
         # -------------------------------------------------
         # 9. Reservation
         #
@@ -233,12 +305,36 @@ class PaymentService:
             )
         )
 
-        if not reused_reservation:
+        if reused_reservation:
+
+            log_payment(
+                event=(
+                    "PAYMENT_ATTEMPT_AVAILABILITY_RESERVATION_REUSED"
+                ),
+                object_id=payment_attempt.id,
+                user=order.user,
+                status="success",
+                order_id=order.id,
+                reservation_reused=True,
+            )
+
+        else:
 
             ReservationService.create_order_reservations(
                 order=order,
                 payment_attempt=payment_attempt,
                 items=order.items.all(),
+            )
+
+            log_payment(
+                event=(
+                    "PAYMENT_ATTEMPT_ORDER_RESERVATIONS_CREATED"
+                ),
+                object_id=payment_attempt.id,
+                user=order.user,
+                status="success",
+                order_id=order.id,
+                reservation_reused=False,
             )
 
         # -------------------------------------------------
@@ -286,10 +382,29 @@ class PaymentService:
 
         if not payment_attempt:
 
+            log_payment(
+                event=(
+                    "PAYMENT_ATTEMPT_INITIATION_NOT_FOUND"
+                ),
+                object_id=payment_attempt_id,
+                user=user,
+                status="failed",
+            )
+
             raise (
                 custom_exceptions
                 .PaymentAttemptNotFoundException()
             )
+
+        log_payment(
+            event="PAYMENT_ATTEMPT_INITIATION_STARTED",
+            object_id=payment_attempt.id,
+            user=user,
+            status=payment_attempt.status,
+            order_id=payment_attempt.order.id,
+            gateway=payment_attempt.gateway,
+            amount=str(payment_attempt.amount),
+        )
 
         # -------------------------------------------------
         # 2. Validate State
@@ -299,6 +414,24 @@ class PaymentService:
             payment_attempt.status
             != PaymentAttemptStatus.PENDING
         ):
+
+            log_payment(
+                event=(
+                    "PAYMENT_ATTEMPT_INITIATION_INVALID_STATE"
+                ),
+                object_id=payment_attempt.id,
+                user=user,
+                status="failed",
+                order_id=payment_attempt.order.id,
+                changes={
+                    "status": {
+                        "current": payment_attempt.status,
+                        "required": (
+                            PaymentAttemptStatus.PENDING
+                        ),
+                    }
+                },
+            )
 
             raise (
                 custom_exceptions
@@ -333,6 +466,24 @@ class PaymentService:
                 payment_attempt=payment_attempt,
             )
 
+            log_payment(
+                event="PAYMENT_ATTEMPT_INITIATION_EXPIRED",
+                object_id=payment_attempt.id,
+                user=user,
+                status="failed",
+                order_id=payment_attempt.order.id,
+                changes={
+                    "status": {
+                        "old": (
+                            PaymentAttemptStatus.PENDING
+                        ),
+                        "new": (
+                            PaymentAttemptStatus.FAILED
+                        ),
+                    }
+                },
+            )
+
             raise (
                 custom_exceptions
                 .PaymentAttemptExpiredException()
@@ -342,20 +493,39 @@ class PaymentService:
         # 4. Resolve Gateway
         # -------------------------------------------------
 
-        gateway_provider = (
-            PaymentGatewayService
-            .get_provider(
-                gateway_name=(
-                    payment_attempt.gateway
-                ),
+        try:
+
+            gateway_provider = (
+                PaymentGatewayService
+                .get_provider(
+                    gateway_name=(
+                        payment_attempt.gateway
+                    ),
+                )
             )
-        )
+
+        except Exception as exc:
+
+            log_payment(
+                event=(
+                    "PAYMENT_ATTEMPT_GATEWAY_RESOLUTION_FAILED"
+                ),
+                object_id=payment_attempt.id,
+                user=user,
+                status="failed",
+                exception=exc,
+                order_id=payment_attempt.order.id,
+                gateway=payment_attempt.gateway,
+            )
+
+            raise
 
         # -------------------------------------------------
         # 5. Callback URL
         # -------------------------------------------------
 
         if not callback_url:
+
             callback_url = (
                 f"{settings.PAYMENT_CALLBACK_URL}"
                 f"/{payment_attempt.gateway}/"
@@ -365,36 +535,55 @@ class PaymentService:
         # 6. Request Payment
         # -------------------------------------------------
 
-        payment_result = (
-            gateway_provider
-            .request_payment(
-                amount=payment_attempt.amount,
+        try:
 
-                callback_url=callback_url,
+            payment_result = (
+                gateway_provider
+                .request_payment(
+                    amount=payment_attempt.amount,
 
-                order_id=payment_attempt.order.id,
+                    callback_url=callback_url,
 
-                description=(
-                    f"پرداخت سفارش "
-                    f"{payment_attempt.order.order_number}"
-                ),
+                    order_id=payment_attempt.order.id,
 
-                metadata={
-                    "order_id": str(
-                        payment_attempt.order.id
+                    description=(
+                        f"پرداخت سفارش "
+                        f"{payment_attempt.order.order_number}"
                     ),
 
-                    "order_number": (
-                        payment_attempt
-                        .order
-                        .order_number
-                    ),
-                },
+                    metadata={
+                        "order_id": str(
+                            payment_attempt.order.id
+                        ),
+
+                        "order_number": (
+                            payment_attempt
+                            .order
+                            .order_number
+                        ),
+                    },
+                )
             )
-        )
+
+        except Exception as exc:
+
+            log_payment(
+                event=(
+                    "PAYMENT_ATTEMPT_INITIATION_FAILED"
+                ),
+                object_id=payment_attempt.id,
+                user=user,
+                status="failed",
+                exception=exc,
+                order_id=payment_attempt.order.id,
+                gateway=payment_attempt.gateway,
+                amount=str(payment_attempt.amount),
+            )
+
+            raise
 
         # -------------------------------------------------
-        # 6. Save Authority
+        # 7. Save Authority
         # -------------------------------------------------
 
         payment_attempt.authority = (
@@ -410,8 +599,18 @@ class PaymentService:
             ],
         )
 
+        log_payment(
+            event="PAYMENT_ATTEMPT_INITIATED",
+            object_id=payment_attempt.id,
+            user=user,
+            status=PaymentAttemptStatus.PENDING,
+            order_id=payment_attempt.order.id,
+            gateway=payment_attempt.gateway,
+            authority_received=True,
+        )
+
         # -------------------------------------------------
-        # 7. Return
+        # 8. Return
         # -------------------------------------------------
 
         return {
@@ -457,6 +656,33 @@ class PaymentService:
                 ),
             )
 
+            log_payment(
+                event="PAYMENT_ATTEMPT_EXPIRED",
+                object_id=payment_attempt.id,
+                user=payment_attempt.order.user,
+                status=(
+                    PaymentAttemptStatus.EXPIRED
+                ),
+                order_id=payment_attempt.order_id,
+                gateway=payment_attempt.gateway,
+                changes={
+                    "status": {
+                        "old": (
+                            PaymentAttemptStatus.PENDING
+                        ),
+                        "new": (
+                            PaymentAttemptStatus.EXPIRED
+                        ),
+                    }
+                },
+            )
+
             count += 1
+
+        log_payment(
+            event="PAYMENT_ATTEMPTS_EXPIRATION_BATCH_COMPLETED",
+            status="success",
+            expired_count=count,
+        )
 
         return count

@@ -18,6 +18,10 @@ from django.utils import (
     timezone,
 )
 
+from common.utils.logger import (
+    log_orders,
+)
+
 from products.models import (
     ProductVariant,
 )
@@ -210,6 +214,39 @@ class ReservationService:
             )
         )
 
+        log_orders(
+            event="RESERVATION_CREATED",
+            object_id=reservation.pk,
+            object_repr=str(reservation),
+            user=(
+                order.user
+                if order
+                else (
+                    availability_request.user
+                    if availability_request
+                    else None
+                )
+            ),
+            changes={
+                "status": {
+                    "old": None,
+                    "new": str(
+                        reservation.status
+                    ),
+                },
+                "quantity": {
+                    "old": None,
+                    "new": reservation.quantity,
+                },
+                "expires_date": {
+                    "old": None,
+                    "new": (
+                        reservation.expires_date.isoformat()
+                    ),
+                },
+            },
+        )
+
         return reservation
 
     # =====================================================
@@ -251,10 +288,22 @@ class ReservationService:
         reservations = []
 
         # -------------------------------------------------
+        # Deterministic Lock Order
+        # -------------------------------------------------
+
+        ordered_items = sorted(
+            items,
+            key=lambda item: (
+                item.variant_id,
+                item.pk,
+            ),
+        )
+
+        # -------------------------------------------------
         # Create Reservation For Each Item
         # -------------------------------------------------
 
-        for item in items:
+        for item in ordered_items:
 
             reservation = (
                 cls._create_reservation(
@@ -271,6 +320,27 @@ class ReservationService:
             reservations.append(
                 reservation,
             )
+
+        log_orders(
+            event="ORDER_RESERVATIONS_CREATED",
+            object_id=order.pk,
+            object_repr=str(order),
+            user=order.user,
+            changes={
+                "reservations_count": {
+                    "old": None,
+                    "new": len(reservations),
+                },
+                "payment_attempt": {
+                    "old": None,
+                    "new": (
+                        payment_attempt.pk
+                        if payment_attempt
+                        else None
+                    ),
+                },
+            },
+        )
 
         return reservations
 
@@ -314,7 +384,7 @@ class ReservationService:
         # Create Reservation
         # -------------------------------------------------
 
-        return (
+        reservation = (
             cls._create_reservation(
                 variant=variant,
                 quantity=quantity,
@@ -324,6 +394,21 @@ class ReservationService:
                 ),
             )
         )
+
+        log_orders(
+            event="AVAILABILITY_RESERVATION_CREATED",
+            object_id=reservation.pk,
+            object_repr=str(reservation),
+            user=availability_request.user,
+            changes={
+                "availability_request": {
+                    "old": None,
+                    "new": availability_request.pk,
+                },
+            },
+        )
+
+        return reservation
 
     # =====================================================
     # Get Active Availability Reservation
@@ -413,6 +498,14 @@ class ReservationService:
         # Transfer To Payment
         # -------------------------------------------------
 
+        old_payment_attempt = (
+            reservation.payment_attempt_id
+        )
+
+        old_expires_date = (
+            reservation.expires_date
+        )
+
         reservation.payment_attempt = (
             payment_attempt
         )
@@ -427,6 +520,27 @@ class ReservationService:
                 "expires_date",
                 "updated_date",
             ],
+        )
+
+        log_orders(
+            event="AVAILABILITY_RESERVATION_TRANSFERRED_TO_PAYMENT",
+            object_id=reservation.pk,
+            object_repr=str(reservation),
+            user=order.user,
+            changes={
+                "payment_attempt": {
+                    "old": old_payment_attempt,
+                    "new": payment_attempt.pk,
+                },
+                "expires_date": {
+                    "old": (
+                        old_expires_date.isoformat()
+                    ),
+                    "new": (
+                        reservation.expires_date.isoformat()
+                    ),
+                },
+            },
         )
 
         return reservation
@@ -449,6 +563,10 @@ class ReservationService:
                 order=order,
                 status=ReservationStatus.ACTIVE,
             )
+            .order_by(
+                "variant_id",
+                "id",
+            )
         )
 
         if not reservations.exists():
@@ -464,6 +582,8 @@ class ReservationService:
                 )
             )
 
+        finalized_count = 0
+
         for reservation in reservations:
 
             variant = (
@@ -473,6 +593,8 @@ class ReservationService:
                     pk=reservation.variant_id,
                 )
             )
+
+            old_stock = variant.stock
 
             if (
                 variant.stock
@@ -508,6 +630,42 @@ class ReservationService:
                 ),
             )
 
+            log_orders(
+                event="RESERVATION_FINALIZED",
+                object_id=reservation.pk,
+                object_repr=str(reservation),
+                user=order.user,
+                changes={
+                    "status": {
+                        "old": str(
+                            ReservationStatus.ACTIVE
+                        ),
+                        "new": str(
+                            ReservationStatus.FINALIZED
+                        ),
+                    },
+                    "stock": {
+                        "old": old_stock,
+                        "new": variant.stock,
+                    },
+                },
+            )
+
+            finalized_count += 1
+
+        log_orders(
+            event="ORDER_RESERVATIONS_FINALIZED",
+            object_id=order.pk,
+            object_repr=str(order),
+            user=order.user,
+            changes={
+                "reservations_count": {
+                    "old": None,
+                    "new": finalized_count,
+                },
+            },
+        )
+
     # =====================================================
     # Release Reservations For Failed Payment
     # =====================================================
@@ -530,6 +688,8 @@ class ReservationService:
             )
         )
 
+        released_count = 0
+
         for reservation in reservations:
 
             ReservationStateMachine.transition(
@@ -537,6 +697,44 @@ class ReservationService:
                 target_status=(
                     ReservationStatus.RELEASED
                 ),
+            )
+
+            log_orders(
+                event="RESERVATION_RELEASED",
+                object_id=reservation.pk,
+                object_repr=str(reservation),
+                user=payment_attempt.order.user,
+                changes={
+                    "status": {
+                        "old": str(
+                            ReservationStatus.ACTIVE
+                        ),
+                        "new": str(
+                            ReservationStatus.RELEASED
+                        ),
+                    },
+                    "payment_attempt": {
+                        "old": payment_attempt.pk,
+                        "new": None,
+                    },
+                },
+            )
+
+            released_count += 1
+
+        if released_count:
+
+            log_orders(
+                event="PAYMENT_RESERVATIONS_RELEASED",
+                object_id=payment_attempt.pk,
+                object_repr=str(payment_attempt),
+                user=payment_attempt.order.user,
+                changes={
+                    "reservations_count": {
+                        "old": None,
+                        "new": released_count,
+                    },
+                },
             )
 
     # =====================================================
@@ -558,11 +756,19 @@ class ReservationService:
                 status=ReservationStatus.ACTIVE,
                 expires_date__lte=now,
             )
+            .select_related(
+                "order",
+                "order__user",
+                "availability_request",
+                "availability_request__user",
+            )
         )
 
         count = 0
 
         for reservation in expired_reservations:
+
+            old_status = reservation.status
 
             ReservationStateMachine.transition(
                 reservation_id=reservation.id,
@@ -571,7 +777,44 @@ class ReservationService:
                 ),
             )
 
+            log_orders(
+                event="RESERVATION_EXPIRED",
+                object_id=reservation.pk,
+                object_repr=str(reservation),
+                user=(
+                    reservation.order.user
+                    if reservation.order
+                    else (
+                        reservation
+                        .availability_request
+                        .user
+                        if reservation.availability_request
+                        else None
+                    )
+                ),
+                changes={
+                    "status": {
+                        "old": str(old_status),
+                        "new": str(
+                            ReservationStatus.EXPIRED
+                        ),
+                    },
+                },
+            )
+
             count += 1
+
+        if count:
+
+            log_orders(
+                event="RESERVATIONS_EXPIRED_BATCH",
+                changes={
+                    "count": {
+                        "old": None,
+                        "new": count,
+                    },
+                },
+            )
 
         return count
 
@@ -599,6 +842,8 @@ class ReservationService:
 
             return None
 
+        old_order = reservation.order_id
+
         reservation.order = order
 
         reservation.save(
@@ -606,6 +851,19 @@ class ReservationService:
                 "order",
                 "updated_date",
             ],
+        )
+
+        log_orders(
+            event="AVAILABILITY_RESERVATION_ATTACHED_TO_ORDER",
+            object_id=reservation.pk,
+            object_repr=str(reservation),
+            user=order.user,
+            changes={
+                "order": {
+                    "old": old_order,
+                    "new": order.pk,
+                },
+            },
         )
 
         return reservation

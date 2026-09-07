@@ -10,6 +10,10 @@ from django.utils import (
     timezone,
 )
 
+from common.utils.logger import (
+    log_orders,
+)
+
 from products.models import (
     ProductVariant,
 )
@@ -50,8 +54,12 @@ class InventoryService:
         # -------------------------------------------------
         # Exclude own order reservations if specified
         # -------------------------------------------------
+
         if exclude_order:
-            query = query.exclude(order=exclude_order)
+
+            query = query.exclude(
+                order=exclude_order
+            )
 
         reserved = (
             query
@@ -184,7 +192,10 @@ class InventoryService:
             "variant_id": variant.pk,
             "requested_quantity": requested_quantity,
             "available_quantity": available_quantity,
-            "is_fully_available": requested_quantity <= available_quantity,
+            "is_fully_available": (
+                requested_quantity
+                <= available_quantity
+            ),
         }
 
     # =====================================================
@@ -217,11 +228,26 @@ class InventoryService:
                 result,
             )
 
-            if not result["is_fully_available"]:
+            if not result[
+                "is_fully_available"
+            ]:
 
                 shortages.append(
                     result,
                 )
+
+        if shortages:
+
+            log_orders(
+                event="INVENTORY_SHORTAGE_DETECTED",
+                user=cart.user,
+                changes={
+                    "shortages_count": {
+                        "old": None,
+                        "new": len(shortages),
+                    }
+                },
+            )
 
         return {
             "all_available": len(shortages) == 0,
@@ -240,7 +266,9 @@ class InventoryService:
         quantities=None,
         allow_partial=False,
     ):
+
         if quantities is not None:
+
             quantities = {
                 int(variant_id): quantity
                 for variant_id, quantity
@@ -273,13 +301,32 @@ class InventoryService:
                 allow_partial=allow_partial,
             )
 
-            resolved_quantities[item.variant_id] = result["final_quantity"]
+            resolved_quantities[
+                item.variant_id
+            ] = result[
+                "final_quantity"
+            ]
 
-            if not result["is_fully_available"]:
+            if not result[
+                "is_fully_available"
+            ]:
 
                 shortages.append(
                     result,
                 )
+
+        if shortages:
+
+            log_orders(
+                event="INVENTORY_QUANTITY_RESOLUTION_FAILED",
+                user=cart.user,
+                changes={
+                    "shortages_count": {
+                        "old": None,
+                        "new": len(shortages),
+                    }
+                },
+            )
 
         return {
             "all_available": len(shortages) == 0,

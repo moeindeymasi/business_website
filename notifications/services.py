@@ -29,8 +29,8 @@ class SmsService:
     ):
 
         return bool(
-            cls.phone_regex.match(
-                phone
+            cls.phone_regex.fullmatch(
+                phone,
             )
         )
 

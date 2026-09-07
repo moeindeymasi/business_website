@@ -18,6 +18,7 @@ cms_logger = logging.getLogger("cms")
 gallery_logger = logging.getLogger("gallery")
 discounts_logger = logging.getLogger("discounts")
 cart_logger = logging.getLogger("cart")
+orders_logger = logging.getLogger("orders")
 
 
 def get_client_ip(request):
@@ -316,6 +317,14 @@ def log_discount(event, **kwargs):
 def log_cart(event, **kwargs):
     write_log(
         logger=cart_logger,
+        event=event,
+        **kwargs,
+    )
+
+
+def log_orders(event, **kwargs):
+    write_log(
+        logger=orders_logger,
         event=event,
         **kwargs,
     )

@@ -14,6 +14,10 @@ from django.utils import (
     timezone,
 )
 
+from common.utils.logger import (
+    log_orders,
+)
+
 from ..enums import (
     AvailabilityRequestStatus,
     ReservationStatus,
@@ -37,10 +41,6 @@ from .pricing import (
 
 from .preinvoice import (
     PreInvoiceService,
-)
-
-from .reservation import (
-    ReservationService,
 )
 
 from orders import (
@@ -244,9 +244,12 @@ class AvailabilityRequestCheckoutService:
             or 0
         )
 
-        available_quantity = (
-            variant.stock
-            - reserved_quantity
+        available_quantity = max(
+            (
+                variant.stock
+                - reserved_quantity
+            ),
+            0,
         )
 
         if quantity > available_quantity:
@@ -396,29 +399,45 @@ class AvailabilityRequestCheckoutService:
         )
 
         # -----------------------------------------------------
-        # No Active Reservation
+        # Existing Reservation
         # -----------------------------------------------------
 
-        if not reservation:
+        if reservation:
 
-            inventory_result = (
-                cls.check_inventory(
-                    variant=variant,
-                    quantity=approved_quantity,
-                )
+            available_quantity = (
+                reservation.quantity
             )
 
-        # -----------------------------------------------------
-        # Active Reservation Exists
-        #
-        # Its quantity is already reserved for
-        # this user/request.
-        # -----------------------------------------------------
+            if (
+                accepted
+                and accepted_quantities
+            ):
 
-        else:
+                accepted_quantity = (
+                    cls.resolve_accepted_quantity(
+                        availability_request=(
+                            availability_request
+                        ),
+                        accepted_quantities=(
+                            accepted_quantities
+                        ),
+                    )
+                )
+
+                if (
+                    accepted_quantity
+                    <= available_quantity
+                ):
+
+                    return {
+                        "requires_confirmation": False,
+                        "quantity": accepted_quantity,
+                        "shortages": [],
+                        "reservation": reservation,
+                    }
 
             if (
-                reservation.quantity
+                available_quantity
                 < approved_quantity
             ):
 
@@ -434,19 +453,30 @@ class AvailabilityRequestCheckoutService:
                                 approved_quantity
                             ),
                             "available_quantity": (
-                                reservation.quantity
+                                available_quantity
                             ),
                         },
                     ],
                     "reservation": reservation,
                 }
 
-            inventory_result = {
-                "all_available": True,
-                "available_quantity": (
-                    reservation.quantity
-                ),
+            return {
+                "requires_confirmation": False,
+                "quantity": approved_quantity,
+                "shortages": [],
+                "reservation": reservation,
             }
+
+        # -----------------------------------------------------
+        # No Active Reservation
+        # -----------------------------------------------------
+
+        inventory_result = (
+            cls.check_inventory(
+                variant=variant,
+                quantity=approved_quantity,
+            )
+        )
 
         # -----------------------------------------------------
         # Everything Available
@@ -460,7 +490,7 @@ class AvailabilityRequestCheckoutService:
                 "requires_confirmation": False,
                 "quantity": approved_quantity,
                 "shortages": [],
-                "reservation": reservation,
+                "reservation": None,
             }
 
         # -----------------------------------------------------
@@ -500,7 +530,7 @@ class AvailabilityRequestCheckoutService:
                 "shortages": [
                     shortage,
                 ],
-                "reservation": reservation,
+                "reservation": None,
             }
 
         # -----------------------------------------------------
@@ -526,28 +556,8 @@ class AvailabilityRequestCheckoutService:
             cls.check_inventory(
                 variant=variant,
                 quantity=accepted_quantity,
-                own_reservation=reservation,
             )
         )
-
-        # -----------------------------------------------------
-        # If User's Existing Reservation Can Cover
-        # The Accepted Quantity
-        # -----------------------------------------------------
-
-        if reservation:
-
-            if (
-                accepted_quantity
-                <= reservation.quantity
-            ):
-
-                return {
-                    "requires_confirmation": False,
-                    "quantity": accepted_quantity,
-                    "shortages": [],
-                    "reservation": reservation,
-                }
 
         # -----------------------------------------------------
         # Still Not Available
@@ -575,14 +585,14 @@ class AvailabilityRequestCheckoutService:
                         ),
                     },
                 ],
-                "reservation": reservation,
+                "reservation": None,
             }
 
         return {
             "requires_confirmation": False,
             "quantity": accepted_quantity,
             "shortages": [],
-            "reservation": reservation,
+            "reservation": None,
         }
 
     # =========================================================
@@ -601,6 +611,22 @@ class AvailabilityRequestCheckoutService:
         accepted=False,
         accepted_quantities=None,
     ):
+
+        # -----------------------------------------------------
+        # Lock Request
+        # -----------------------------------------------------
+
+        availability_request = (
+            availability_request.__class__.objects
+            .select_for_update()
+            .select_related(
+                "variant",
+                "variant__product",
+            )
+            .get(
+                pk=availability_request.pk,
+            )
+        )
 
         # -----------------------------------------------------
         # Validate Request
@@ -645,6 +671,32 @@ class AvailabilityRequestCheckoutService:
         if quantity_result[
             "requires_confirmation"
         ]:
+
+            log_orders(
+                event=(
+                    "AVAILABILITY_CHECKOUT_CONFIRMATION_REQUIRED"
+                ),
+                object_id=(
+                    availability_request.pk
+                ),
+                object_repr=(
+                    str(availability_request)
+                ),
+                changes={
+                    "requires_confirmation": {
+                        "old": False,
+                        "new": True,
+                    },
+                    "shortage_count": {
+                        "old": 0,
+                        "new": len(
+                            quantity_result[
+                                "shortages"
+                            ]
+                        ),
+                    },
+                },
+            )
 
             return {
                 "requires_confirmation": True,
@@ -873,6 +925,31 @@ class AvailabilityRequestCheckoutService:
                 "pre_invoice",
                 "updated_date",
             ],
+        )
+
+        log_orders(
+            event=(
+                "AVAILABILITY_REQUEST_PREINVOICE_CREATED"
+            ),
+            object_id=(
+                availability_request.pk
+            ),
+            object_repr=(
+                str(availability_request)
+            ),
+            changes={
+                "pre_invoice_id": {
+                    "old": None,
+                    "new": pre_invoice.pk,
+                },
+                "quantity": {
+                    "old": (
+                        availability_request
+                        .approved_quantity
+                    ),
+                    "new": quantity,
+                },
+            },
         )
 
         return {

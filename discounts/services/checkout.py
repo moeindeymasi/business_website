@@ -14,6 +14,9 @@ from .. import (
     custom_exceptions,
 )
 
+from common.utils.logger import (
+    log_discount,
+)
 
 # =========================================================
 # Checkout Discount Service
@@ -231,8 +234,27 @@ class CheckoutDiscountService:
             )
         )
 
+        old_is_used = discount.is_used
+
         discount.is_used = True
-        discount.save()
+
+        discount.save(
+            update_fields=[
+                "is_used"
+            ]
+        )
+
+        log_discount(
+            event="PERSONAL_DISCOUNT_CODE_USED",
+            object_id=discount.pk,
+            object_repr=str(discount),
+            changes={
+                "is_used": {
+                    "old": str(old_is_used),
+                    "new": str(discount.is_used),
+                }
+            },
+        )
 
     # =====================================================
     # Free Discount Code
@@ -250,5 +272,24 @@ class CheckoutDiscountService:
             )
         )
 
+        old_is_used = discount.is_used
+
         discount.is_used = False
-        discount.save()
+
+        discount.save(
+            update_fields=[
+                "is_used"
+            ]
+        )
+
+        log_discount(
+            event="PERSONAL_DISCOUNT_CODE_FREED",
+            object_id=discount.pk,
+            object_repr=str(discount),
+            changes={
+                "is_used": {
+                    "old": str(old_is_used),
+                    "new": str(discount.is_used),
+                }
+            },
+        )

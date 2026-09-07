@@ -2,6 +2,10 @@ from django.conf import (
     settings,
 )
 
+from common.utils.logger import (
+    log_auth,
+)
+
 from .providers.raygan import (
     RayganOtpSMSProvider,
 )
@@ -16,7 +20,16 @@ def send_otp_sms(
     code,
 ):
 
-    if settings.SMS_PROVIDER == "raygan":
+    provider_name = (
+        settings.SMS_PROVIDER
+    )
+
+    log_auth(
+        event="PHONE_OTP_PROVIDER_SELECTED",
+        provider=provider_name,
+    )
+
+    if provider_name == "raygan":
 
         provider = (
             RayganOtpSMSProvider()
@@ -26,6 +39,12 @@ def send_otp_sms(
             phone=phone,
             code=code,
         )
+
+    log_auth(
+        event="PHONE_OTP_PROVIDER_NOT_CONFIGURED",
+        level="error",
+        provider=provider_name,
+    )
 
     raise ValueError(
         "OTP SMS provider is not configured."

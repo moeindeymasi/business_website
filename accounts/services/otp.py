@@ -20,6 +20,10 @@ from django.utils import (
     timezone,
 )
 
+from common.utils.logger import (
+    log_auth,
+)
+
 from .. import (
     custom_exceptions,
 )
@@ -30,6 +34,31 @@ OTP_KEY_PREFIX = "auth:phone_otp"
 OTP_COOLDOWN_PREFIX = (
     "auth:phone_otp_cooldown"
 )
+
+
+# =========================================================
+# Phone Mask
+# =========================================================
+
+def mask_phone(
+    phone,
+):
+
+    phone = str(
+        phone
+    )
+
+    if len(
+        phone
+    ) < 7:
+
+        return phone
+
+    return (
+        f"{phone[:4]}"
+        f"*****"
+        f"{phone[-2:]}"
+    )
 
 
 # =========================================================
@@ -59,8 +88,10 @@ class PhoneOTPService:
         phone,
     ):
 
-        phone = cls._normalize_phone(
-            phone
+        phone = (
+            cls._normalize_phone(
+                phone
+            )
         )
 
         return (
@@ -73,8 +104,10 @@ class PhoneOTPService:
         phone,
     ):
 
-        phone = cls._normalize_phone(
-            phone
+        phone = (
+            cls._normalize_phone(
+                phone
+            )
         )
 
         return (
@@ -126,24 +159,45 @@ class PhoneOTPService:
         phone,
     ):
 
-        # =====================================================
+        # =================================================
         # OTP Verification Disabled
-        # =====================================================
+        # =================================================
 
         if not settings.PHONE_OTP_VERIFICATION:
 
-            raise (
-                custom_exceptions.PhoneOTPDisabledException()
+            log_auth(
+                event="PHONE_OTP_SEND_REJECTED",
+                level="warning",
+                phone=mask_phone(
+                    phone
+                ),
+                reason="OTP_VERIFICATION_DISABLED",
             )
 
-        # =====================================================
+            raise (
+                custom_exceptions
+                .PhoneOTPDisabledException()
+            )
+
+        # =================================================
         # Normalize Phone
-        # =====================================================
+        # =================================================
 
         phone = (
             cls._normalize_phone(
                 phone,
             )
+        )
+
+        masked_phone = (
+            mask_phone(
+                phone
+            )
+        )
+
+        log_auth(
+            event="PHONE_OTP_SEND_REQUESTED",
+            phone=masked_phone,
         )
 
         cooldown_key = (
@@ -152,9 +206,9 @@ class PhoneOTPService:
             )
         )
 
-        # -------------------------------------------------
+        # =================================================
         # Cooldown
-        # -------------------------------------------------
+        # =================================================
 
         if not cache.add(
             cooldown_key,
@@ -165,6 +219,16 @@ class PhoneOTPService:
             ),
         ):
 
+            log_auth(
+                event="PHONE_OTP_SEND_COOLDOWN",
+                level="warning",
+                phone=masked_phone,
+                cooldown_seconds=(
+                    settings
+                    .PHONE_OTP_RESEND_COOLDOWN_SECONDS
+                ),
+            )
+
             return {
                 "success": False,
                 "error": (
@@ -173,11 +237,13 @@ class PhoneOTPService:
                 ),
             }
 
-        # -------------------------------------------------
+        # =================================================
         # Generate OTP
-        # -------------------------------------------------
+        # =================================================
 
-        code = cls.generate_code()
+        code = (
+            cls.generate_code()
+        )
 
         expires_at = (
             timezone.now()
@@ -190,8 +256,10 @@ class PhoneOTPService:
         )
 
         data = {
-            "code_hash": cls._hash_code(
-                code
+            "code_hash": (
+                cls._hash_code(
+                    code
+                )
             ),
             "attempts": 0,
             "expires_at": (
@@ -199,12 +267,14 @@ class PhoneOTPService:
             ),
         }
 
-        # -------------------------------------------------
-        # Save OTP in Redis
-        # -------------------------------------------------
+        # =================================================
+        # Save OTP in Cache
+        # =================================================
 
         cache.set(
-            cls._otp_key(phone),
+            cls._otp_key(
+                phone
+            ),
             data,
             timeout=(
                 settings
@@ -212,37 +282,106 @@ class PhoneOTPService:
             ),
         )
 
-        # -------------------------------------------------
-        # Send SMS
-        # -------------------------------------------------
-
-        result = OtpSmsService.send_otp(
-            phone=phone,
-            code=code,
+        log_auth(
+            event="PHONE_OTP_CREATED",
+            phone=masked_phone,
+            expires_in=(
+                settings
+                .PHONE_OTP_EXPIRE_SECONDS
+            ),
         )
 
-        # -------------------------------------------------
-        # SMS Failed
-        # -------------------------------------------------
+        # =================================================
+        # Send SMS
+        # =================================================
 
-        if not result["success"]:
+        try:
+
+            result = (
+                OtpSmsService
+                .send_otp(
+                    phone=phone,
+                    code=code,
+                )
+            )
+
+        except Exception as exc:
 
             cache.delete(
-                cls._otp_key(phone)
+                cls._otp_key(
+                    phone
+                )
             )
 
             cache.delete(
                 cooldown_key
             )
 
+            log_auth(
+                event="PHONE_OTP_SEND_EXCEPTION",
+                level="error",
+                exception=exc,
+                phone=masked_phone,
+            )
+
             return {
                 "success": False,
-                "error": result["error"],
+                "error": (
+                    "خطایی در ارسال کد تایید رخ داد."
+                ),
             }
 
-        # -------------------------------------------------
+        # =================================================
+        # SMS Failed
+        # =================================================
+
+        if not result[
+            "success"
+        ]:
+
+            cache.delete(
+                cls._otp_key(
+                    phone
+                )
+            )
+
+            cache.delete(
+                cooldown_key
+            )
+
+            log_auth(
+                event="PHONE_OTP_SEND_FAILED",
+                level="warning",
+                phone=masked_phone,
+                error=result.get(
+                    "error"
+                ),
+            )
+
+            return {
+                "success": False,
+                "error": result[
+                    "error"
+                ],
+            }
+
+        # =================================================
         # Success
-        # -------------------------------------------------
+        # =================================================
+
+        log_auth(
+            event="PHONE_OTP_SENT",
+            phone=masked_phone,
+            provider_message_id=(
+                result.get(
+                    "provider_message_id"
+                )
+            ),
+            expires_in=(
+                settings
+                .PHONE_OTP_EXPIRE_SECONDS
+            ),
+        )
 
         return {
             "success": True,
@@ -250,7 +389,8 @@ class PhoneOTPService:
                 "کد تایید با موفقیت ارسال شد."
             ),
             "expires_in": (
-                settings.PHONE_OTP_EXPIRE_SECONDS
+                settings
+                .PHONE_OTP_EXPIRE_SECONDS
             ),
         }
 
@@ -265,37 +405,64 @@ class PhoneOTPService:
         code,
     ):
 
-        phone = cls._normalize_phone(
-            phone
+        phone = (
+            cls._normalize_phone(
+                phone
+            )
         )
 
-        code = code.strip()
-
-        key = cls._otp_key(
-            phone
+        code = (
+            code.strip()
         )
 
-        data = cache.get(
-            key
+        masked_phone = (
+            mask_phone(
+                phone
+            )
         )
 
-        # -------------------------------------------------
+        log_auth(
+            event="PHONE_OTP_VERIFY_REQUESTED",
+            phone=masked_phone,
+        )
+
+        key = (
+            cls._otp_key(
+                phone
+            )
+        )
+
+        data = (
+            cache.get(
+                key
+            )
+        )
+
+        # =================================================
         # OTP Not Found
-        # -------------------------------------------------
+        # =================================================
 
         if not data:
+
+            log_auth(
+                event="PHONE_OTP_NOT_FOUND",
+                level="warning",
+                phone=masked_phone,
+            )
 
             return (
                 False,
                 "کد تایید وجود ندارد یا منقضی شده است.",
             )
 
-        # -------------------------------------------------
+        # =================================================
         # Expiration
-        # -------------------------------------------------
+        # =================================================
 
-        expires_at = data.get(
-            "expires_at"
+        expires_at = (
+            data.get(
+                "expires_at"
+            )
         )
 
         if (
@@ -308,18 +475,26 @@ class PhoneOTPService:
                 key
             )
 
+            log_auth(
+                event="PHONE_OTP_EXPIRED",
+                level="warning",
+                phone=masked_phone,
+            )
+
             return (
                 False,
                 "کد تایید منقضی شده است.",
             )
 
-        # -------------------------------------------------
+        # =================================================
         # Attempts
-        # -------------------------------------------------
+        # =================================================
 
-        attempts = data.get(
-            "attempts",
-            0,
+        attempts = (
+            data.get(
+                "attempts",
+                0,
+            )
         )
 
         if (
@@ -331,33 +506,48 @@ class PhoneOTPService:
                 key
             )
 
+            log_auth(
+                event="PHONE_OTP_MAX_ATTEMPTS_REACHED",
+                level="warning",
+                phone=masked_phone,
+                attempts=attempts,
+            )
+
             return (
                 False,
                 "تعداد تلاش‌های مجاز برای این کد تمام شده است.",
             )
 
-        # -------------------------------------------------
+        # =================================================
         # Compare Hash
-        # -------------------------------------------------
+        # =================================================
 
-        expected_hash = data[
-            "code_hash"
-        ]
-
-        actual_hash = cls._hash_code(
-            code
+        expected_hash = (
+            data[
+                "code_hash"
+            ]
         )
+
+        actual_hash = (
+            cls._hash_code(
+                code
+            )
+        )
+
+        # =================================================
+        # Invalid OTP
+        # =================================================
 
         if not hmac.compare_digest(
             expected_hash,
             actual_hash,
         ):
 
-            data["attempts"] = (
+            data[
+                "attempts"
+            ] = (
                 attempts + 1
             )
-
-            # زمان باقی‌مانده OTP
 
             remaining_seconds = int(
                 expires_at
@@ -368,6 +558,12 @@ class PhoneOTPService:
 
                 cache.delete(
                     key
+                )
+
+                log_auth(
+                    event="PHONE_OTP_EXPIRED",
+                    level="warning",
+                    phone=masked_phone,
                 )
 
                 return (
@@ -382,8 +578,23 @@ class PhoneOTPService:
             )
 
             remaining_attempts = (
-                settings.PHONE_OTP_MAX_ATTEMPTS
-                - data["attempts"]
+                settings
+                .PHONE_OTP_MAX_ATTEMPTS
+                - data[
+                    "attempts"
+                ]
+            )
+
+            log_auth(
+                event="PHONE_OTP_VERIFY_FAILED",
+                level="warning",
+                phone=masked_phone,
+                attempts=data[
+                    "attempts"
+                ],
+                remaining_attempts=(
+                    remaining_attempts
+                ),
             )
 
             return (
@@ -395,19 +606,30 @@ class PhoneOTPService:
                 ),
             )
 
-        # -------------------------------------------------
+        # =================================================
         # OTP Correct
-        # -------------------------------------------------
+        # =================================================
 
         cache.delete(
             key
         )
 
         cache.delete(
-            cls._cooldown_key(phone)
+            cls._cooldown_key(
+                phone
+            )
         )
 
-        return True, None
+        log_auth(
+            event="PHONE_OTP_VERIFIED",
+            phone=masked_phone,
+            attempts=attempts,
+        )
+
+        return (
+            True,
+            None,
+        )
 
 
 # =========================================================

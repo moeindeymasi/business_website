@@ -6,6 +6,10 @@ from django.db import (
     transaction,
 )
 
+from common.utils.logger import (
+    log_orders,
+)
+
 from ..enums import (
     AvailabilityRequestStatus,
     ReservationStatus,
@@ -59,6 +63,24 @@ class AvailabilityService:
                 ),
                 note=note,
             )
+        )
+
+        log_orders(
+            event="AVAILABILITY_REQUEST_CREATED",
+            object_id=request_obj.pk,
+            object_repr=str(request_obj),
+            changes={
+                "status": {
+                    "old": None,
+                    "new": str(
+                        AvailabilityRequestStatus.PENDING
+                    ),
+                },
+                "quantity": {
+                    "old": None,
+                    "new": requested_quantity,
+                },
+            },
         )
 
         return request_obj
@@ -142,6 +164,14 @@ class AvailabilityService:
                 )
             )
 
+        old_status = (
+            request_obj.status
+        )
+
+        old_approved_quantity = (
+            request_obj.approved_quantity
+        )
+
         # -------------------------------------------------
         # Create Availability Reservation
         # -------------------------------------------------
@@ -190,6 +220,28 @@ class AvailabilityService:
             ),
         )
 
+        log_orders(
+            event="AVAILABILITY_REQUEST_APPROVED",
+            object_id=request_obj.pk,
+            object_repr=str(request_obj),
+            changes={
+                "status": {
+                    "old": str(old_status),
+                    "new": str(
+                        AvailabilityRequestStatus.APPROVED
+                    ),
+                },
+                "approved_quantity": {
+                    "old": old_approved_quantity,
+                    "new": approved_quantity,
+                },
+                "reservation_id": {
+                    "old": None,
+                    "new": reservation.pk,
+                },
+            },
+        )
+
         # -------------------------------------------------
         # Send SMS
         # -------------------------------------------------
@@ -212,10 +264,12 @@ class AvailabilityService:
             ),
         ]
 
-        cls.notify_user(
-            request_obj=request_obj,
-            pattern_id=pattern_id,
-            tokens=tokens,
+        transaction.on_commit(
+            lambda: cls.notify_user(
+                request_obj=request_obj,
+                pattern_id=pattern_id,
+                tokens=tokens,
+            )
         )
 
         return request_obj
@@ -235,6 +289,10 @@ class AvailabilityService:
         request_obj = (
             AvailabilityRequest.objects
             .select_for_update()
+            .select_related(
+                "variant",
+                "variant__product",
+            )
             .filter(
                 pk=request_id,
             )
@@ -247,6 +305,14 @@ class AvailabilityService:
                 custom_exceptions
                 .AvailabilityRequestNotFoundException()
             )
+
+        old_status = (
+            request_obj.status
+        )
+
+        old_approved_quantity = (
+            request_obj.approved_quantity
+        )
 
         AvailabilityRequestStateMachine.transition(
             request_id=request_obj.id,
@@ -278,6 +344,8 @@ class AvailabilityService:
             )
         )
 
+        released_reservation_ids = []
+
         for reservation in reservations:
 
             ReservationStateMachine.transition(
@@ -286,6 +354,34 @@ class AvailabilityService:
                     ReservationStatus.RELEASED
                 ),
             )
+
+            released_reservation_ids.append(
+                reservation.id
+            )
+
+        log_orders(
+            event="AVAILABILITY_REQUEST_REJECTED",
+            object_id=request_obj.pk,
+            object_repr=str(request_obj),
+            changes={
+                "status": {
+                    "old": str(old_status),
+                    "new": str(
+                        AvailabilityRequestStatus.REJECTED
+                    ),
+                },
+                "approved_quantity": {
+                    "old": old_approved_quantity,
+                    "new": 0,
+                },
+                "released_reservation_count": {
+                    "old": 0,
+                    "new": len(
+                        released_reservation_ids
+                    ),
+                },
+            },
+        )
 
         # -------------------------------------------------
         # SMS
@@ -312,10 +408,12 @@ class AvailabilityService:
             reject_reason,
         ]
 
-        cls.notify_user(
-            request_obj=request_obj,
-            pattern_id=pattern_id,
-            tokens=tokens,
+        transaction.on_commit(
+            lambda: cls.notify_user(
+                request_obj=request_obj,
+                pattern_id=pattern_id,
+                tokens=tokens,
+            )
         )
 
         return request_obj
@@ -346,12 +444,6 @@ class AvailabilityService:
             )
         ):
 
-            print(
-                f"[NOTIFICATION FAILED] "
-                f"Invalid or missing phone "
-                f"for User {user.pk}"
-            )
-
             return None
 
         result = SmsService.send(
@@ -359,16 +451,5 @@ class AvailabilityService:
             pattern_id=pattern_id,
             tokens=tokens,
         )
-
-        if not result.get(
-            "success"
-        ):
-
-            print(
-                f"[SMS ERROR] "
-                f"Failed to send SMS to "
-                f"{phone}: "
-                f"{result.get('error')}"
-            )
 
         return result

@@ -6,6 +6,10 @@ from django.db import (
     transaction,
 )
 
+from common.utils.logger import (
+    log_orders,
+)
+
 from ..enums import (
     OrderStatus,
     PreInvoiceStatus,
@@ -585,6 +589,11 @@ class OrderCreationService:
             pricing["summary"]
         )
 
+        old_total = (
+            order.total
+            or Decimal("0")
+        )
+
         for item in list(
             order.items
             .select_related(
@@ -728,6 +737,20 @@ class OrderCreationService:
             ],
         )
 
+        if old_total != final_total:
+
+            log_orders(
+                event="ORDER_TOTAL_UPDATED_BEFORE_PAYMENT",
+                object_id=order.pk,
+                object_repr=str(order),
+                changes={
+                    "total": {
+                        "old": str(old_total),
+                        "new": str(final_total),
+                    },
+                },
+            )
+
         return (
             cls._calculate_pricing(
                 order=order,
@@ -786,6 +809,24 @@ class OrderCreationService:
             CheckoutDiscountService.use_discount_code(
                 code=pre_invoice.discount_code
             )
+
+        log_orders(
+            event="ORDER_CREATED_FROM_PREINVOICE",
+            object_id=order.pk,
+            object_repr=str(order),
+            changes={
+                "status": {
+                    "old": None,
+                    "new": str(
+                        OrderStatus.PENDING
+                    ),
+                },
+                "pre_invoice_id": {
+                    "old": None,
+                    "new": pre_invoice.pk,
+                },
+            },
+        )
 
         return order
 
@@ -887,6 +928,10 @@ class OrderCreationService:
                         )
                     )
 
+                old_quantity = (
+                    item.quantity
+                )
+
                 item.quantity = (
                     accepted_quantity
                 )
@@ -897,6 +942,23 @@ class OrderCreationService:
                         "updated_date",
                     ],
                 )
+
+                if (
+                    old_quantity
+                    != accepted_quantity
+                ):
+
+                    log_orders(
+                        event="ORDER_ITEM_QUANTITY_UPDATED",
+                        object_id=item.pk,
+                        object_repr=str(item),
+                        changes={
+                            "quantity": {
+                                "old": old_quantity,
+                                "new": accepted_quantity,
+                            },
+                        },
+                    )
 
         # -------------------------------------------------
         # 5. Remove Zero Quantities
@@ -909,7 +971,25 @@ class OrderCreationService:
             )
         )
 
+        zero_quantity_count = (
+            zero_quantity_items.count()
+        )
+
         zero_quantity_items.delete()
+
+        if zero_quantity_count:
+
+            log_orders(
+                event="ORDER_ZERO_QUANTITY_ITEMS_REMOVED",
+                object_id=order.pk,
+                object_repr=str(order),
+                changes={
+                    "removed_item_count": {
+                        "old": 0,
+                        "new": zero_quantity_count,
+                    },
+                },
+            )
 
         # -------------------------------------------------
         # 6. Make Sure Order Has Items
@@ -922,6 +1002,22 @@ class OrderCreationService:
                 target_status=(
                     OrderStatus.CANCELLED
                 ),
+            )
+
+            log_orders(
+                event="ORDER_CANCELLED_NO_PURCHASABLE_ITEMS",
+                object_id=order.pk,
+                object_repr=str(order),
+                changes={
+                    "status": {
+                        "old": str(
+                            OrderStatus.PENDING
+                        ),
+                        "new": str(
+                            OrderStatus.CANCELLED
+                        ),
+                    },
+                },
             )
 
             raise (
@@ -1035,6 +1131,28 @@ class OrderCreationService:
 
             if not confirm_changes:
 
+                log_orders(
+                    event="ORDER_PAYMENT_CONFIRMATION_REQUIRED",
+                    object_id=order.pk,
+                    object_repr=str(order),
+                    changes={
+                        "confirmation_type": {
+                            "old": None,
+                            "new": str(
+                                confirmation_type
+                            ),
+                        },
+                        "inventory_changed": {
+                            "old": False,
+                            "new": inventory_changed,
+                        },
+                        "price_changed": {
+                            "old": False,
+                            "new": price_changed,
+                        },
+                    },
+                )
+
                 return {
                     "is_valid": False,
                     "requires_confirmation": True,
@@ -1141,6 +1259,20 @@ class OrderCreationService:
                         final_quantity_overrides
                     ),
                 )
+            )
+
+            log_orders(
+                event="ORDER_INVENTORY_CHANGED_BEFORE_PAYMENT",
+                object_id=order.pk,
+                object_repr=str(order),
+                changes={
+                    "shortage_count": {
+                        "old": 0,
+                        "new": len(
+                            final_shortages
+                        ),
+                    },
+                },
             )
 
             return {

@@ -29,6 +29,10 @@ from common.mixins.admin import (
     JalaliDateAdminMixin,
 )
 
+from common.utils.logger import (
+    log_admin,
+)
+
 from ..enums import (
     AvailabilityRequestStatus,
 )
@@ -282,10 +286,31 @@ class AvailabilityRequestAdmin(
                     "admin_note",
                 )
 
+                old_status = avail_request.status
+                old_approved_quantity = avail_request.approved_quantity
+
                 AvailabilityService.approve_request(
                     request_id=avail_request.id,
                     approved_quantity=approved_qty,
                     admin_note=admin_note,
+                )
+
+                log_admin(
+                    event="AVAILABILITY_REQUEST_APPROVED",
+                    request=request,
+                    user=request.user,
+                    object_id=avail_request.pk,
+                    object_repr=str(avail_request),
+                    changes={
+                        "status": {
+                            "old": old_status,
+                            "new": AvailabilityRequestStatus.APPROVED,
+                        },
+                        "approved_quantity": {
+                            "old": old_approved_quantity,
+                            "new": approved_qty,
+                        },
+                    },
                 )
 
                 self.message_user(
@@ -363,8 +388,24 @@ class AvailabilityRequestAdmin(
                 object_id,
             )
 
+        old_status = avail_request.status
+
         AvailabilityService.reject_request(
             request_id=avail_request.id,
+        )
+
+        log_admin(
+            event="AVAILABILITY_REQUEST_REJECTED",
+            request=request,
+            user=request.user,
+            object_id=avail_request.pk,
+            object_repr=str(avail_request),
+            changes={
+                "status": {
+                    "old": old_status,
+                    "new": AvailabilityRequestStatus.REJECTED,
+                },
+            },
         )
 
         self.message_user(
@@ -505,9 +546,30 @@ class AvailabilityRequestAdmin(
                 AvailabilityRequestStatus.APPROVED,
             ):
 
+                old_status = req.status
+                old_approved_quantity = req.approved_quantity
+
                 AvailabilityService.approve_request(
                     request_id=req.id,
                     approved_quantity=req.quantity,
+                )
+
+                log_admin(
+                    event="AVAILABILITY_REQUEST_APPROVED",
+                    request=request,
+                    user=request.user,
+                    object_id=req.pk,
+                    object_repr=str(req),
+                    changes={
+                        "status": {
+                            "old": old_status,
+                            "new": AvailabilityRequestStatus.APPROVED,
+                        },
+                        "approved_quantity": {
+                            "old": old_approved_quantity,
+                            "new": req.quantity,
+                        },
+                    },
                 )
 
                 success_count += 1
@@ -536,8 +598,24 @@ class AvailabilityRequestAdmin(
                 AvailabilityRequestStatus.REJECTED,
             ):
 
+                old_status = req.status
+
                 AvailabilityService.reject_request(
                     request_id=req.id,
+                )
+
+                log_admin(
+                    event="AVAILABILITY_REQUEST_REJECTED",
+                    request=request,
+                    user=request.user,
+                    object_id=req.pk,
+                    object_repr=str(req),
+                    changes={
+                        "status": {
+                            "old": old_status,
+                            "new": AvailabilityRequestStatus.REJECTED,
+                        },
+                    },
                 )
 
                 success_count += 1

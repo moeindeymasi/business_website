@@ -10,9 +10,38 @@ from requests.auth import (
     HTTPBasicAuth,
 )
 
+from common.utils.logger import (
+    log_auth,
+)
+
 from .base import (
     BaseOtpSMSProvider,
 )
+
+
+# =========================================================
+# Phone Mask
+# =========================================================
+
+def mask_phone(
+    phone,
+):
+
+    phone = str(
+        phone
+    )
+
+    if len(
+        phone
+    ) < 7:
+
+        return phone
+
+    return (
+        f"{phone[:4]}"
+        f"*****"
+        f"{phone[-2:]}"
+    )
 
 
 # =========================================================
@@ -41,7 +70,8 @@ class RayganOtpSMSProvider(
         return self.send_pattern(
             phone=phone,
             pattern_id=(
-                settings.RAYGAN_OTP_PATTERN_ID
+                settings
+                .RAYGAN_OTP_PATTERN_ID
             ),
             tokens=[
                 code,
@@ -58,43 +88,46 @@ class RayganOtpSMSProvider(
         pattern_id,
         tokens,
     ):
-        """
-        ارسال پیامک Pattern از طریق Raygan.
-
-        Message:
-
-        @AccessHash@PatternId@Token1@Token2@...
-
-        برای OTP مثلاً:
-
-        @AccessHash@PatternId@123456
-        """
 
         access_hash = (
-            settings.RAYGAN_ACCESS_HASH
+            settings
+            .RAYGAN_ACCESS_HASH
+        )
+
+        masked_phone = (
+            mask_phone(
+                phone
+            )
         )
 
         normalized_tokens = [
             (
-                str(token).strip()
-                if str(token).strip()
+                str(
+                    token
+                ).strip()
+                if str(
+                    token
+                ).strip()
                 else "-"
             )
             for token in tokens
         ]
 
-        message = "@".join(
-            [
-                "",
-                access_hash,
-                pattern_id,
-                *normalized_tokens,
-            ]
+        message = (
+            "@".join(
+                [
+                    "",
+                    access_hash,
+                    pattern_id,
+                    *normalized_tokens,
+                ]
+            )
         )
 
         payload = {
             "PhoneNumber": (
-                settings.RAYGAN_SMS_SENDER
+                settings
+                .RAYGAN_SMS_SENDER
             ),
             "Message": message,
             "Mobiles": [
@@ -109,48 +142,120 @@ class RayganOtpSMSProvider(
             "SendDateInTimeStamp": 0,
         }
 
+        log_auth(
+            event="RAYGAN_OTP_REQUEST_STARTED",
+            phone=masked_phone,
+            pattern_id=pattern_id,
+        )
+
         try:
 
-            response = requests.post(
-                self.BASE_URL,
-                json=payload,
-                auth=HTTPBasicAuth(
-                    settings.RAYGAN_SMS_USERNAME,
-                    settings.RAYGAN_SMS_PASSWORD,
-                ),
-                timeout=15,
+            response = (
+                requests.post(
+                    self.BASE_URL,
+                    json=payload,
+                    auth=HTTPBasicAuth(
+                        settings
+                        .RAYGAN_SMS_USERNAME,
+                        settings
+                        .RAYGAN_SMS_PASSWORD,
+                    ),
+                    timeout=15,
+                )
             )
 
             response.raise_for_status()
 
-            data = response.json()
+            data = (
+                response.json()
+            )
 
-            if data.get("Code") == 0:
+            # =============================================
+            # Provider Success
+            # =============================================
 
-                return {
-                    "success": True,
-                    "provider_message_id": str(
+            if data.get(
+                "Code"
+            ) == 0:
+
+                provider_message_id = (
+                    str(
                         data.get(
                             "Result",
                             "",
                         )
+                    )
+                )
+
+                log_auth(
+                    event="RAYGAN_OTP_SENT",
+                    phone=masked_phone,
+                    pattern_id=pattern_id,
+                    provider_message_id=(
+                        provider_message_id
+                    ),
+                )
+
+                return {
+                    "success": True,
+                    "provider_message_id": (
+                        provider_message_id
                     ),
                     "error": "",
                 }
+
+            # =============================================
+            # Provider Rejected
+            # =============================================
+
+            error_message = (
+                data.get(
+                    "Message",
+                    "خطای نامشخص",
+                )
+            )
+
+            log_auth(
+                event="RAYGAN_OTP_REJECTED",
+                level="warning",
+                phone=masked_phone,
+                pattern_id=pattern_id,
+                provider_code=(
+                    data.get(
+                        "Code"
+                    )
+                ),
+                provider_error=(
+                    error_message
+                ),
+            )
 
             return {
                 "success": False,
                 "provider_message_id": "",
                 "error": (
-                    f"API Error ({data.get('Code')}): "
-                    f"{data.get('Message', 'خطای نامشخص')}"
+                    f"API Error "
+                    f"({data.get('Code')}): "
+                    f"{error_message}"
                 ),
             }
 
-        except requests.exceptions.Timeout as e:
+        # =================================================
+        # Timeout
+        # =================================================
+
+        except requests.exceptions.Timeout as exc:
+
+            log_auth(
+                event="RAYGAN_OTP_TIMEOUT",
+                level="error",
+                exception=exc,
+                phone=masked_phone,
+                pattern_id=pattern_id,
+            )
 
             return self._error_response(
-                e,
+                exc,
                 (
                     "Timeout Error: "
                     "زمان پاسخگویی سرور ریگان "
@@ -158,46 +263,107 @@ class RayganOtpSMSProvider(
                 ),
             )
 
-        except requests.exceptions.ConnectionError as e:
+        # =================================================
+        # Connection Error
+        # =================================================
+
+        except requests.exceptions.ConnectionError as exc:
+
+            log_auth(
+                event="RAYGAN_OTP_CONNECTION_ERROR",
+                level="error",
+                exception=exc,
+                phone=masked_phone,
+                pattern_id=pattern_id,
+            )
 
             return self._error_response(
-                e,
+                exc,
                 (
                     "Connection Error: "
-                    "ارتباط با سرور ریگان برقرار نشد."
+                    "ارتباط با سرور ریگان "
+                    "برقرار نشد."
                 ),
             )
 
-        except requests.exceptions.HTTPError as e:
+        # =================================================
+        # HTTP Error
+        # =================================================
 
-            return self._error_response(
-                e,
-                f"HTTP Error: {e}",
+        except requests.exceptions.HTTPError as exc:
+
+            log_auth(
+                event="RAYGAN_OTP_HTTP_ERROR",
+                level="error",
+                exception=exc,
+                phone=masked_phone,
+                pattern_id=pattern_id,
             )
 
-        except requests.exceptions.RequestException as e:
+            return self._error_response(
+                exc,
+                f"HTTP Error: {exc}",
+            )
+
+        # =================================================
+        # Request Error
+        # =================================================
+
+        except requests.exceptions.RequestException as exc:
+
+            log_auth(
+                event="RAYGAN_OTP_REQUEST_ERROR",
+                level="error",
+                exception=exc,
+                phone=masked_phone,
+                pattern_id=pattern_id,
+            )
 
             return self._error_response(
-                e,
+                exc,
                 (
                     "Request Error: "
                     "خطا در ارسال درخواست به ریگان."
                 ),
             )
 
-        except ValueError as e:
+        # =================================================
+        # Invalid JSON
+        # =================================================
+
+        except ValueError as exc:
+
+            log_auth(
+                event="RAYGAN_OTP_INVALID_RESPONSE",
+                level="error",
+                exception=exc,
+                phone=masked_phone,
+                pattern_id=pattern_id,
+            )
 
             return self._error_response(
-                e,
+                exc,
                 (
                     "پاسخ نامعتبر از وب‌سرویس "
                     "ریگان دریافت شد."
                 ),
             )
 
-        except Exception as e:
+        # =================================================
+        # Unknown Error
+        # =================================================
+
+        except Exception as exc:
+
+            log_auth(
+                event="RAYGAN_OTP_UNKNOWN_ERROR",
+                level="error",
+                exception=exc,
+                phone=masked_phone,
+                pattern_id=pattern_id,
+            )
 
             return self._error_response(
-                e,
+                exc,
                 "خطای نامشخص در سرویس ریگان.",
             )

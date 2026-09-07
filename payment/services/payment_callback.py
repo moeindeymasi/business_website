@@ -2,16 +2,17 @@ from django.db import (
     transaction,
 )
 
-
 from django.utils import (
     timezone,
 )
 
+from common.utils.logger import (
+    log_payment,
+)
 
 from .. import (
     custom_exceptions,
 )
-
 
 from orders.enums import (
     OrderStatus,
@@ -21,21 +22,17 @@ from ..enums import (
     PaymentAttemptStatus,
 )
 
-
 from ..gateways.services import (
     PaymentGatewayService,
 )
-
 
 from orders.models import (
     PaymentAttempt,
 )
 
-
 from orders.services.reservation import (
     ReservationService,
 )
-
 
 from orders.services.state_machines import (
     OrderStateMachine,
@@ -84,10 +81,27 @@ class PaymentCallbackService:
 
         if not payment_attempt:
 
+            log_payment(
+                event="PAYMENT_CALLBACK_ATTEMPT_NOT_FOUND",
+                status="failed",
+                gateway=gateway_name,
+            )
+
             raise (
                 custom_exceptions
                 .PaymentAttemptNotFoundException()
             )
+
+        log_payment(
+            event="PAYMENT_CALLBACK_RECEIVED",
+            object_id=payment_attempt.id,
+            user=payment_attempt.order.user,
+            status=payment_attempt.status,
+            order_id=payment_attempt.order.id,
+            gateway=payment_attempt.gateway,
+            callback_gateway=gateway_name,
+            callback_status=str(status_param),
+        )
 
         # -------------------------------------------------
         # 2. Validate Gateway
@@ -98,6 +112,16 @@ class PaymentCallbackService:
             and payment_attempt.gateway
             != gateway_name
         ):
+
+            log_payment(
+                event="PAYMENT_CALLBACK_INVALID_GATEWAY",
+                object_id=payment_attempt.id,
+                user=payment_attempt.order.user,
+                status="failed",
+                order_id=payment_attempt.order.id,
+                expected_gateway=payment_attempt.gateway,
+                received_gateway=gateway_name,
+            )
 
             raise (
                 custom_exceptions
@@ -113,14 +137,19 @@ class PaymentCallbackService:
         # 3. Idempotency
         # -------------------------------------------------
 
-        # if payment_attempt.callback_received:
-
-        #     return payment_attempt
-
         if payment_attempt.status in [
             PaymentAttemptStatus.PAID,
             PaymentAttemptStatus.FAILED,
         ]:
+
+            log_payment(
+                event="PAYMENT_CALLBACK_ALREADY_PROCESSED",
+                object_id=payment_attempt.id,
+                user=payment_attempt.order.user,
+                status=payment_attempt.status,
+                order_id=payment_attempt.order.id,
+            )
+
             return payment_attempt
 
         # -------------------------------------------------
@@ -130,6 +159,14 @@ class PaymentCallbackService:
         payment_attempt.callback_received = True
         payment_attempt.callback_data = (
             callback_data
+        )
+
+        log_payment(
+            event="PAYMENT_CALLBACK_ACCEPTED",
+            object_id=payment_attempt.id,
+            user=payment_attempt.order.user,
+            status=payment_attempt.status,
+            order_id=payment_attempt.order.id,
         )
 
         # -------------------------------------------------
@@ -172,6 +209,29 @@ class PaymentCallbackService:
                 ],
             )
 
+            log_payment(
+                event="PAYMENT_CALLBACK_EXPIRED",
+                object_id=payment_attempt.id,
+                user=payment_attempt.order.user,
+                status=PaymentAttemptStatus.FAILED,
+                order_id=payment_attempt.order.id,
+                changes={
+                    "status": {
+                        "old": (
+                            PaymentAttemptStatus.PENDING
+                        ),
+                        "new": (
+                            PaymentAttemptStatus.FAILED
+                        ),
+                    },
+                    "order_status": {
+                        "new": (
+                            OrderStatus.PAYMENT_FAILED
+                        ),
+                    },
+                },
+            )
+
             return payment_attempt
 
         # -------------------------------------------------
@@ -189,27 +249,71 @@ class PaymentCallbackService:
             True,
         ]:
 
-            gateway = (
-                PaymentGatewayService
-                .get_provider(
-                    gateway_name=(
-                        payment_attempt.gateway
-                    ),
+            try:
+
+                gateway = (
+                    PaymentGatewayService
+                    .get_provider(
+                        gateway_name=(
+                            payment_attempt.gateway
+                        ),
+                    )
                 )
-            )
+
+            except Exception as exc:
+
+                log_payment(
+                    event=(
+                        "PAYMENT_CALLBACK_GATEWAY_RESOLUTION_FAILED"
+                    ),
+                    object_id=payment_attempt.id,
+                    user=payment_attempt.order.user,
+                    status="failed",
+                    exception=exc,
+                    order_id=payment_attempt.order.id,
+                    gateway=payment_attempt.gateway,
+                )
+
+                raise
 
             # ---------------------------------------------
             # Verify Payment
             # ---------------------------------------------
 
-            verify_result = (
-                gateway.verify(
-                    authority=authority,
-                    amount=(
-                        payment_attempt.amount
-                    ),
-                )
+            log_payment(
+                event="PAYMENT_VERIFICATION_STARTED",
+                object_id=payment_attempt.id,
+                user=payment_attempt.order.user,
+                status="started",
+                order_id=payment_attempt.order.id,
+                gateway=payment_attempt.gateway,
+                amount=str(payment_attempt.amount),
             )
+
+            try:
+
+                verify_result = (
+                    gateway.verify(
+                        authority=authority,
+                        amount=(
+                            payment_attempt.amount
+                        ),
+                    )
+                )
+
+            except Exception as exc:
+
+                log_payment(
+                    event="PAYMENT_VERIFICATION_FAILED",
+                    object_id=payment_attempt.id,
+                    user=payment_attempt.order.user,
+                    status="failed",
+                    exception=exc,
+                    order_id=payment_attempt.order.id,
+                    gateway=payment_attempt.gateway,
+                )
+
+                raise
 
             # ---------------------------------------------
             # Verify Result
@@ -226,6 +330,50 @@ class PaymentCallbackService:
                         "reference_id"
                     )
                 )
+
+                log_payment(
+                    event="PAYMENT_VERIFICATION_SUCCEEDED",
+                    object_id=payment_attempt.id,
+                    user=payment_attempt.order.user,
+                    status="success",
+                    order_id=payment_attempt.order.id,
+                    gateway=payment_attempt.gateway,
+                    verification_code=(
+                        verify_result.get(
+                            "code"
+                        )
+                    ),
+                    reference_received=bool(
+                        tracking_code
+                    ),
+                )
+
+            else:
+
+                log_payment(
+                    event="PAYMENT_VERIFICATION_REJECTED",
+                    object_id=payment_attempt.id,
+                    user=payment_attempt.order.user,
+                    status="failed",
+                    order_id=payment_attempt.order.id,
+                    gateway=payment_attempt.gateway,
+                    verification_code=(
+                        verify_result.get(
+                            "code"
+                        )
+                    ),
+                )
+
+        else:
+
+            log_payment(
+                event="PAYMENT_CALLBACK_PAYMENT_REJECTED",
+                object_id=payment_attempt.id,
+                user=payment_attempt.order.user,
+                status="failed",
+                order_id=payment_attempt.order.id,
+                callback_status=str(status_param),
+            )
 
         # -------------------------------------------------
         # 7. Save Tracking Code
@@ -260,6 +408,16 @@ class PaymentCallbackService:
                 order=payment_attempt.order,
             )
 
+            log_payment(
+                event=(
+                    "PAYMENT_RESERVATIONS_FINALIZED"
+                ),
+                object_id=payment_attempt.id,
+                user=payment_attempt.order.user,
+                status="success",
+                order_id=payment_attempt.order.id,
+            )
+
             # ---------------------------------------------
             # Confirm Order
             # ---------------------------------------------
@@ -268,6 +426,29 @@ class PaymentCallbackService:
                 order_id=(
                     payment_attempt.order.id
                 ),
+            )
+
+            log_payment(
+                event="PAYMENT_ORDER_CONFIRMED",
+                object_id=payment_attempt.id,
+                user=payment_attempt.order.user,
+                status="success",
+                order_id=payment_attempt.order.id,
+                changes={
+                    "payment_attempt_status": {
+                        "old": (
+                            PaymentAttemptStatus.PENDING
+                        ),
+                        "new": (
+                            PaymentAttemptStatus.PAID
+                        ),
+                    },
+                    "order_status": {
+                        "new": (
+                            OrderStatus.CONFIRMED
+                        ),
+                    },
+                },
             )
 
             # ---------------------------------------------
@@ -282,6 +463,16 @@ class PaymentCallbackService:
                         payment_attempt.order.total
                     ),
                 )
+            )
+
+            log_payment(
+                event=(
+                    "PAYMENT_HIGH_PURCHASE_DISCOUNT_SCHEDULED"
+                ),
+                object_id=payment_attempt.id,
+                user=payment_attempt.order.user,
+                status="success",
+                order_id=payment_attempt.order.id,
             )
 
         # -------------------------------------------------
@@ -307,6 +498,14 @@ class PaymentCallbackService:
                 payment_attempt=payment_attempt,
             )
 
+            log_payment(
+                event="PAYMENT_RESERVATIONS_RELEASED",
+                object_id=payment_attempt.id,
+                user=payment_attempt.order.user,
+                status="success",
+                order_id=payment_attempt.order.id,
+            )
+
             # ---------------------------------------------
             # Mark Order Payment Failed
             # ---------------------------------------------
@@ -318,6 +517,29 @@ class PaymentCallbackService:
                 target_status=(
                     OrderStatus.PAYMENT_FAILED
                 ),
+            )
+
+            log_payment(
+                event="PAYMENT_FAILED",
+                object_id=payment_attempt.id,
+                user=payment_attempt.order.user,
+                status=PaymentAttemptStatus.FAILED,
+                order_id=payment_attempt.order.id,
+                changes={
+                    "payment_attempt_status": {
+                        "old": (
+                            PaymentAttemptStatus.PENDING
+                        ),
+                        "new": (
+                            PaymentAttemptStatus.FAILED
+                        ),
+                    },
+                    "order_status": {
+                        "new": (
+                            OrderStatus.PAYMENT_FAILED
+                        ),
+                    },
+                },
             )
 
         # -------------------------------------------------

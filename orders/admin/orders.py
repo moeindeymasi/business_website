@@ -24,6 +24,10 @@ from common.mixins.admin import (
     JalaliDateAdminMixin,
 )
 
+from common.utils.logger import (
+    log_admin,
+)
+
 from ..enums import (
     OrderStatus,
 )
@@ -465,11 +469,27 @@ class OrderAdmin(
                 "admin:orders_order_changelist",
             )
 
+        old_status = order.status
+
         try:
 
             OrderStateMachine.transition(
                 order_id=order.id,
                 target_status=target_status,
+            )
+
+            log_admin(
+                event="ORDER_STATUS_CHANGED",
+                request=request,
+                user=request.user,
+                object_id=order.pk,
+                object_repr=str(order),
+                changes={
+                    "status": {
+                        "old": old_status,
+                        "new": target_status,
+                    },
+                },
             )
 
             self.message_user(
@@ -479,6 +499,21 @@ class OrderAdmin(
             )
 
         except Exception as e:
+
+            log_admin(
+                event="ORDER_STATUS_CHANGE_FAILED",
+                request=request,
+                user=request.user,
+                object_id=order.pk,
+                object_repr=str(order),
+                changes={
+                    "status": {
+                        "old": old_status,
+                        "target": target_status,
+                    },
+                    "error": str(e),
+                },
+            )
 
             self.message_user(
                 request,
@@ -595,6 +630,8 @@ class OrderAdmin(
 
         for order in queryset:
 
+            old_status = order.status
+
             try:
 
                 OrderStateMachine.transition(
@@ -606,9 +643,38 @@ class OrderAdmin(
                     code=order.discount_code
                 )
 
+                log_admin(
+                    event="ORDER_STATUS_CHANGED",
+                    request=request,
+                    user=request.user,
+                    object_id=order.pk,
+                    object_repr=str(order),
+                    changes={
+                        "status": {
+                            "old": old_status,
+                            "new": target_status,
+                        },
+                    },
+                )
+
                 success_count += 1
 
-            except Exception:
+            except Exception as e:
+
+                log_admin(
+                    event="ORDER_STATUS_CHANGE_FAILED",
+                    request=request,
+                    user=request.user,
+                    object_id=order.pk,
+                    object_repr=str(order),
+                    changes={
+                        "status": {
+                            "old": old_status,
+                            "target": target_status,
+                        },
+                        "error": str(e),
+                    },
+                )
 
                 fail_count += 1
 
