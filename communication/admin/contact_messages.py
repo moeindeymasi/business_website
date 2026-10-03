@@ -56,6 +56,11 @@ class ContactMessageAdmin(
         "-created_date",
     )
 
+    readonly_fields = (
+        "display_is_read",
+        "jalali_created_date",
+    )
+
     actions = (
         "mark_as_read",
         "mark_as_unread",

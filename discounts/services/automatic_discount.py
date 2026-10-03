@@ -437,17 +437,19 @@ class AutomaticDiscountService:
                 variant.price
             )
 
-        new_final_price = cls.calculate_discount(
-            price=variant.price,
-            discount_percent=(
-                discount.discount_percent
-            ),
-            discount_max_amount=(
-                discount.max_discount_amount
-            ),
-            variant_max_amount=(
-                variant.max_discount_amount
-            ),
-        )
+        else:
+
+            new_final_price = cls.calculate_discount(
+                price=variant.price,
+                discount_percent=(
+                    discount.discount_percent
+                ),
+                discount_max_amount=(
+                    discount.max_discount_amount
+                ),
+                variant_max_amount=(
+                    variant.max_discount_amount
+                ),
+            )
 
         return new_final_price

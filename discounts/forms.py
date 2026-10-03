@@ -188,6 +188,7 @@ class PurchaseAmountDiscountSettingsForm(
         fields = [
             "discount_percent",
             "max_discount_amount",
+            "min_purchase_amount",
         ]
 
         widgets = {
@@ -201,6 +202,8 @@ class PurchaseAmountDiscountSettingsForm(
             ),
 
             "max_discount_amount": ThousandsSeparatorNumberInputForm(),
+
+            "min_purchase_amount": ThousandsSeparatorNumberInputForm(),
         }
 
 

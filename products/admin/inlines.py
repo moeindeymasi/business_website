@@ -45,14 +45,15 @@ class ProductImageInline(
         "image",
         "option_value",
         "alt",
-        "display_is_primary",
+        "is_primary",
+        # "display_is_primary",
         "jalali_created_date",
         "jalali_updated_date",
     )
 
     readonly_fields = (
         "image_preview",
-        "display_is_primary",
+        # "display_is_primary",
         "jalali_created_date",
         "jalali_updated_date",
     )
@@ -194,11 +195,13 @@ class ProductVariantInline(
         "price",
         "display_final_price",
         "stock",
-        "display_is_active",
+        "is_active",
+        # "display_is_active",
     )
 
     readonly_fields = (
         "display_final_price",
+        # "display_is_active",
     )
 
     filter_horizontal = (

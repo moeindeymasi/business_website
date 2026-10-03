@@ -82,6 +82,8 @@ class TicketAdmin(
     readonly_fields = (
         "reply_button",
         "reopen_close_ticket_button",
+        "status_badge",
+        "jalali_created_date",
     )
 
     actions = (
@@ -562,6 +564,7 @@ class TicketReplyAdmin(
     )
 
     readonly_fields = (
+        "jalali_created_date",
         "back_to_ticket_button",
     )
 
@@ -581,7 +584,7 @@ class TicketReplyAdmin(
 
         if obj:
 
-            (
+            return (
                 (
                     "اطلاعات",
                     {

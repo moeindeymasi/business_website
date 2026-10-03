@@ -115,6 +115,7 @@ class ProductAdmin(
         "review_count",
         "question_count",
         "activate_deactivate_product_button",
+        "display_is_active",
     )
 
     filter_horizontal = (

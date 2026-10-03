@@ -49,6 +49,9 @@ class ProductOptionAdmin(
     )
 
     readonly_fields = (
+        "values_count",
+        "products_count",
+
         "jalali_created_date",
         "jalali_updated_date",
     )

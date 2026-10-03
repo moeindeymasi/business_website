@@ -239,6 +239,23 @@ class CustomUserAdmin(
 
         if obj:
 
+            if (
+                (request.user.is_superuser or request.user.is_staff)
+                and
+                request.user == obj
+            ):
+                return (
+                    "jalali_created_date",
+                    "jalali_updated_date",
+                    "last_login",
+                    "referral_code",
+                    "go_to_profile_button",
+                    "go_to_cart_button",
+                    "activate_deactivate_user_button",
+                    "create_discount_code_button",
+                    "display_is_active",
+                )
+
             return (
                 "username",
                 "email",
@@ -246,6 +263,7 @@ class CustomUserAdmin(
                 "jalali_created_date",
                 "jalali_updated_date",
                 "last_login",
+                "referral_code",
                 "go_to_profile_button",
                 "go_to_cart_button",
                 "activate_deactivate_user_button",
@@ -696,10 +714,26 @@ class CustomUserAdmin(
         request,
         obj=None,
     ):
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "accounts.view_user"
+                )
+            )
+        )
 
     def has_module_permission(
         self,
         request,
     ):
-        return request.user.is_superuser
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "accounts.view_user"
+                )
+            )
+        )

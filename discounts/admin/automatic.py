@@ -122,6 +122,7 @@ class AutomaticDiscountAdmin(
         "products_list_button",
         "display_start",
         "display_end",
+        "display_is_active",
         "jalali_created_date",
         "jalali_updated_date",
         "activate_deactivate_automatic_discount_button",
@@ -470,6 +471,25 @@ class AutomaticDiscountAdmin(
 
         automatic_discount.activate()
 
+        products = (
+            Product.objects
+            .filter(
+                automatic_discount=automatic_discount,
+            )
+            .prefetch_related(
+                "variants",
+            )
+        )
+
+        AutomaticDiscountService.sync_products_with_strategy(
+            products=products,
+            logger=log_admin,
+            log_context={
+                "request": request,
+                "user": request.user,
+            }
+        )
+
         log_admin(
             event="AUTOMATIC_DISCOUNT_ACTIVATED",
             request=request,
@@ -491,7 +511,7 @@ class AutomaticDiscountAdmin(
 
         return HttpResponseRedirect(
             reverse(
-                "admin:discounts_automatic_discount_change",
+                "admin:discounts_automaticdiscount_change",
                 args=[automatic_discount.pk],
             )
         )
@@ -515,6 +535,25 @@ class AutomaticDiscountAdmin(
 
         automatic_discount.deactivate()
 
+        products = (
+            Product.objects
+            .filter(
+                automatic_discount=automatic_discount,
+            )
+            .prefetch_related(
+                "variants",
+            )
+        )
+
+        AutomaticDiscountService.remove_from_products_with_strategy(
+            products=products,
+            logger=log_admin,
+            log_context={
+                "request": request,
+                "user": request.user,
+            }
+        )
+
         log_admin(
             event="AUTOMATIC_DISCOUNT_DEACTIVATED",
             request=request,
@@ -536,7 +575,7 @@ class AutomaticDiscountAdmin(
 
         return HttpResponseRedirect(
             reverse(
-                "admin:discounts_automatic_discount_change",
+                "admin:discounts_automaticdiscount_change",
                 args=[automatic_discount.pk],
             )
         )

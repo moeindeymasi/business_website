@@ -101,6 +101,7 @@ class PostAdmin(
         "display_published_date",
         "image_preview",
         "large_image_preview",
+        "display_is_published",
         "publish_unpublish_post_button",
     )
 

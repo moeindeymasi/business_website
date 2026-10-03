@@ -56,6 +56,12 @@ class PurchaseAmountDiscountSettingsAdmin(
         "-created_date",
     )
 
+    readonly_fields = (
+        "display_discount_percent",
+        "display_max_discount_amount",
+        "display_min_purchase_amount",
+    )
+
     form = PurchaseAmountDiscountSettingsForm
 
     # =====================================================
@@ -257,6 +263,9 @@ class ReferralDiscountSettingsAdmin(
     )
 
     readonly_fields = (
+        "display_discount_percent",
+        "display_max_discount_amount",
+
         "jalali_created_date",
         "jalali_updated_date",
     )
