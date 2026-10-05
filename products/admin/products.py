@@ -121,6 +121,7 @@ class ProductAdmin(
     filter_horizontal = (
         "categories",
         "options",
+        "specifications",
     )
 
     inlines = (
@@ -167,6 +168,14 @@ class ProductAdmin(
                     {
                         "fields": (
                             "options",
+                        )
+                    },
+                ),
+                (
+                    "مشخصات محصول",
+                    {
+                        "fields": (
+                            "specifications",
                         )
                     },
                 ),
@@ -238,6 +247,14 @@ class ProductAdmin(
                 {
                     "fields": (
                         "options",
+                    )
+                },
+            ),
+            (
+                "مشخصات محصول",
+                {
+                    "fields": (
+                        "specifications",
                     )
                 },
             ),

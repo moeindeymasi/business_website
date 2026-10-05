@@ -18,9 +18,14 @@ from ..models.options import (
     ProductOptionValue,
 )
 
+from ..models.specifications import (
+    ProductSpecificationValue,
+)
+
 from common.admin.forms import (
     ThousandsSeparatorNumberInputForm,
 )
+
 
 # =========================================================
 # Product Variant Form
@@ -37,6 +42,7 @@ class ProductVariantInlineForm(
 
         fields = (
             "option_values",
+            "specification_values",
             "sku",
             "price",
             "stock",
@@ -65,15 +71,33 @@ class ProductVariantInlineForm(
 
         self.product = product
 
+        # -------------------------------------------------
+        # Option Values
+        # -------------------------------------------------
+
         self.fields[
             "option_values"
         ].queryset = (
             ProductOptionValue.objects.none()
         )
 
+        # -------------------------------------------------
+        # Specification Values
+        # -------------------------------------------------
+
+        self.fields[
+            "specification_values"
+        ].queryset = (
+            ProductSpecificationValue.objects.none()
+        )
+
         if not product:
 
             return
+
+        # -------------------------------------------------
+        # Option Values QuerySet
+        # -------------------------------------------------
 
         self.fields[
             "option_values"
@@ -87,6 +111,26 @@ class ProductVariantInlineForm(
             )
             .order_by(
                 "option__name",
+                "id",
+            )
+        )
+
+        # -------------------------------------------------
+        # Specification Values QuerySet
+        # -------------------------------------------------
+
+        self.fields[
+            "specification_values"
+        ].queryset = (
+            ProductSpecificationValue.objects
+            .filter(
+                specification__products=product,
+            )
+            .select_related(
+                "specification",
+            )
+            .order_by(
+                "specification__name",
                 "id",
             )
         )
@@ -163,6 +207,77 @@ class ProductVariantInlineForm(
         return values
 
     # =====================================================
+    # Specification Values Validation
+    # =====================================================
+
+    def clean_specification_values(
+        self,
+    ):
+
+        values = self.cleaned_data.get(
+            "specification_values"
+        )
+
+        if not values:
+
+            return values
+
+        values = list(
+            values
+        )
+
+        # -----------------------------------------------
+        # هر Specification فقط یک Value
+        # -----------------------------------------------
+
+        specification_ids = [
+            value.specification_id
+            for value in values
+        ]
+
+        if len(specification_ids) != len(
+            set(specification_ids)
+        ):
+
+            raise ValidationError(
+                "از هر مشخصه فقط می‌توانید "
+                "یک مقدار انتخاب کنید."
+            )
+
+        # -----------------------------------------------
+        # بررسی تعلق Value به Product
+        # -----------------------------------------------
+
+        if self.product:
+
+            valid_value_ids = set(
+                ProductSpecificationValue.objects
+                .filter(
+                    specification__products=self.product,
+                )
+                .values_list(
+                    "id",
+                    flat=True,
+                )
+            )
+
+            selected_ids = {
+                value.id
+                for value in values
+            }
+
+            if not selected_ids.issubset(
+                valid_value_ids
+            ):
+
+                raise ValidationError(
+                    "یکی از مقادیر مشخصات انتخاب‌شده "
+                    "برای این محصول قابل استفاده نیست."
+                )
+
+        return values
+
+    # =====================================================
     # Validation
     # =====================================================
 
@@ -195,6 +310,9 @@ class ProductVariantInlineForm(
 
         # -----------------------------------------------
         # جلوگیری از Variant تکراری
+        #
+        # فقط Option Values تعیین‌کننده Variant هستند.
+        # Specification Values در یکتایی Variant نقشی ندارند.
         # -----------------------------------------------
 
         existing_variants = (
@@ -233,6 +351,7 @@ class ProductVariantInlineForm(
 # =========================================================
 # Variant Inline FormSet
 # =========================================================
+
 
 class ProductVariantInlineFormSet(
     BaseInlineFormSet,
@@ -284,6 +403,10 @@ class ProductVariantInlineFormSet(
             if option_values is None:
 
                 continue
+
+            # -------------------------------------------
+            # ترکیب Variant فقط بر اساس Optionها
+            # -------------------------------------------
 
             combination = tuple(
                 sorted(

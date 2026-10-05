@@ -34,6 +34,10 @@ from .options import (
     ProductOption,
 )
 
+from .specifications import (
+    ProductSpecification,
+)
+
 # =========================================================
 # Product
 # =========================================================
@@ -50,10 +54,19 @@ class Product(
         blank=True,
     )
 
-    # گزینه هایی که این محصول استفاده می کند
+    # گزینه هایی که این محصول استفاده می کند برای تغییر قیمت
     options = models.ManyToManyField(
         ProductOption,
         verbose_name="گزینه ها",
+        related_name="products",
+        blank=True,
+    )
+
+    # گزینه هایی که این محصول استفاده می کند برای نشان دادن مشخصات
+
+    specifications = models.ManyToManyField(
+        ProductSpecification,
+        verbose_name="مشخصات",
         related_name="products",
         blank=True,
     )

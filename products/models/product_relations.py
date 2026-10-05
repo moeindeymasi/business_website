@@ -35,6 +35,10 @@ from .options import (
     ProductOptionValue,
 )
 
+from .specifications import (
+    ProductSpecificationValue,
+)
+
 from discounts.services.automatic_discount import (
     AutomaticDiscountService,
 )
@@ -163,6 +167,13 @@ class ProductVariant(
     option_values = models.ManyToManyField(
         ProductOptionValue,
         verbose_name="مقادیر گزینه",
+        related_name="variants",
+        blank=True,
+    )
+
+    specification_values = models.ManyToManyField(
+        ProductSpecificationValue,
+        verbose_name="مقادیر مشخصات",
         related_name="variants",
         blank=True,
     )

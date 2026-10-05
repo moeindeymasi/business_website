@@ -19,6 +19,10 @@ from ..models.options import (
     ProductOptionValue,
 )
 
+from ..models.specifications import (
+    ProductSpecificationValue,
+)
+
 from .forms import (
     ProductVariantInlineForm,
     ProductVariantInlineFormSet
@@ -176,7 +180,8 @@ class ProductImageInline(
 # =========================================================
 
 class ProductVariantInline(
-    admin.TabularInline,
+    # admin.TabularInline,
+    admin.StackedInline,
 ):
 
     model = ProductVariant
@@ -191,6 +196,7 @@ class ProductVariantInline(
 
     fields = (
         "option_values",
+        "specification_values",
         "sku",
         "price",
         "display_final_price",
@@ -206,6 +212,7 @@ class ProductVariantInline(
 
     filter_horizontal = (
         "option_values",
+        "specification_values",
     )
 
     # =====================================================
@@ -441,6 +448,95 @@ class ProductOptionValueInline(
                 request.user.is_staff
                 and request.user.has_perm(
                     "products.view_productoption",
+                )
+            )
+        )
+
+
+# =========================================================
+# Product Specification Value Inline
+# =========================================================
+
+class ProductSpecificationValueInline(
+    admin.TabularInline,
+):
+
+    model = ProductSpecificationValue
+
+    extra = 0
+
+    fields = (
+        "value",
+    )
+
+    ordering = (
+        "id",
+    )
+
+    # =====================================================
+    # Permissions
+    # =====================================================
+
+    def has_add_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.add_productspecificationvalue",
+                )
+            )
+        )
+
+    def has_delete_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.delete_productspecificationvalue",
+                )
+            )
+        )
+
+    def has_change_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.change_productspecificationvalue",
+                )
+            )
+        )
+
+    def has_view_permission(
+        self,
+        request,
+        obj=None,
+    ):
+
+        return (
+            request.user.is_superuser
+            or (
+                request.user.is_staff
+                and request.user.has_perm(
+                    "products.view_productspecification",
                 )
             )
         )
