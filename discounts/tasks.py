@@ -1,3 +1,6 @@
+from discounts.models import (
+    AutomaticDiscount,
+)
 from celery import (
     shared_task,
 )
@@ -106,4 +109,66 @@ def refresh_products_price(
 
     return (
         f"{len(product_ids)} products price refreshed."
+    )
+
+
+@shared_task
+def deactivate_expired_automatic_discounts():
+
+    now = timezone.now()
+
+    discounts = (
+        AutomaticDiscount.objects
+        .filter(
+            is_active=True,
+            end__lte=now,
+        )
+    )
+
+    deactivated_count = 0
+    products_count = 0
+
+    for discount in discounts:
+
+        discount.deactivate()
+
+        products = (
+            Product.objects
+            .filter(
+                automatic_discount=discount,
+            )
+            .prefetch_related(
+                "variants",
+            )
+        )
+
+        current_products_count = products.count()
+
+        AutomaticDiscountService.remove_from_products_with_strategy(
+            products=products,
+            logger=log_celery,
+            log_context={
+                "task": "deactivate_expired_automatic_discounts",
+                "automatic_discount_id": discount.pk,
+            },
+        )
+
+        deactivated_count += 1
+        products_count += current_products_count
+
+        log_celery(
+            event="AUTOMATIC_DISCOUNT_DEACTIVATED",
+            object_id=discount.pk,
+            object_repr=str(discount),
+            changes={
+                "is_active": {
+                    "old": True,
+                    "new": False,
+                },
+            },
+        )
+
+    return (
+        f"{deactivated_count} discounts deactivated. "
+        f"{products_count} products processed."
     )

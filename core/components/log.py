@@ -37,6 +37,8 @@ for folder in [
 LOG_ROTATE_WHEN = "midnight"
 LOG_BACKUP_COUNT = 30
 
+# old handler => 'class': 'logging.handlers.TimedRotatingFileHandler'
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -55,7 +57,7 @@ LOGGING = {
     },
     'handlers': {
         'django_error': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'class': 'concurrent_log_handler.ConcurrentTimedRotatingFileHandler',
             'filename': LOG_DIR / 'django/error.log',
             'formatter': 'detailed',
             'level': 'ERROR',
@@ -67,7 +69,7 @@ LOGGING = {
         },
 
         'auth_file': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'class': 'concurrent_log_handler.ConcurrentTimedRotatingFileHandler',
             'filename': LOG_DIR / 'auth/auth.log',
             'formatter': 'detailed',
             'level': 'INFO',
@@ -81,7 +83,7 @@ LOGGING = {
         },
 
         'security_file': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'class': 'concurrent_log_handler.ConcurrentTimedRotatingFileHandler',
             'filename': LOG_DIR / 'security/security.log',
             'formatter': 'detailed',
             'level': 'WARNING',
@@ -95,7 +97,7 @@ LOGGING = {
         },
 
         'payment_file': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'class': 'concurrent_log_handler.ConcurrentTimedRotatingFileHandler',
             'filename': LOG_DIR / 'payment/payment.log',
             'formatter': 'detailed',
             'level': 'INFO',
@@ -109,7 +111,7 @@ LOGGING = {
         },
 
         'celery_file': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'class': 'concurrent_log_handler.ConcurrentTimedRotatingFileHandler',
             'filename': LOG_DIR / 'celery/celery.log',
             'formatter': 'detailed',
             'level': 'INFO',
@@ -120,7 +122,7 @@ LOGGING = {
         },
 
         'api_file': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'class': 'concurrent_log_handler.ConcurrentTimedRotatingFileHandler',
             'filename': LOG_DIR / 'api/api.log',
             'formatter': 'detailed',
             'level': 'INFO',
@@ -132,7 +134,7 @@ LOGGING = {
         },
 
         'admin_file': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'class': 'concurrent_log_handler.ConcurrentTimedRotatingFileHandler',
             'filename': LOG_DIR / 'admin/admin.log',
             'formatter': 'detailed',
             'level': 'INFO',
@@ -144,7 +146,7 @@ LOGGING = {
         },
 
         'blog_file': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'class': 'concurrent_log_handler.ConcurrentTimedRotatingFileHandler',
             'filename': LOG_DIR / 'blog/blog.log',
             'formatter': 'detailed',
             'level': 'INFO',
@@ -156,7 +158,7 @@ LOGGING = {
         },
 
         'products_file': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'class': 'concurrent_log_handler.ConcurrentTimedRotatingFileHandler',
             'filename': LOG_DIR / 'products/products.log',
             'formatter': 'detailed',
             'level': 'INFO',
@@ -168,7 +170,7 @@ LOGGING = {
         },
 
         'services_file': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'class': 'concurrent_log_handler.ConcurrentTimedRotatingFileHandler',
             'filename': LOG_DIR / 'services/services.log',
             'formatter': 'detailed',
             'level': 'INFO',
@@ -180,7 +182,7 @@ LOGGING = {
         },
 
         'communication_file': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'class': 'concurrent_log_handler.ConcurrentTimedRotatingFileHandler',
             'filename': LOG_DIR / 'communication/communication.log',
             'formatter': 'detailed',
             'level': 'INFO',
@@ -192,7 +194,7 @@ LOGGING = {
         },
 
         'cms_file': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'class': 'concurrent_log_handler.ConcurrentTimedRotatingFileHandler',
             'filename': LOG_DIR / 'cms/cms.log',
             'formatter': 'detailed',
             'level': 'INFO',
@@ -204,7 +206,7 @@ LOGGING = {
         },
 
         'gallery_file': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'class': 'concurrent_log_handler.ConcurrentTimedRotatingFileHandler',
             'filename': LOG_DIR / 'gallery/gallery.log',
             'formatter': 'detailed',
             'level': 'INFO',
@@ -216,7 +218,7 @@ LOGGING = {
         },
 
         'discounts_file': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'class': 'concurrent_log_handler.ConcurrentTimedRotatingFileHandler',
             'filename': LOG_DIR / 'discounts/discounts.log',
             'formatter': 'detailed',
             'level': 'INFO',
@@ -228,7 +230,7 @@ LOGGING = {
         },
 
         'cart_file': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'class': 'concurrent_log_handler.ConcurrentTimedRotatingFileHandler',
             'filename': LOG_DIR / 'cart/cart.log',
             'formatter': 'detailed',
             'level': 'INFO',
@@ -240,7 +242,7 @@ LOGGING = {
         },
 
         'orders_file': {
-            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'class': 'concurrent_log_handler.ConcurrentTimedRotatingFileHandler',
             'filename': LOG_DIR / 'orders/orders.log',
             'formatter': 'detailed',
             'level': 'INFO',

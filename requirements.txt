@@ -44,3 +44,6 @@ django-cors-headers==4.9.0
 
 # date
 jdatetime==6.0.2
+
+# log
+concurrent-log-handler==0.9.31

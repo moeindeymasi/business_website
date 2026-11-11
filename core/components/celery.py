@@ -37,6 +37,18 @@ CELERY_BEAT_SCHEDULE = {
         ),
     },
 
+    "deactivate-expired-automatic-discounts": {
+        "task": (
+            "discounts.tasks."
+            "deactivate_expired_automatic_discounts"
+        ),
+        "schedule": config(
+            "CELERY_BEAT_DEACTIVATE_EXPIRED_AUTOMATIC_DISCOUNTS_SCHEDULE",
+            cast=float,
+            default=300.0,
+        ),
+    },
+
     "expire-expired-reservations": {
         "task": (
             "orders.expire_expired_reservations"

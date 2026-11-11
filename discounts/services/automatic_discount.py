@@ -303,6 +303,8 @@ class AutomaticDiscountService:
         log_context=None,
     ):
 
+        product.automatic_discount.deactivate()
+
         for variant in product.variants.all():
 
             if (
